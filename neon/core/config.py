@@ -9,6 +9,7 @@ from dotenv import dotenv_values
 from pydantic import (
     BaseModel,
     ConfigDict,
+    Field,
     SecretStr,
     ValidationError,
     ValidationInfo,
@@ -23,6 +24,8 @@ ENV_FIELDS = (
     "LLM_FALLBACK_ENABLED", "LLM_FALLBACK_ORDER", "LLM_ALLOW_PAID_MODELS",
     "GROQ_FREE_TIER_CONFIRMED", "LOG_LEVEL",
     "OPENROUTER_MODEL_FALLBACK_ENABLED", "OPENROUTER_MODEL_FALLBACK_ORDER", "NEON_RESPONSE_STYLE",
+    "NEON_VOICE_ENABLED", "NEON_MIC_DEVICE", "NEON_AUDIO_SAMPLE_RATE",
+    "NEON_AUDIO_RECORD_SECONDS", "NEON_AUDIO_MAX_RECORD_SECONDS",
 )
 
 
@@ -48,6 +51,30 @@ class Settings(BaseModel):
     LLM_FALLBACK_ORDER: tuple[str, ...] = ("gemini", "groq", "openrouter")
     LLM_ALLOW_PAID_MODELS: bool = False
     LOG_LEVEL: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
+    NEON_VOICE_ENABLED: bool = False
+    NEON_MIC_DEVICE: Literal["default"] | int = "default"
+    NEON_AUDIO_SAMPLE_RATE: int = Field(default=16000, ge=8000, le=48000)
+    NEON_AUDIO_RECORD_SECONDS: float = Field(default=5, ge=0.1, le=60)
+    NEON_AUDIO_MAX_RECORD_SECONDS: float = Field(default=30, ge=0.1, le=60)
+
+    @field_validator("NEON_MIC_DEVICE", mode="before")
+    @classmethod
+    def parse_mic_device(cls, value: object) -> str | int:
+        if type(value) is int and value >= 0:
+            return value
+        if isinstance(value, str):
+            value = value.strip().lower()
+            if value == "default":
+                return value
+            if re.fullmatch(r"[0-9]{1,10}", value):
+                return int(value)
+        raise ValueError("Use default or a non-negative microphone index from /voice devices.")
+
+    @model_validator(mode="after")
+    def validate_recording_limit(self) -> Self:
+        if self.NEON_AUDIO_RECORD_SECONDS > self.NEON_AUDIO_MAX_RECORD_SECONDS:
+            raise ValueError("NEON_AUDIO_RECORD_SECONDS must not exceed NEON_AUDIO_MAX_RECORD_SECONDS.")
+        return self
 
     @field_validator("LLM_PROVIDER", "LOG_LEVEL", mode="before")
     @classmethod

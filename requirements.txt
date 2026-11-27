@@ -5,3 +5,4 @@ python-dotenv
 rich
 psutil
 pytest
+sounddevice==0.5.6

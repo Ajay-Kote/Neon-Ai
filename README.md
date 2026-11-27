@@ -11,6 +11,8 @@ matching the user's language.
   the conversation.
 - `neon/llm/` defines shared request and response models, routes requests, and
   adapts Gemini, GroqCloud, and OpenRouter to the shared interface.
+- `neon/voice/` discovers microphones, captures bounded PCM in memory, and
+  provides local terminal diagnostics.
 - `neon/tools/`, `neon/security/`, `neon/memory/`, and `neon/utils/` will
   hold tool integrations, permission checks, memory, and shared utilities.
 - `data/` and `logs/` hold local runtime files. Git ignores their contents.
@@ -21,7 +23,7 @@ matching the user's language.
 To create a fresh environment from the project root in PowerShell:
 
 ```powershell
-py -3.13 -m venv .venv
+py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
@@ -202,6 +204,46 @@ tool names, timestamps, and outcomes to `logs/tool-executions.jsonl`. Tool
 arguments and results stay out of that log. Tool results are sent back to
 the same provider to generate the final answer.
 
+## Voice foundation
+
+NEON can list Windows microphone inputs and run a short local recording diagnostic. Install the dependencies from the project root using the existing virtual environment.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe main.py
+```
+
+The voice backend uses `sounddevice` and PortAudio. It captures mono signed 16-bit PCM using a raw input stream.
+
+| Setting | Default | Accepted values |
+| --- | --- | --- |
+| `NEON_VOICE_ENABLED` | `false` | `true` or `false`. Sets initial session activation only. |
+| `NEON_MIC_DEVICE` | `default` | `default` or a non-negative index from `/voice devices`. |
+| `NEON_AUDIO_SAMPLE_RATE` | `16000` | Integer Hz from 8000 to 48000. The selected device must support the requested mono format. |
+| `NEON_AUDIO_RECORD_SECONDS` | `5` | Seconds from 0.1 through the configured maximum. |
+| `NEON_AUDIO_MAX_RECORD_SECONDS` | `30` | Seconds from 0.1 through 60. |
+
+Enter these commands at the NEON prompt to verify the microphone.
+
+```text
+/voice status
+/voice devices
+/voice on
+/voice test
+/voice off
+```
+
+`/voice devices` lists input-capable endpoints, their indices, input channels and reported default sample rates. It is available while voice is disabled and does not open a recording stream. To use a specific microphone, set `NEON_MIC_DEVICE` in your local `.env` and restart NEON. Recheck the index after changing audio hardware. The same physical microphone can appear under several Windows audio interfaces.
+
+After the recording notice, speak or make a sound near the microphone. Check the duration, sample count, PCM byte size, peak and RMS levels at completion. Repeat quietly to check the low-signal flag. The flag uses an RMS threshold of 64 PCM counts. The clipping flag indicates that at least one sample reached a 16-bit PCM limit. Both flags measure amplitude only. Press Ctrl+C during the diagnostic to cancel it and return to the prompt. The diagnostic occupies the prompt while recording, so use Ctrl+C for immediate cancellation and `/voice off` to disable subsequent recordings.
+
+If the format check fails, try the device's reported default sample rate within NEON's supported range, or choose another device. NEON uses the requested sample rate for capture and requires the selected device to accept it. If the device is missing, reconnect it and check **Settings → System → Sound → Input**. Restart NEON if the audio backend still shows the old device list.
+
+For permission errors on Windows 11, open **Settings → Privacy & security → Microphone** and enable microphone access and desktop app access. On Windows 10, open **Settings → Privacy → Microphone**. [Microsoft microphone permission instructions](https://support.microsoft.com/en-us/windows/privacy/turn-on-app-permissions-for-your-microphone-in-windows).
+
+Only an enabled, explicitly requested diagnostic opens a recording stream. NEON holds PCM in memory for the diagnostic and releases its buffers afterward. The recorder can produce WAV bytes in memory for callers that request them. Voice diagnostics do not write recordings to disk, send audio to a provider, log raw audio, or expose the microphone to the LLM tool registry. This phase covers microphone capture and amplitude diagnostics. Speech-to-text, text-to-speech, wake-word detection and background listening are outside its scope.
+
 ## Phase 1 status
 
 The provider-independent chat loop, bounded in-memory history, native tool
@@ -211,5 +253,5 @@ OpenRouter were live verified before this hardening stage. Use
 `python -m pytest` through the virtual environment for mocked failure checks
 without consuming quota. Failure-triggered fallback and the optional
 OpenRouter alternatives still need live observation on compatible accounts
-when naturally available. Voice, wake words, application control, local
-inference, and persistent personal memory remain deferred.
+when naturally available. Speech recognition, speech synthesis, wake words,
+application control, local inference, and persistent personal memory remain deferred.

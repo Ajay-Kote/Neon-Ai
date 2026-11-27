@@ -17,6 +17,7 @@ from neon.tools.execution import JsonlToolAudit, ToolExecutor
 from neon.tools.registry import RegisteredTool
 from neon.tools.readings import format_readings
 from neon.utils.provider_audit import ProviderAudit
+from neon.voice.cli import VoiceCommands
 
 HELP = """\
 /help             Show available commands
@@ -28,6 +29,11 @@ HELP = """\
 /auto off         Disable automatic fallback for this session
 /status           Show the model and fallback configuration
 /tools            List local tools and their permissions
+/voice status     Show microphone configuration and activation state
+/voice devices    List input devices
+/voice test       Run a bounded microphone diagnostic
+/voice on         Enable voice diagnostics for this session
+/voice off        Disable voice diagnostics for this session
 /exit             Exit NEON"""
 
 FALLBACK_NOTICE = (
@@ -52,6 +58,7 @@ def main() -> int:
 
     try:
         settings = load_settings()
+        voice = VoiceCommands(settings, console)
         logging.getLogger("neon").setLevel(settings.LOG_LEVEL)
         logs = Path(__file__).resolve().parent / "logs"
         provider = LLMRouter().create(settings, routed=True, audit=ProviderAudit(logs / "provider-requests.jsonl"))
@@ -118,6 +125,8 @@ def main() -> int:
                         console.print(FALLBACK_NOTICE, style="yellow")
                     provider.set_fallback(enabled)
                     console.print(f"Automatic fallback {'enabled' if enabled else 'disabled'} for this session.")
+                elif text == "/voice" or text.startswith("/voice "):
+                    voice.handle(text.removeprefix("/voice").strip())
                 elif text.startswith("/"):
                     console.print("Unknown command. Use /help to list commands.", style="yellow")
                 else:
@@ -142,6 +151,7 @@ def main() -> int:
                         console.print(label, markup=False, style="bold cyan")
                         console.print(response.user_text, markup=False, highlight=False)
         finally:
+            voice.recorder.set_enabled(False)
             provider.close()
     except (ConfigurationError, ProviderError) as exc:
         console.print(str(exc), markup=False, highlight=False, style="red")
