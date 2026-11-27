@@ -242,7 +242,69 @@ If the format check fails, try the device's reported default sample rate within 
 
 For permission errors on Windows 11, open **Settings → Privacy & security → Microphone** and enable microphone access and desktop app access. On Windows 10, open **Settings → Privacy → Microphone**. [Microsoft microphone permission instructions](https://support.microsoft.com/en-us/windows/privacy/turn-on-app-permissions-for-your-microphone-in-windows).
 
-Only an enabled, explicitly requested diagnostic opens a recording stream. NEON holds PCM in memory for the diagnostic and releases its buffers afterward. The recorder can produce WAV bytes in memory for callers that request them. Voice diagnostics do not write recordings to disk, send audio to a provider, log raw audio, or expose the microphone to the LLM tool registry. This phase covers microphone capture and amplitude diagnostics. Speech-to-text, text-to-speech, wake-word detection and background listening are outside its scope.
+The microphone opens only for an explicit capture command while voice is enabled. `/voice test` is local-only, including when cloud transcription is authorized. NEON holds PCM in memory and releases its buffers afterward. The microphone is available through the voice commands and stays outside the LLM tool registry.
+
+## Speech-to-text
+
+The voice package validates the recording locally, then passes it to a provider-independent speech-to-text interface. The Groq adapter sends one in-memory WAV over HTTPS and returns the transcript, model, language preference, audio duration, and measured request latency. The transcript is displayed in the terminal. Chat and tool execution still use typed messages and the existing conversational provider. Text-to-speech, wake words, and background listening are outside this implementation.
+
+### Groq setup and privacy
+
+1. In Groq Console, select the organization and project associated with your API key. Verify that the organization is on the **Free** plan under **Settings → Billing** and that the model is available within its **Limits** and model permissions. Both supported Whisper models appear in Groq's Free-plan table. Check the Console for your organization's actual quotas. [Groq billing FAQ](https://console.groq.com/docs/billing-faqs) · [Rate limits](https://console.groq.com/docs/rate-limits) · [Model permissions](https://console.groq.com/docs/model-permissions)
+2. Use the existing `GROQ_API_KEY` in your local `.env`. Set `NEON_STT_CLOUD_ENABLED=true` and restart NEON. Keep your existing `LLM_PROVIDER` and chat model. Groq chat's `GROQ_FREE_TIER_CONFIRMED` setting is separate from the per-session STT confirmation.
+3. In NEON, run `/voice on` and `/voice stt on`. Answer yes to both the Free-plan confirmation and the audio-upload prompt. The authorization is revoked by `/voice stt off`, `/voice off`, or exiting NEON.
+
+NEON relies on your Free-plan confirmation because an API key does not establish billing status. NEON cannot guarantee zero cost when organization billing is managed externally. It never upgrades the account, enables billing, retries an upload, or falls back to another model or provider for STT.
+
+Only `/voice transcribe` sends audio to Groq. NEON creates no audio files and logs no audio, credentials, provider response bodies, or transcripts. Groq's retention policy and the organization's data controls govern audio and transcripts after upload. Use a direct HTTPS connection that can reach `api.groq.com`. The STT client does not use environment-configured HTTP proxies. [Groq data controls and retention](https://console.groq.com/docs/your-data)
+
+### Settings and commands
+
+| Setting | Default | Supported values |
+| --- | --- | --- |
+| `NEON_STT_CLOUD_ENABLED` | `false` | `true` permits requesting session authorization. |
+| `NEON_STT_PROVIDER` | `groq` | `groq` |
+| `NEON_STT_MODEL` | `whisper-large-v3-turbo` | `whisper-large-v3-turbo`, `whisper-large-v3` |
+| `NEON_STT_LANGUAGE` | `auto` | `auto` preserves provider output, `en` selects English, `hi` selects Hindi (Devanagari), and `hinglish` selects Roman-script Hindi-English. |
+| `NEON_STT_TIMEOUT_SECONDS` | `20` | 1–60 seconds for network I/O, with connection setup capped at 5 seconds. |
+
+| Command | Behavior |
+| --- | --- |
+| `/voice stt status` | Shows STT settings, key presence, and session authorization. |
+| `/voice stt on` | Requests Free-plan confirmation and permission to upload audio for the session. |
+| `/voice stt off` | Revokes upload permission and leaves local microphone diagnostics available. |
+| `/voice stt language <auto\|en\|hi\|hinglish>` | Sets the language for this session. |
+| `/voice transcribe [--seconds SECONDS]` | Records one clip and displays the transcript and diagnostics after local checks and an authorized upload. The optional duration applies to one clip and must be between 0.1 seconds and `NEON_AUDIO_MAX_RECORD_SECONDS`. |
+
+In `auto` and `hinglish`, NEON omits the language field so Groq detects the input language. In `en` and `hi`, NEON sends the selected code. Only `hinglish` adds a style prompt requesting Roman-script output and asking Whisper to preserve technical terms, app and contact names, numbers, commands, and wording. Prompt guidance is best effort. Groq's JSON response does not include reliable detected-language metadata. [Groq speech-to-text guide](https://console.groq.com/docs/speech-to-text) · [Transcription API](https://console.groq.com/docs/api-reference)
+
+### Local Hinglish normalization
+
+The provider-independent normalizer uses the pinned `indic-transliteration==2.3.82` package (MIT) for offline Devanagari transliteration. It loads the library only when a Hinglish transcript contains Devanagari words, applies readable Hindi spelling conventions and a small set of exact loanword spellings, and converts Devanagari digits to their ASCII equivalents. Existing Roman text, whitespace and punctuation are preserved within the transcript. Install the pinned dependency with `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`. [indic-transliteration release](https://pypi.org/project/indic-transliteration/2.3.82/)
+
+| Provider transcript | Hinglish display |
+| --- | --- |
+| नियोन मेरे लाप्टॉप का बैटरी परसंटेज बताओ | Neon mere laptop ka battery percentage batao |
+| Neon Chrome open करो YouTube पर Java Tutorial | Neon Chrome open karo YouTube par Java Tutorial |
+
+The normalizer adds no words or punctuation. It cannot recover clipped or unrecognized speech or infer the exact spelling of arbitrary names. Informal Roman Hindi has multiple valid spellings, and unfamiliar words may be rendered phonetically. If normalization fails, NEON displays the original transcript and a status message. The result keeps `text` and `original_text` for in-memory debugging and exposes `normalized_text`, normalization status, and separate latency. NEON does not log either transcript.
+
+### Manual tests and troubleshooting
+
+Start NEON with `.\.venv\Scripts\python.exe main.py` from PowerShell. Complete the Groq setup above, check `/voice stt status`, then choose a language and run `/voice transcribe` once for each example you want to try. Each successful upload consumes quota.
+
+| Language command | What to say after the recording notice |
+| --- | --- |
+| `/voice stt language en` | “Hello NEON, how are you?” or “How much RAM is currently being used?” |
+| `/voice stt language hi` | “आज का समय क्या है?” or “मेरे लैपटॉप की बैटरी कितनी है?” |
+| `/voice stt language hinglish` | “NEON mere laptop ki battery kitni hai?” or “Aaj weather kaisa hai?” |
+| `/voice stt language auto` | Use the same Hinglish phrase and compare the provider's original script. |
+
+For a longer sentence, run `/voice transcribe --seconds 8` and start speaking after the recording notice. The duration of subsequent commands returns to the configured default. A longer recording can prevent the end of a sentence from being cut off. It cannot correct recognition errors.
+
+Try recording quietly to verify the local low-signal rejection, then use `/voice test` to check microphone levels without uploading. This is the same amplitude check as local diagnostics. If you get HTTP 401, check the key in your local configuration. For HTTP 403 or an unavailable model, check project model access in Groq Console. For HTTP 429, check organization limits and wait before trying again. For DNS, TLS or timeout errors, check network connectivity and consider a shorter recording.
+
+Ctrl+C cancels local recording. During the synchronous HTTPS request, interruption can wait for a blocking network operation to return or time out. Cancelling locally cannot recall audio Groq has already received.
 
 ## Phase 1 status
 
@@ -253,5 +315,5 @@ OpenRouter were live verified before this hardening stage. Use
 `python -m pytest` through the virtual environment for mocked failure checks
 without consuming quota. Failure-triggered fallback and the optional
 OpenRouter alternatives still need live observation on compatible accounts
-when naturally available. Speech recognition, speech synthesis, wake words,
+when naturally available. Speech synthesis, wake words,
 application control, local inference, and persistent personal memory remain deferred.

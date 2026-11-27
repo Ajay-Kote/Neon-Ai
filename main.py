@@ -34,6 +34,11 @@ HELP = """\
 /voice test       Run a bounded microphone diagnostic
 /voice on         Enable voice diagnostics for this session
 /voice off        Disable voice diagnostics for this session
+/voice stt status Show cloud transcription configuration and authorization
+/voice stt on     Request cloud transcription authorization for this session
+/voice stt off    Revoke cloud transcription authorization
+/voice stt language <auto|en|hi|hinglish>  Set the transcription language for this session
+/voice transcribe [--seconds SECONDS]      Record once and display a cloud transcription
 /exit             Exit NEON"""
 
 FALLBACK_NOTICE = (
@@ -151,7 +156,7 @@ def main() -> int:
                         console.print(label, markup=False, style="bold cyan")
                         console.print(response.user_text, markup=False, highlight=False)
         finally:
-            voice.recorder.set_enabled(False)
+            voice.close()
             provider.close()
     except (ConfigurationError, ProviderError) as exc:
         console.print(str(exc), markup=False, highlight=False, style="red")

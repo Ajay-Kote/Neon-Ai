@@ -3,7 +3,7 @@
 import os
 import re
 from pathlib import Path
-from typing import Literal, Self
+from typing import Literal, Self, get_args
 
 from dotenv import dotenv_values
 from pydantic import (
@@ -18,6 +18,8 @@ from pydantic import (
 )
 
 ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
+STTLanguage = Literal["auto", "en", "hi", "hinglish"]
+STT_LANGUAGES = get_args(STTLanguage)
 ENV_FIELDS = (
     "GEMINI_API_KEY", "GEMINI_MODEL", "GROQ_API_KEY", "GROQ_MODEL",
     "OPENROUTER_API_KEY", "OPENROUTER_MODEL", "LLM_PROVIDER",
@@ -26,6 +28,8 @@ ENV_FIELDS = (
     "OPENROUTER_MODEL_FALLBACK_ENABLED", "OPENROUTER_MODEL_FALLBACK_ORDER", "NEON_RESPONSE_STYLE",
     "NEON_VOICE_ENABLED", "NEON_MIC_DEVICE", "NEON_AUDIO_SAMPLE_RATE",
     "NEON_AUDIO_RECORD_SECONDS", "NEON_AUDIO_MAX_RECORD_SECONDS",
+    "NEON_STT_PROVIDER", "NEON_STT_MODEL", "NEON_STT_LANGUAGE",
+    "NEON_STT_TIMEOUT_SECONDS", "NEON_STT_CLOUD_ENABLED",
 )
 
 
@@ -56,6 +60,11 @@ class Settings(BaseModel):
     NEON_AUDIO_SAMPLE_RATE: int = Field(default=16000, ge=8000, le=48000)
     NEON_AUDIO_RECORD_SECONDS: float = Field(default=5, ge=0.1, le=60)
     NEON_AUDIO_MAX_RECORD_SECONDS: float = Field(default=30, ge=0.1, le=60)
+    NEON_STT_PROVIDER: Literal["groq"] = "groq"
+    NEON_STT_MODEL: Literal["whisper-large-v3-turbo", "whisper-large-v3"] = "whisper-large-v3-turbo"
+    NEON_STT_LANGUAGE: STTLanguage = "auto"
+    NEON_STT_TIMEOUT_SECONDS: float = Field(default=20, ge=1, le=60)
+    NEON_STT_CLOUD_ENABLED: bool = False
 
     @field_validator("NEON_MIC_DEVICE", mode="before")
     @classmethod
