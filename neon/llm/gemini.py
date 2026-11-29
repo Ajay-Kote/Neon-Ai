@@ -2,7 +2,9 @@
 
 import json
 from collections.abc import Callable
-from time import sleep
+from contextlib import closing
+from math import ceil
+from time import perf_counter, sleep
 from typing import TypeVar
 
 import httpx
@@ -12,9 +14,12 @@ from google.genai import errors, types
 from neon.core.config import Settings
 from neon.llm.base import ErrorCategory, LLMProvider, LLMRequest, LLMResponse, ProviderError, TokenUsage, ToolCall
 from neon.llm.error_details import retry_delay, seconds
+from neon.llm.voice_budget import transport_failure, voice_budget
+from neon.utils.timing import measure, note
 
 T = TypeVar("T")
 RETRYABLE_STATUSES = {408, 429, 500, 502, 503, 504}
+MIN_SERVER_TIMEOUT_SECONDS = 10
 AUTH_REASONS = {"API_KEY_INVALID", "API_KEY_EXPIRED", "API_KEY_SERVICE_BLOCKED"}
 SAFETY_ERROR_REASONS = {"CONTENT_POLICY_VIOLATION", "PROHIBITED_CONTENT", "SAFETY_BLOCK"}
 SAFETY_FINISH_REASONS = {
@@ -61,12 +66,19 @@ class GeminiProvider(LLMProvider):
             self._http.close()
 
     def _call(self, operation: Callable[[], T]) -> tuple[T, int]:
+        budget = voice_budget.get()
         for attempt in range(3):
             delay = None
+            if budget is not None:
+                budget.check()
             try:
-                return operation(), attempt
+                result = operation()
+                if budget is not None:
+                    budget.check()
+                return result, attempt
             except errors.APIError as exc:
                 code = exc.code
+                note("Gemini attempt failure", f"HTTP {code}", failed=True)
                 body = exc.details if isinstance(exc.details, dict) else {}
                 error = body.get("error", body)
                 details = error.get("details") if isinstance(error, dict) else None
@@ -76,15 +88,18 @@ class GeminiProvider(LLMProvider):
                     for detail in details if isinstance(detail.get("reason"), str)
                 }
                 if reasons & SAFETY_ERROR_REASONS:
+                    note("Gemini failure category", "safety", failed=True)
                     raise ProviderError(
                         "Gemini restricted this response.", "safety", retry_attempts=attempt
                     ) from None
                 if code in {401, 403} or reasons & AUTH_REASONS:
+                    note("Gemini failure category", "authentication", failed=True)
                     raise ProviderError(
                         "Gemini denied access. Check your API key and project permissions.",
                         "authentication", retry_attempts=attempt,
                     ) from None
                 if code == 404:
+                    note("Gemini failure category", "model unavailable", failed=True)
                     raise ModelUnavailable(
                         "The configured Gemini model is unavailable.", retry_attempts=attempt
                     ) from None
@@ -123,20 +138,35 @@ class GeminiProvider(LLMProvider):
                     message = f"Gemini rejected the request (HTTP {code}). Check the model and request settings."
                     if code in {400, 413, 422}:
                         category = "invalid_request"
-            except httpx.TimeoutException:
+                    detail = error.get("message") if isinstance(error, dict) else None
+                    if code == 400 and isinstance(detail, str) and (
+                        "manually set deadline" in detail.casefold()
+                        and "minimum allowed deadline" in detail.casefold()
+                    ):
+                        note("Gemini rejected parameter", "X-Server-Timeout below server minimum", failed=True)
+                        message = "Gemini rejected X-Server-Timeout because the server deadline was too short."
+                note("Gemini failure category", category, failed=True)
+            except httpx.TimeoutException as exc:
+                note("Gemini attempt failure", transport_failure(exc), failed=True)
                 retryable = True
                 category, message = "timeout", "Gemini request timed out. Try again later."
-            except httpx.TransportError:
+            except httpx.TransportError as exc:
+                note("Gemini attempt failure", transport_failure(exc), failed=True)
                 retryable = True
                 message = "Could not reach Gemini. Check your internet connection and try again."
                 category = "network"
             except (httpx.HTTPError, ValueError):
+                note("Gemini attempt failure", "invalid response", failed=True)
                 raise ProviderError(
                     "Gemini returned an invalid response.", "invalid_response", retry_attempts=attempt
                 ) from None
-            if not retryable or attempt == 2 or delay is not None:
+            if delay is not None:
+                note("Gemini retry-after", seconds=delay)
+            pause = budget.retry_delay(category, retry_after=delay) if budget is not None else 0.5 * 2**attempt
+            if not retryable or attempt == 2 or delay is not None or pause is None:
                 raise ProviderError(message, category, retry_attempts=attempt, retry_after=delay)
-            sleep(0.5 * 2**attempt)
+            with measure("Gemini retry backoff", f"retry {attempt + 1} · scheduled {pause:g} s"):
+                sleep(pause)
         raise AssertionError("Retry loop exited unexpectedly.")
 
     @staticmethod
@@ -173,15 +203,43 @@ class GeminiProvider(LLMProvider):
         )
 
     def validate_model(self) -> int:
+        budget = voice_budget.get()
+
+        def get_model():
+            if budget is None:
+                return self._client.models.get(model=self.model)
+            with measure("Provider API request", f"Gemini model validation / {self.model}"):
+                return self._client.models.get(
+                    model=self.model, config=types.GetModelConfig(http_options=self._voice_http_options()),
+                )
+
         try:
-            model, retries = self._call(lambda: self._client.models.get(model=self.model))
+            model, retries = self._call(get_model)
         except ModelUnavailable as exc:
+            if budget is not None:
+                raise
             raise self._model_error(exc.retry_attempts) from None
         if not self._supports_generation(model):
+            if budget is not None:
+                raise ModelUnavailable("The configured Gemini model does not support content generation.", retry_attempts=retries)
             raise self._model_error(retries)
         return retries
 
-    def generate(self, request: LLMRequest) -> LLMResponse:
+    @staticmethod
+    def _voice_http_options() -> types.HttpOptions:
+        budget = voice_budget.get()
+        assert budget is not None
+        milliseconds = max(1, int(budget.timeout() * 1000))
+        note("Gemini attempt timeout", seconds=milliseconds / 1000)
+        # The SDK also converts timeout to X-Server-Timeout unless supplied explicitly.
+        # Gemini requires at least ten seconds for that server header.
+        server_seconds = max(MIN_SERVER_TIMEOUT_SECONDS, ceil(milliseconds / 1000))
+        return types.HttpOptions(
+            timeout=milliseconds, headers={"X-Server-Timeout": str(server_seconds)},
+            retry_options=types.HttpRetryOptions(attempts=1),
+        )
+
+    def _generation_inputs(self, request: LLMRequest):
         contents = [
             types.Content(
                 role="user" if message.role == "user" else "model",
@@ -220,13 +278,97 @@ class GeminiProvider(LLMProvider):
             response_mime_type="application/json" if request.response_schema is not None else None,
             response_json_schema=request.response_schema,
         )
+        return contents, config
+
+    def generate(self, request: LLMRequest) -> LLMResponse:
+        contents, config = self._generation_inputs(request)
+        budget = voice_budget.get()
+
+        def generate():
+            attempt_config = config
+            if budget is not None:
+                attempt_config = config.model_copy(update={"http_options": self._voice_http_options()})
+            with measure("Model request", f"Gemini / {self.model}"):
+                return self._client.models.generate_content(model=self.model, contents=contents, config=attempt_config)
+
         try:
-            response, retries = self._call(lambda: self._client.models.generate_content(
-                model=self.model, contents=contents, config=config
-            ))
+            response, retries = self._call(generate)
         except ModelUnavailable as exc:
+            if budget is not None:
+                raise
             raise self._model_error(exc.retry_attempts) from None
         return self._normalize(response, structured=request.response_schema is not None, retries=retries)
+
+    def generate_stream(self, request: LLMRequest, on_text: Callable[[str], None]) -> LLMResponse:
+        if request.tools or request.tool_exchanges or request.response_schema is not None:
+            return self.generate(request)
+        contents, config = self._generation_inputs(request)
+        budget = voice_budget.get()
+        if budget is not None:
+            config = config.model_copy(update={"http_options": self._voice_http_options()})
+        parts: list[str] = []
+        length = 0
+        usage = None
+        terminal = False
+        started = perf_counter()
+        try:
+            with measure("Model request", f"Gemini / {self.model} · stream"), closing(
+                self._client.models.generate_content_stream(model=self.model, contents=contents, config=config)
+            ) as chunks:
+                for chunk in chunks:
+                    if budget is not None:
+                        budget.check()
+                    if chunk.usage_metadata is not None:
+                        metadata = chunk.usage_metadata
+                        usage = TokenUsage(input_tokens=metadata.prompt_token_count,
+                                           output_tokens=metadata.candidates_token_count,
+                                           total_tokens=metadata.total_token_count)
+                    block = chunk.prompt_feedback.block_reason if chunk.prompt_feedback else None
+                    if block and block != "BLOCKED_REASON_UNSPECIFIED":
+                        raise ProviderError("Gemini restricted this response.", "safety")
+                    if not chunk.candidates:
+                        continue
+                    candidate = chunk.candidates[0]
+                    if candidate.finish_reason in SAFETY_FINISH_REASONS:
+                        raise ProviderError("Gemini restricted this response.", "safety")
+                    if candidate.finish_reason:
+                        if candidate.finish_reason not in ("STOP", "MAX_TOKENS"):
+                            raise ProviderError("Gemini returned an incomplete stream.", "invalid_response")
+                        terminal = True
+                    for part in (candidate.content.parts or ()) if candidate.content else ():
+                        if part.function_call is not None:
+                            raise ProviderError("Gemini returned a tool call in a text-only stream.", "invalid_response")
+                        if part.text and not part.thought:
+                            if not parts:
+                                note("LLM provider first text delta", "Gemini", seconds=perf_counter() - started)
+                            length += len(part.text)
+                            if length > 64 * 1024:
+                                raise ProviderError("Gemini stream exceeded the response limit.", "invalid_response")
+                            parts.append(part.text)
+                            on_text(part.text)
+                    if terminal:
+                        break
+        except errors.APIError as exc:
+            category = (
+                "authentication" if exc.code in (401, 403) else "rate_limit" if exc.code == 429
+                else "timeout" if exc.code in (408, 504) else "transient" if exc.code >= 500
+                else "model_unavailable" if exc.code == 404 else "invalid_request"
+            )
+            delay = retry_delay(getattr(exc.response, "headers", {})) if exc.code in RETRYABLE_STATUSES else None
+            raise ProviderError(f"Gemini streaming request failed (HTTP {exc.code}).", category, retry_after=delay) from None
+        except httpx.TimeoutException as exc:
+            note("Gemini attempt failure", transport_failure(exc), failed=True)
+            raise ProviderError("Gemini streaming request timed out.", "timeout") from None
+        except httpx.TransportError:
+            raise ProviderError("Gemini streaming connection failed.", "network") from None
+        except (TypeError, ValueError):
+            raise ProviderError("Gemini returned an invalid stream.", "invalid_response") from None
+        text = "".join(parts)
+        if not terminal or not text.strip():
+            raise ProviderError("Gemini stream ended without a complete answer.", "invalid_response")
+        if budget is not None:
+            budget.check()
+        return LLMResponse(text=text, usage=usage)
 
     @staticmethod
     def _normalize(response: types.GenerateContentResponse, structured: bool, retries: int = 0) -> LLMResponse:

@@ -9,6 +9,7 @@ import httpx
 import pytest
 
 from neon.core.config import Settings
+from neon.utils.timing import Trace, active_trace
 from neon.voice.models import Recording
 from neon.voice.stt import groq
 from neon.voice.stt.base import CloudConsent, TranscriptionAudio, TranscriptionError
@@ -152,6 +153,36 @@ def test_slow_response_closes_stream_and_client(consent, audio, monkeypatch):
         provider.transcribe(audio, language="auto", consent=consent)
     stream.close.assert_called_once()
     close.assert_called_once()
+
+
+def test_phase_trace_and_timeout_report_only_safe_metadata(consent, audio):
+    trace = Trace()
+
+    def respond(request):
+        assert request.extensions["timeout"] == {"connect": 2, "read": 2, "write": 2, "pool": 2}
+        callback = request.extensions["trace"]
+        for phase, outcome in [("connection.connect_tcp", "complete"), ("connection.start_tls", "failed"),
+                               ("unknown.private-phase", "failed")]:
+            callback(f"{phase}.started", {"request": request})
+            callback(f"{phase}.{outcome}", {"exception": "private transport detail"})
+        raise httpx.ConnectTimeout("private transport detail")
+
+    handler = Mock(side_effect=respond)
+    token = active_trace.set(trace)
+    try:
+        with pytest.raises(TranscriptionError, match="timed out"):
+            make_provider(handler, NEON_STT_TIMEOUT_SECONDS=2).transcribe(audio, language="auto", consent=consent)
+    finally:
+        active_trace.reset(token)
+    handler.assert_called_once()
+    events = {event.stage: event for event in trace.events}
+    assert not events["STT DNS and TCP connect"].failed
+    assert events["STT TLS handshake"].failed
+    assert events["STT TLS handshake"].seconds >= 0
+    assert events["STT HTTP failure"].detail == "ConnectTimeout"
+    assert "fixed | 16000 Hz | mono PCM16 | 1600 frames" in events["STT WAV"].detail
+    for private in ("private transport detail", "private-phase", TEST_KEY, "Bearer"):
+        assert private not in repr(trace)
 
 
 @pytest.mark.parametrize(

@@ -11,10 +11,11 @@ from uuid import uuid4
 from pydantic import JsonValue, TypeAdapter, ValidationError
 
 from neon.llm.base import ProviderError, ToolCall, ToolResult
-from neon.security.permissions import PermissionPolicy
+from neon.security.permissions import PermissionLevel, PermissionPolicy
 from neon.tools.registry import ToolRegistry
+from neon.utils.timing import measure, note
 
-Outcome = Literal["unknown", "disabled", "invalid_arguments", "denied", "started", "succeeded", "failed"]
+Outcome = Literal["unknown", "disabled", "invalid_arguments", "denied", "duplicate", "started", "succeeded", "failed"]
 AuditWriter = Callable[..., None]
 JSON_VALUE = TypeAdapter(JsonValue)
 
@@ -71,11 +72,19 @@ class ToolExecutor:
         self._permissions = permissions
         self._audit = audit
 
-    def execute(self, call: ToolCall, *, context: ToolAuditContext | None = None) -> ToolResult:
+    def execute(self, call: ToolCall, *, context: ToolAuditContext | None = None,
+                attempted_actions: set[tuple[str, str]] | None = None) -> ToolResult:
+        with measure("Tool call"):
+            return self._execute(call, context, attempted_actions)
+
+    def _execute(self, call: ToolCall, context: ToolAuditContext | None,
+                 attempted_actions: set[tuple[str, str]] | None) -> ToolResult:
         tool = self.registry.get(call.name)
         execution_id = uuid4().hex
 
         def audit(outcome: Outcome) -> None:
+            if outcome != "started":
+                note("Tool outcome", outcome)
             name = tool.name if tool else None
             if context is not None or isinstance(self._audit, JsonlToolAudit):
                 self._audit(name, outcome, context=context, execution_id=execution_id)
@@ -96,13 +105,22 @@ class ToolExecutor:
             )
         except (ValidationError, TypeError, ValueError, RecursionError):
             return reject("invalid_arguments", "Tool arguments failed schema validation.")
+        action = None
+        if attempted_actions is not None and tool.permission is PermissionLevel.CONFIRM:
+            action = (tool.name, json.dumps(arguments.model_dump(mode="json"), sort_keys=True, ensure_ascii=False))
+            if action in attempted_actions:
+                return reject("duplicate", "This action was already attempted in the current turn. It was not repeated.")
         if not self._permissions.allows(tool, arguments):
             return reject("denied", "Tool execution was not authorized.")
 
         audit("started")
+        if action is not None:
+            attempted_actions.add(action)
         try:
             kwargs = {name: getattr(arguments, name) for name in tool.argument_schema.model_fields}
-            value = JSON_VALUE.validate_python(tool.handler(**kwargs), strict=True)
+            with measure("Tool handler"):
+                raw_value = tool.handler(**kwargs)
+            value = JSON_VALUE.validate_python(raw_value, strict=True)
             json.dumps(value, allow_nan=False)
         except Exception:
             result = ToolResult(name=call.name, id=call.id, ok=False, error="Tool execution failed.")

@@ -3,7 +3,12 @@ pydantic>=2.12,<3
 httpx>=0.28,<1
 python-dotenv
 rich
+prompt-toolkit>=3.0.43,<4
 psutil
 pytest
 sounddevice==0.5.6
+webrtcvad-wheels==2.0.14.post1
 indic-transliteration==2.3.82
+edge-tts==7.3.1
+miniaudio==1.73
+pywin32==312; sys_platform == "win32"

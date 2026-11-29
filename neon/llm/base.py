@@ -1,6 +1,7 @@
 """Models and interfaces shared by language model providers."""
 
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue
@@ -52,6 +53,8 @@ class LLMResponse(LLMModel):
     retry_attempts: int = 0
     request_id: str | None = Field(default=None, exclude=True)
     presentation: str | None = Field(default=None, repr=False, exclude=True)
+    spoken_presentation: str | None = Field(default=None, repr=False, exclude=True)
+    voice_outcome: Literal["Recovered", "Partially completed"] | None = Field(default=None, exclude=True)
     provider_state: Any = Field(default=None, repr=False, exclude=True)
 
     @property
@@ -101,6 +104,10 @@ class ProviderError(RuntimeError):
         self.retry_after = retry_after
 
 
+class StreamInterrupted(ProviderError):
+    """An already exposed response cannot be safely retried or replayed."""
+
+
 class LLMProvider(ABC):
     model: str
 
@@ -113,3 +120,7 @@ class LLMProvider(ABC):
     @abstractmethod
     def generate(self, request: LLMRequest) -> LLMResponse:
         """Generate a response or raise ProviderError."""
+
+    def generate_stream(self, request: LLMRequest, on_text: Callable[[str], None]) -> LLMResponse:
+        """Emit validated text deltas when supported and return the complete response."""
+        return self.generate(request)

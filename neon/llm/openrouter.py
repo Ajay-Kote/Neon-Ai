@@ -81,6 +81,11 @@ class OpenRouterProvider(ChatAPIProvider):
             response.provider_state["route"] = self._route_for(request)
         return response
 
+    def generate_stream(self, request, on_text) -> LLMResponse:
+        if not request.tool_exchanges and self._endpoint is None:
+            self.validate_model()
+        return super().generate_stream(request, on_text)
+
     def _route_for(self, request: LLMRequest) -> str:
         if request.tool_exchanges:
             route = request.tool_exchanges[0].response.provider_state.get("route")

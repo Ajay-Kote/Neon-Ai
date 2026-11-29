@@ -1,16 +1,22 @@
 """Provider-independent transcription contract and cloud consent."""
 
-from dataclasses import InitVar, dataclass
+from dataclasses import InitVar, dataclass, field
+from functools import cached_property
 from typing import Annotated, Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from neon.core.config import STTLanguage
-from neon.voice.models import CHANNELS, SAMPLE_WIDTH, Recording
+from neon.voice.models import CHANNELS, SAMPLE_WIDTH, AudioDiagnostics, Recording
+from neon.utils.timing import measure, note
 
 
 class TranscriptionError(RuntimeError):
     """A transcription error safe to display in the terminal."""
+
+
+class TranscriptionCancelled(TranscriptionError):
+    """A local interrupt stopped the synchronous transcription."""
 
 
 class CloudConsent:
@@ -78,6 +84,7 @@ class TranscriptionAudio:
 
     recording: Recording
     max_seconds: InitVar[float]
+    diagnostics: AudioDiagnostics = field(init=False, repr=False)
 
     def __post_init__(self, max_seconds: float) -> None:
         recording = self.recording
@@ -97,7 +104,10 @@ class TranscriptionAudio:
         if recording.duration < 0.01:
             raise TranscriptionError("Recording is too short. Try again. No audio was uploaded.")
         self.require_limit(max_seconds)
-        if recording.diagnostics().low_signal:
+        diagnostics = recording.diagnostics()
+        object.__setattr__(self, "diagnostics", diagnostics)
+        note("Input signal", f"Peak {diagnostics.peak}; RMS {diagnostics.rms:.1f}; clipping {diagnostics.clipping}")
+        if diagnostics.low_signal:
             raise TranscriptionError(
                 "Insufficient audio signal. Speak closer to the microphone and try again. No audio was uploaded."
             )
@@ -108,3 +118,8 @@ class TranscriptionAudio:
             raise TranscriptionError(
                 "Recording exceeds the configured audio limit. Shorten it and try again. No audio was uploaded."
             )
+
+    @cached_property
+    def wav(self) -> bytes:
+        with measure("WAV preparation"):
+            return self.recording.wav_bytes()

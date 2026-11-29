@@ -11,6 +11,9 @@ from pydantic import BaseModel
 from neon.core.config import Settings
 from neon.llm.base import COOLDOWN_ERRORS, FALLBACK_ERRORS, LLMProvider, LLMRequest, LLMResponse, ProviderError
 from neon.utils.provider_audit import ProviderAudit
+from neon.utils.timing import measure, note
+from neon.llm.voice_budget import VoiceDeadlineExceeded, voice_budget
+from neon.llm.base import StreamInterrupted
 
 ProviderFactory = Callable[[Settings], LLMProvider]
 T = TypeVar("T")
@@ -62,6 +65,7 @@ class ProviderStatus:
     name: str
     model: str | None
     status: str
+    cooldown_remaining: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -135,15 +139,16 @@ class RoutedProvider(LLMProvider):
         for name in self._factories:
             route = self._active if name == self.active_name else Route(name)
             issue = self._configuration_issue(name)
+            remaining = max(0.0, self._cooldown_until(route) - now)
             if issue:
                 status = issue
-            elif self._cooldown_until(route) > now:
+            elif remaining:
                 status = "cooldown"
             elif route in self._errors:
                 status = self._errors[route]
             else:
                 status = "ready" if route in self._validated else "configured, unchecked"
-            result.append(ProviderStatus(name, self._model(route), status))
+            result.append(ProviderStatus(name, self._model(route), status, remaining if not issue else 0.0))
         return tuple(result)
 
     def _cooldown_until(self, route: Route) -> float:
@@ -157,12 +162,18 @@ class RoutedProvider(LLMProvider):
         start = monotonic()
         request_id = request_id or (uuid4().hex if event == "validate" else None)
         try:
-            result = operation()
+            with measure(f"Route {event}", f"{route.provider} / {self._model(route)}"):
+                result = operation()
         except ProviderError as exc:
-            self._errors[route] = exc.category
-            if exc.category in COOLDOWN_ERRORS or (
+            note("Route failure", f"{route.provider} · {exc.category}", failed=True)
+            if exc.retry_attempts:
+                note("Route retries", f"{route.provider}: {exc.retry_attempts}")
+            if not isinstance(exc, VoiceDeadlineExceeded):
+                self._errors[route] = exc.category
+            local_voice_timeout = voice_budget.get() is not None and exc.category == "timeout" and exc.retry_after is None
+            if not local_voice_timeout and not isinstance(exc, VoiceDeadlineExceeded) and (exc.category in COOLDOWN_ERRORS or (
                 route.provider == "openrouter" and exc.category == "model_unavailable"
-            ):
+            )):
                 delay = exc.retry_after if exc.retry_after is not None else (
                     86400 if exc.category == "daily_quota" else COOLDOWN_SECONDS
                 )
@@ -183,6 +194,8 @@ class RoutedProvider(LLMProvider):
                 )
             raise
         self._errors.pop(route, None)
+        if isinstance(result, LLMResponse) and result.retry_attempts:
+            note("Route retries", f"{route.provider}: {result.retry_attempts}")
         self._cooldowns.pop(route, None)
         if self._audit is not None:
             completion = result if isinstance(result, LLMResponse) else None
@@ -236,15 +249,20 @@ class RoutedProvider(LLMProvider):
         previous = primary
         model_failures = {"upstream_rate_limit", "overload", "model_unavailable"}
         for route in candidates:
-            if self._cooldown_until(route) > monotonic():
-                if name == "openrouter" and self._openrouter_account_until > monotonic():
-                    raise ProviderError("OpenRouter account is on cooldown. Wait before retrying.", "rate_limit")
+            now = monotonic()
+            remaining = self._cooldown_until(route) - now
+            if remaining > 0:
+                if name == "openrouter" and self._openrouter_account_until > now:
+                    raise ProviderError("OpenRouter account is on cooldown. Wait before retrying.", "rate_limit",
+                                        retry_after=remaining)
                 category = self._errors.get(route)
                 if category not in model_failures:
-                    raise ProviderError(f"{name} is temporarily on cooldown.", "transient")
-                failure = ProviderError(f"{name} model is temporarily on cooldown.", category)
+                    raise ProviderError(f"{name} is temporarily on cooldown.", "transient", retry_after=remaining)
+                failure = ProviderError(f"{name} model is temporarily on cooldown.", category, retry_after=remaining)
                 previous = route
                 continue
+            if route != primary:
+                note("Model fallback", f"{name} / {self._model(route)}")
             if route != primary and self._audit is not None:
                 self._audit(
                     event="model_fallback", provider=name, model=self._model(route), outcome="attempted",
@@ -252,6 +270,8 @@ class RoutedProvider(LLMProvider):
                 )
             try:
                 return operation(route), route
+            except StreamInterrupted:
+                raise
             except ProviderError as exc:
                 if exc.category not in model_failures or len(candidates) == 1:
                     raise
@@ -271,15 +291,27 @@ class RoutedProvider(LLMProvider):
         candidates = ([active, *alternatives] if self.fallback_enabled else [active])[:MAX_PROVIDER_ATTEMPTS]
         last_failure = None
         previous_name = active
-        for name in candidates:
+        budget = voice_budget.get()
+        for index, name in enumerate(candidates):
+            if budget is not None:
+                budget.check()
+            if name != active:
+                note("Provider fallback", f"{name} / {self._model(Route(name))}")
             if name != active and self._audit is not None:
                 self._audit(
                     event="fallback", provider=name, model=self._model(Route(name)), turn_id=turn_id,
                     outcome="attempted", from_provider=previous_name,
                     error=last_failure.category if last_failure else None,
                 )
+            previous_preference = budget.prefer_fallback if budget is not None else False
+            if budget is not None:
+                budget.prefer_fallback = any(
+                    self._cooldown_until(Route(candidate)) <= monotonic() for candidate in candidates[index + 1:]
+                )
             try:
                 result, route = self._try_models(name, operation, turn_id)
+            except (VoiceDeadlineExceeded, StreamInterrupted):
+                raise
             except ProviderError as exc:
                 if not self.fallback_enabled or exc.category not in FALLBACK_ERRORS:
                     if name != active and exc.category in {"configuration", "authentication"}:
@@ -290,6 +322,9 @@ class RoutedProvider(LLMProvider):
                 last_failure = exc
                 previous_name = name
                 continue
+            finally:
+                if budget is not None:
+                    budget.prefer_fallback = previous_preference
             self._active = route
             return result
         if len(candidates) == 1 and last_failure is not None:
@@ -326,18 +361,49 @@ class RoutedProvider(LLMProvider):
         )
         return contains(payload) or contains(states)
 
-    def _generate(self, route: Route, request: LLMRequest) -> LLMResponse:
+    def _generate(self, route: Route, request: LLMRequest, on_text=None) -> LLMResponse:
+        budget = voice_budget.get()
+        if budget is not None:
+            budget.check()
         provider = self._get(route, request.turn_id)
         request_id = uuid4().hex
 
         def generate() -> LLMResponse:
-            result = provider.generate(request)
-            if self._has_credential(result):
-                raise ProviderError(
-                    "The provider response contained a configured credential and was discarded.",
-                    "safety", retry_attempts=result.retry_attempts,
-                )
-            return result
+            if budget is not None:
+                budget.check()
+            pending = ""
+            exposed = False
+            hold = max(map(len, self._secrets), default=1) - 1
+
+            def emit(delta: str):
+                nonlocal pending, exposed
+                pending += delta
+                if any(secret in pending for secret in self._secrets):
+                    raise ProviderError("The stream was stopped because it contained a configured credential.", "safety")
+                count = len(pending) - hold
+                if count > 0:
+                    visible, pending = pending[:count], pending[count:]
+                    exposed = True
+                    on_text(visible)
+
+            try:
+                result = provider.generate(request) if on_text is None else provider.generate_stream(request, emit)
+                if budget is not None:
+                    budget.check()
+                if self._has_credential(result):
+                    raise ProviderError(
+                        "The provider response contained a configured credential and was discarded.",
+                        "safety", retry_attempts=result.retry_attempts,
+                    )
+                if pending:
+                    exposed = True
+                    on_text(pending)
+                return result
+            except ProviderError as exc:
+                if exposed:
+                    raise StreamInterrupted(str(exc), exc.category, retry_attempts=exc.retry_attempts,
+                                            retry_after=exc.retry_after) from None
+                raise
 
         result = self._attempt(route, "generate", generate, request.turn_id, request_id)
         return result.model_copy(update={
@@ -345,6 +411,12 @@ class RoutedProvider(LLMProvider):
         })
 
     def generate(self, request: LLMRequest) -> LLMResponse:
+        return self._respond(request)
+
+    def generate_stream(self, request: LLMRequest, on_text: Callable[[str], None]) -> LLMResponse:
+        return self._respond(request, on_text)
+
+    def _respond(self, request: LLMRequest, on_text=None) -> LLMResponse:
         if self._has_credential(request):
             raise ProviderError("Remove API credentials from the conversation before sending it.")
         if request.tool_exchanges:
@@ -356,8 +428,8 @@ class RoutedProvider(LLMProvider):
                 for exchange in request.tool_exchanges
             ):
                 raise ProviderError("Tool continuation has an invalid provider or model.")
-            return self._generate(route, request)
-        return self._route(lambda route: self._generate(route, request), request.turn_id)
+            return self._generate(route, request, on_text)
+        return self._route(lambda route: self._generate(route, request, on_text), request.turn_id)
 
     def close(self) -> None:
         for provider in self._instances.values():

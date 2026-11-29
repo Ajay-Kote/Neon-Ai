@@ -9,7 +9,9 @@ _SUBJECTS = (
     r"\b(?:ram|(?:system|physical) memory|memory (?:usage|used|available|am))\b|रैम|मेमोरी",
     r"\b(?:cpu|processor)\b|सीपीयू|प्रोसेसर",
     r"\b(?:local time|system time|current time|time now|time is it|what time is it|"
-    r"clock|time kya|kitna time|samay|time reading)\b|(?:अभी के |स्थानीय )?समय|कितने बजे",
+    r"tell me the time|show me the time|what(?:'s| is) the time|time (?:kya|kitna|batao)|kitna time|"
+    r"kitne baje|(?:abhi ka|kitna) samay|samay batao|time reading|today's date|current date)\b|"
+    r"(?:अभी के |स्थानीय )?समय|कितने बजे|आज की तारीख",
 )
 _PAST = (
     r"\b(?:previous|earlier|historical|last recorded|last checked|last readings?|last time|"

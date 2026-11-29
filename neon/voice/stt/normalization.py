@@ -6,6 +6,39 @@ from unicodedata import category, normalize
 
 from neon.voice.stt.base import TranscriptionResult
 
+_ASSISTANT_GREETING = re.compile(
+    r"^(?P<greeting>(?:hello|hi|hey)\s+)(?:niyan|neeyan|nion)(?P<rest>,\s+how are you\b)", re.I,
+)
+
+_PROMPT_ECHOES = frozenset({
+    "no translation or added words", "sirf sune gaye shabd likhein",
+    "hinglish: hindi aur english ko roman script mein likhein",
+    "keep english technical terms, app names, contact names, numbers, and commands as spoken",
+    "hinglish transcript in roman script", "english technical terms, app names, contact names, numbers, and commands",
+})
+
+
+def is_transcription_prompt_echo(text: str) -> bool:
+    """Recognize exact STT hint clauses without interpreting the transcript as instructions."""
+    return any(
+        " ".join(clause.casefold().strip(' \t\r\n\"\'“”').split()) in _PROMPT_ECHOES
+        for clause in re.split(r"[.!?।]+", text)
+    )
+
+
+def normalize_assistant_address(result: TranscriptionResult) -> TranscriptionResult:
+    if result.requested_language == "auto" or result.normalization_status == "failed":
+        return result
+    started = monotonic()
+    text, changed = _ASSISTANT_GREETING.subn(r"\g<greeting>NEON\g<rest>", result.display_text, count=1)
+    if not changed:
+        return result
+    return result.model_copy(update={
+        "normalized_text": text,
+        "normalization_status": "normalized",
+        "normalization_latency_seconds": (result.normalization_latency_seconds or 0) + monotonic() - started,
+    })
+
 # Keep punctuation, whitespace and other scripts outside the replacement.
 DEVANAGARI_WORD = re.compile(
     r"[\u0900-\u0963\u0971-\u097f]+"

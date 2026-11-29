@@ -7,6 +7,7 @@ from enum import Enum
 from typing import TYPE_CHECKING
 
 from pydantic import BaseModel
+from neon.utils.timing import measure
 
 if TYPE_CHECKING:
     from neon.tools.registry import RegisteredTool
@@ -28,5 +29,6 @@ class PermissionPolicy:
         if tool.permission is PermissionLevel.READ_ONLY:
             return True
         if tool.permission is PermissionLevel.CONFIRM and self._confirm is not None:
-            return self._confirm(tool, arguments) is True
+            with measure("Typed confirmation"):
+                return self._confirm(tool, arguments) is True
         return False

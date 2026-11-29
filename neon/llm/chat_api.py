@@ -1,7 +1,8 @@
 """Shared transport and native tool protocol for OpenAI-compatible chat APIs."""
 
 import json
-from time import sleep
+from collections.abc import Callable
+from time import perf_counter, sleep
 from typing import Any
 
 import httpx
@@ -9,6 +10,8 @@ from pydantic import SecretStr
 
 from neon.llm.base import ErrorCategory, LLMProvider, LLMRequest, LLMResponse, ProviderError, TokenUsage, ToolCall
 from neon.llm.error_details import retry_delay
+from neon.llm.voice_budget import transport_failure, voice_budget
+from neon.utils.timing import measure, note
 
 POLICY_CODES = {
     "content_filter", "content_policy_violation", "moderation", "moderation_blocked", "safety", "refusal",
@@ -103,9 +106,20 @@ class ChatAPIProvider(LLMProvider):
         return ProviderError(f"{self.name} {message}.", category, retry_attempts=retries, retry_after=delay)
 
     def _request(self, method: str, path: str, **kwargs: Any) -> tuple[dict, int]:
+        budget = voice_budget.get()
         for attempt in range(2):
+            if budget is not None:
+                timeout = budget.timeout()
+                kwargs["timeout"] = httpx.Timeout(timeout)
+                note(f"{self.name} attempt timeout", seconds=timeout)
             try:
-                response = self._client.request(method, path, **kwargs)
+                stage = "Model request" if path == "chat/completions" else "Provider API request"
+                with measure(stage, f"{self.name} / {getattr(self, 'model', None) or 'unknown'} · attempt {attempt + 1}"):
+                    response = self._client.request(method, path, **kwargs)
+                if budget is not None:
+                    budget.check()
+                if not response.is_success:
+                    note("HTTP response status", str(response.status_code), failed=True)
                 try:
                     data = response.json()
                 except ValueError:
@@ -135,7 +149,9 @@ class ChatAPIProvider(LLMProvider):
                     failure = ProviderError(
                         f"{self.name} returned invalid JSON.", "invalid_response", retry_attempts=attempt
                     )
-            except httpx.TimeoutException:
+            except httpx.TimeoutException as exc:
+                if budget is not None:
+                    note("Attempt transport failure", transport_failure(exc), failed=True)
                 failure = ProviderError(f"{self.name} request timed out.", "timeout", retry_attempts=attempt)
             except (httpx.NetworkError, httpx.RemoteProtocolError, httpx.ProxyError):
                 failure = ProviderError(
@@ -145,16 +161,28 @@ class ChatAPIProvider(LLMProvider):
                 raise ProviderError(
                     f"{self.name} could not submit the request.", "request", retry_attempts=attempt
                 ) from None
-            if (attempt or failure.retry_after is not None
+            if budget is not None:
+                note("Attempt failure category", failure.category, failed=True)
+                if failure.retry_after is not None:
+                    note("Provider retry-after", seconds=failure.retry_after)
+            pause = (
+                budget.retry_delay(failure.category, retry_after=failure.retry_after)
+                if budget is not None and not attempt else 0.5
+            )
+            if (attempt or pause is None or failure.retry_after is not None
                     or failure.category not in {"network", "transient", "overload", "timeout"}):
                 raise failure
-            sleep(0.5)
+            if budget is None:
+                sleep(pause)
+            else:
+                with measure("Provider retry backoff", f"retry {attempt + 1} · scheduled {pause:g} s"):
+                    sleep(pause)
         raise AssertionError("Chat API retry loop exited unexpectedly.")
 
     def _options(self, request: LLMRequest) -> dict:
         return {}
 
-    def generate(self, request: LLMRequest) -> LLMResponse:
+    def _payload(self, request: LLMRequest) -> dict:
         messages = [{"role": message.role, "content": message.text} for message in request.messages]
         if request.system_instruction:
             messages.insert(0, {"role": "system", "content": request.system_instruction})
@@ -187,8 +215,99 @@ class ChatAPIProvider(LLMProvider):
                 "type": "json_schema", "json_schema": {"name": "neon_response", "schema": request.response_schema},
             }
         payload.update(self._options(request))
+        return payload
+
+    def generate(self, request: LLMRequest) -> LLMResponse:
+        payload = self._payload(request)
         data, retries = self._request("POST", "chat/completions", json=payload)
         return self._normalize(data, request.response_schema is not None, retries)
+
+    def generate_stream(self, request: LLMRequest, on_text: Callable[[str], None]) -> LLMResponse:
+        if request.tools or request.tool_exchanges or request.response_schema is not None:
+            return self.generate(request)
+        budget = voice_budget.get()
+        options = {"timeout": httpx.Timeout(budget.timeout())} if budget is not None else {}
+        parts = []
+        length = 0
+        finished = None
+        usage = None
+        started = perf_counter()
+        try:
+            with measure("Model request", f"{self.name} / {self.model} · stream"), self._client.stream(
+                "POST", "chat/completions", json={**self._payload(request), "stream": True}, **options,
+            ) as response:
+                if not response.is_success:
+                    raise self._error(response.status_code, {}, 0, response.headers)
+                for data in self._stream_events(response):
+                    if budget is not None:
+                        budget.check()
+                    if data == b"[DONE]":
+                        break
+                    chunk = json.loads(data)
+                    if chunk.get("error"):
+                        error = chunk["error"]
+                        code = error.get("code") if isinstance(error, dict) else None
+                        raise self._error(code if isinstance(code, int) else 500, chunk, 0)
+                    usage = chunk.get("usage") or usage
+                    choices = chunk.get("choices") or ()
+                    if not choices:
+                        continue
+                    choice = choices[0]
+                    delta = choice.get("delta") or {}
+                    if delta.get("refusal") or _choice_refused(choice):
+                        raise ProviderError(f"{self.name} restricted this response.", "safety")
+                    if delta.get("tool_calls") or delta.get("function_call") or choice.get("error"):
+                        raise ValueError
+                    if reason := choice.get("finish_reason"):
+                        if reason not in ("stop", "length"):
+                            raise ValueError
+                        finished = reason
+                    if text := delta.get("content"):
+                        if not isinstance(text, str):
+                            raise ValueError
+                        length += len(text)
+                        if length > 64 * 1024:
+                            raise ValueError
+                        if not parts:
+                            note("LLM provider first text delta", self.name, seconds=perf_counter() - started)
+                        parts.append(text)
+                        on_text(text)
+        except httpx.TimeoutException:
+            raise ProviderError(f"{self.name} streaming request timed out.", "timeout") from None
+        except httpx.HTTPError:
+            raise ProviderError(f"{self.name} streaming connection failed.", "network") from None
+        except (ValueError, AttributeError, TypeError, KeyError, IndexError, RecursionError):
+            raise ProviderError(f"{self.name} returned an invalid text stream.", "invalid_response") from None
+        if finished is None:
+            raise ProviderError(f"{self.name} stream ended before completion.", "invalid_response")
+        return self._normalize({
+            "choices": [{"message": {"content": "".join(parts)}, "finish_reason": finished}], "usage": usage,
+        }, False, 0)
+
+    @staticmethod
+    def _stream_events(response):
+        pending = b""
+        data: list[bytes] = []
+        size = 0
+        for chunk in response.iter_bytes():
+            lines = (pending + chunk).split(b"\n")
+            pending = lines.pop()
+            for line in lines:
+                if len(line) > 64 * 1024:
+                    raise ValueError
+                line = line.rstrip(b"\r")
+                if not line:
+                    if data:
+                        yield b"\n".join(data)
+                        data, size = [], 0
+                elif line.startswith(b"data:"):
+                    value = line[5:].lstrip(b" ")
+                    size += len(value) + 1
+                    if size > 64 * 1024:
+                        raise ValueError
+                    data.append(value)
+            if len(pending) > 64 * 1024:
+                raise ValueError
 
     def _normalize(self, data: dict, structured: bool, retries: int) -> LLMResponse:
         try:

@@ -19,11 +19,23 @@ class AudioDiagnostics:
 
 
 @dataclass(frozen=True)
+class SpeechDetection:
+    stop_reason: str
+    detected_after: float | None
+    voiced_seconds: float
+    trailing_seconds: float
+    estimated_end_at: float | None = field(default=None, repr=False)
+
+
+@dataclass(frozen=True)
 class Recording:
     """Mono signed 16-bit PCM in native byte order."""
 
     sample_rate: int
     pcm: bytes = field(repr=False)
+    speech_detection: SpeechDetection | None = None
+    capture_started_at: float | None = field(default=None, kw_only=True, repr=False, compare=False)
+    capture_ended_at: float | None = field(default=None, kw_only=True, repr=False, compare=False)
     channels: int = field(default=CHANNELS, init=False)
     sample_width: int = field(default=SAMPLE_WIDTH, init=False)
 
