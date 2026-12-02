@@ -14,9 +14,8 @@ from neon.tools.registry import ToolRegistry
 from neon.voice.pipeline import VoiceAnswer
 from neon.voice.stt.base import TranscriptionError
 from neon.voice.tts.language import DEVANAGARI
-from test_stt_groq import audio, consent, make_provider
-from test_voice_continuous import arm
-from test_voice_pipeline import setup, transcript
+from support.speech_to_text import audio, consent, make_provider
+from support.voice_session import arm, setup, transcript
 
 
 READINGS = {
@@ -32,6 +31,7 @@ def make_agent(*, detailed=False):
     handlers = {}
     for name, reading in READINGS.items():
         handlers[name] = registry.tool(name, "Read a verified value.", NoArguments, category="system",
+                                       capabilities=frozenset({"system"}),
                                        permission=PermissionLevel.READ_ONLY)(Mock(return_value=reading))
     provider = Mock()
     return (NeonAgent(provider, executor=ToolExecutor(registry, PermissionPolicy(), Mock()),

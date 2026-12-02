@@ -5,6 +5,7 @@ from math import ceil, floor, isfinite
 from time import perf_counter
 
 from neon.core.config import Settings
+from neon.utils.timing import active_trace
 from neon.voice.errors import AudioError
 from neon.voice.models import Recording, SAMPLE_WIDTH, SpeechDetection
 
@@ -51,6 +52,7 @@ class SpeechCapture:
         self.last_voice = 0
         self.reason: str | None = None
         self.estimated_start: float | None = None
+        self.processing_seconds = 0.0 if active_trace.get() is not None else None
 
     def feed(self, data: memoryview, time_info, *, end_at: float | None = None) -> None:
         if self.estimated_start is None:
@@ -73,7 +75,12 @@ class SpeechCapture:
                 self.partial.clear()
 
     def _frame(self, frame: bytes) -> None:
-        voiced = self.detector.is_speech(frame, self.rate)
+        if self.processing_seconds is None:
+            voiced = self.detector.is_speech(frame, self.rate)
+        else:
+            started = perf_counter()
+            voiced = self.detector.is_speech(frame, self.rate)
+            self.processing_seconds += perf_counter() - started
         self.frames += 1
         self.history.append(frame)
         if self.detected is None:
@@ -111,6 +118,7 @@ class SpeechCapture:
             self.voiced * FRAME_SECONDS,
             (self.frames - self.last_voice) * FRAME_SECONDS if self.last_voice else 0.0,
             self.estimated_start + self.last_voice * FRAME_SECONDS if self.last_voice and self.estimated_start is not None else None,
+            self.processing_seconds,
         )
         if self.detected is None or self.voiced < self.min_voiced_frames:
             raise NoSpeechDetected(diagnostics)

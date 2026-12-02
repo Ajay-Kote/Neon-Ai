@@ -9,6 +9,7 @@ from google.genai import types
 
 import main
 from neon.core.config import Settings
+from neon.llm.request_budget import ProviderPolicy
 from neon.llm.base import LLMRequest, LLMResponse, Message, ProviderError, StreamInterrupted, ToolDefinition
 from neon.llm.gemini import GeminiProvider
 from neon.llm.groq import GroqProvider
@@ -16,8 +17,7 @@ from neon.llm.openrouter import OpenRouterProvider
 from neon.llm.router import LLMRouter
 from neon.voice.reply_stream import StreamedReply
 from neon.voice.tts.base import Cancellation, PlaybackResult, SpeechResult, Voice
-from test_voice_pipeline_cli import make_transcript, session
-from test_voice_pipeline import setup
+from support.voice_session import make_transcript, session, setup
 
 REQUEST = LLMRequest(messages=(Message(role="user", text="Explain briefly."),), allow_tool_calls=False)
 FIRST = "A meaningful sentence is ready to speak."
@@ -50,6 +50,7 @@ def test_chat_stream_reassembles_sse_and_preserves_free_route(kind):
         b"data: [DONE]\n\n",
     ])
     client = object.__new__(kind)
+    client._policy = ProviderPolicy.from_settings(Settings(LLM_PROVIDER='test'), default_retries=1)
     client.model = "test"
     client._endpoint = "test-endpoint"
 
@@ -78,6 +79,7 @@ def test_chat_stream_rejects_incomplete_or_unexpected_tool_events_and_closes(cas
         event({"choices": [{"delta": delta}]}),
     ])
     client = object.__new__(GroqProvider)
+    client._policy = ProviderPolicy.from_settings(Settings(LLM_PROVIDER='test'), default_retries=1)
     client.model = "test"
     deltas = []
     with httpx.Client(base_url="https://test.invalid/", transport=httpx.MockTransport(
@@ -105,6 +107,7 @@ def test_gemini_stream_exposes_text_omits_thought_and_cleans_up():
             closed()
 
     provider = object.__new__(GeminiProvider)
+    provider._policy = ProviderPolicy.from_settings(Settings(LLM_PROVIDER='test'))
     provider.model = "gemini-test"
     provider._client = Mock()
     provider._client.models.generate_content_stream.side_effect = chunks
@@ -116,6 +119,7 @@ def test_gemini_stream_exposes_text_omits_thought_and_cleans_up():
 
 def test_gemini_tool_round_uses_existing_nonstreaming_path():
     provider = object.__new__(GeminiProvider)
+    provider._policy = ProviderPolicy.from_settings(Settings(LLM_PROVIDER='test'))
     provider.generate = Mock(return_value=LLMResponse(text="Buffered"))
     request = REQUEST.model_copy(update={"tools": (ToolDefinition(name="battery", description="Read", parameters={}),)})
     observer = Mock()

@@ -11,6 +11,7 @@ import pytest
 from neon.voice.tts import edge, playback, sapi
 from neon.voice.tts.base import Cancellation, OnlineSpeechUnavailable, SpeechCancelled, SpeechError, SpeechOptions, Voice
 from neon.voice.tts.language import select_voice
+from support.voice_audio import output_backend
 
 EN = Voice("en-IN-PrabhatNeural", "Prabhat", ("en-IN",), "Male")
 HI = Voice("hi-IN-MadhurNeural", "Madhur", ("hi-IN",), "Male")
@@ -213,29 +214,6 @@ def test_sapi_rejects_pitch_without_initializing_com(sapi_backend):
     com.CoInitialize.assert_not_called()
 
 
-@pytest.fixture
-def output_backend(monkeypatch):
-    stream = Mock()
-
-    class CallbackStop(Exception):
-        pass
-
-    class CallbackAbort(Exception):
-        pass
-
-    output = SimpleNamespace(
-        RawOutputStream=Mock(return_value=stream), CallbackStop=CallbackStop, CallbackAbort=CallbackAbort,
-        query_devices=Mock(return_value={"default_samplerate": 48000, "max_output_channels": 1}),
-    )
-    def decode(*args, **kwargs):
-        yield array("h", [100, -100])
-
-    decoder = Mock(side_effect=decode)
-    monkeypatch.setitem(sys.modules, "sounddevice", output)
-    monkeypatch.setitem(sys.modules, "miniaudio", SimpleNamespace(stream_memory=decoder))
-    return output, stream, decoder
-
-
 def test_playback_drains_final_buffer_and_closes(output_backend):
     output, stream, decoder = output_backend
     out = bytearray(8)
@@ -296,3 +274,33 @@ def test_decoded_audio_is_bounded_and_decoder_closes(output_backend, monkeypatch
         playback.play_mp3(b"encoded", Cancellation())
     cleanup.assert_called_once()
     output.RawOutputStream.assert_not_called()
+
+
+def test_cancelled_stream_does_not_hold_audio_job_during_network_cleanup(monkeypatch):
+    provider = edge.EdgeProvider(streaming=True)
+    entered, cleanup, release = Event(), Event(), Event()
+    cancel = Cancellation()
+
+    async def collect(*args):
+        try:
+            entered.set()
+            await asyncio.Event().wait()
+        finally:
+            cleanup.set()
+            release.wait(5)
+
+    def play(source, cancellation, *_):
+        assert entered.wait(2)
+        cancellation.cancel()
+        source.read(1024)
+
+    monkeypatch.setattr(provider, "_collect", collect)
+    monkeypatch.setattr(edge, "play_stream", play)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        future = pool.submit(provider.speak, "Preview", SpeechOptions(), cancel, Mock())
+        try:
+            assert cleanup.wait(2)
+            with pytest.raises(SpeechCancelled):
+                future.result(timeout=1)
+        finally:
+            release.set()

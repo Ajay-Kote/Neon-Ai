@@ -1,15 +1,22 @@
 import json
+from unittest.mock import Mock
 
 import httpx
 import pytest
 
+from neon.core.agent import NeonAgent
 from neon.core.config import ConfigurationError, Settings, load_settings
+from neon.intent.router import IntentRouter
+from neon.llm import provider_diagnostics as diagnostics
 from neon.llm.base import LLMRequest, Message, ProviderError, ToolDefinition, ToolExchange, ToolResult
 from neon.llm.groq import GroqProvider
 from neon.llm.openrouter import OpenRouterProvider
+from neon.security.permissions import PermissionLevel, PermissionPolicy
+from neon.tools.builtin import NoArguments, create_tool_registry
+from neon.tools.execution import ToolExecutor
+from support.providers import OPENROUTER_MODEL, catalog_item
 
 GROQ_MODEL = "qwen/qwen3.8-27b"
-OPENROUTER_MODEL = "google/gemma-4-31b-it:free"
 TOOLS = (ToolDefinition(name="clock", description="Read a clock.", parameters={"type": "object"}),)
 REQUEST = LLMRequest(messages=(Message(role="user", text="Clock, please."),), tools=TOOLS)
 
@@ -19,20 +26,6 @@ def transport(monkeypatch, handler):
     monkeypatch.setattr(httpx, "Client", lambda **kwargs: client(
         transport=httpx.MockTransport(handler), **kwargs
     ))
-
-
-def catalog_item(**updates):
-    endpoint = {
-        "model_id": OPENROUTER_MODEL,
-        "tag": "google-ai-studio",
-        "pricing": {"prompt": "0", "completion": "0", "request": "0"},
-        "supported_parameters": ["tools", "tool_choice", "max_tokens"],
-    }
-    return {
-        "id": OPENROUTER_MODEL,
-        "architecture": {"input_modalities": ["text"], "output_modalities": ["text"]},
-        "endpoints": [endpoint | updates],
-    }
 
 
 def test_optional_config_is_secret_and_defaults_are_safe(tmp_path, monkeypatch):
@@ -54,6 +47,206 @@ def test_optional_config_is_secret_and_defaults_are_safe(tmp_path, monkeypatch):
     monkeypatch.setenv("LLM_ALLOW_PAID_MODELS", "true")
     with pytest.raises(ConfigurationError, match="Paid-model routing is disabled"):
         load_settings(env)
+
+
+def test_groq_413_reports_only_allowlisted_metadata(monkeypatch):
+    seen = []
+    events = []
+
+    def handle(request):
+        seen.append((request.method, request.url.path))
+        if request.method == "GET":
+            return httpx.Response(200, json={"data": [{"id": GROQ_MODEL}]})
+        return httpx.Response(413, json={"error": {
+            "type": "invalid_request_error", "code": "request_too_large", "param": "tools",
+            "message": "Echoed private prompt and private-groq", "failed_generation": "private output",
+        }})
+
+    transport(monkeypatch, handle)
+    provider = GroqProvider(Settings(
+        LLM_PROVIDER="groq", GROQ_API_KEY="private-groq", GROQ_MODEL=GROQ_MODEL, GROQ_FREE_TIER_CONFIRMED=True,
+    ))
+    try:
+        with diagnostics.capture(events.append):
+            provider.validate_model()
+            with pytest.raises(ProviderError, match="payload is too large") as exc:
+                provider.generate(REQUEST)
+        assert exc.value.category == "invalid_request"
+    finally:
+        provider.close()
+    assert seen == [("GET", "/openai/v1/models"), ("POST", "/openai/v1/chat/completions")]
+    validation, generation = [event for event in events if event["event"] == "http_attempt"]
+    assert (validation["operation"], validation["http_status"]) == ("validate", 200)
+    assert (generation["operation"], generation["http_status"]) == ("generate", 413)
+    assert generation["provider_error_code"] == "request_too_large"
+    assert generation["provider_error_type"] == "invalid_request_error"
+    assert generation["provider_error_param"] == "tools"
+    assert generation["payload_bytes"] > 0
+    assert all(value not in json.dumps(events) for value in ("private", "Clock, please."))
+
+
+def test_groq_sends_small_text_and_compact_supported_tool_payloads(monkeypatch):
+    schema = {
+        "title": "Clock request",
+        "type": "object",
+        "properties": {"title": {"title": "Title", "type": "string", "description": "Clock label."}},
+        "required": ["title"],
+        "additionalProperties": False,
+    }
+    tool = TOOLS[0].model_copy(update={"parameters": schema})
+    seen = []
+    oversized = None
+
+    def handle(request):
+        if oversized is not None and len(request.content) >= oversized:
+            return httpx.Response(413, text="Request Entity Too Large")
+        payload = json.loads(request.content)
+        seen.append(payload)
+        assert payload["model"] == GROQ_MODEL
+        assert payload["reasoning_effort"] == "none"
+        assert payload["max_completion_tokens"] == 1024
+        if not payload.get("tools"):
+            assert "tool_choice" not in payload and "parallel_tool_calls" not in payload
+            message = {"content": "Hello."}
+        else:
+            assert payload["tool_choice"] == "auto" and payload["parallel_tool_calls"] is True
+            wire_schema = payload["tools"][0]["function"]["parameters"]
+            assert wire_schema == {
+                "type": "object",
+                "properties": {"title": {"type": "string", "description": "Clock label."}},
+                "required": ["title"],
+                "additionalProperties": False,
+            }
+            message = {"tool_calls": [{
+                "type": "function", "id": "call-1",
+                "function": {"name": "clock", "arguments": '{"title":"Office"}'},
+            }]}
+        return httpx.Response(200, json={"choices": [{"message": message}]})
+
+    transport(monkeypatch, handle)
+    provider = GroqProvider(Settings(
+        LLM_PROVIDER="groq", GROQ_API_KEY="private-groq", GROQ_MODEL=GROQ_MODEL, GROQ_FREE_TIER_CONFIRMED=True,
+    ))
+    try:
+        assert provider.generate(REQUEST.model_copy(update={"tools": ()})).text == "Hello."
+        request = REQUEST.model_copy(update={"tools": (tool,)})
+        uncompact = provider._payload(request)
+        uncompact["tools"][0]["function"]["parameters"] = schema
+        endpoint = "/openai/v1/chat/completions"
+        oversized = len(provider._client.build_request("POST", endpoint, json=uncompact).content)
+        assert provider._client.post(endpoint, json=uncompact).status_code == 413
+        response = provider.generate(request)
+        assert response.tool_calls[0].arguments == {"title": "Office"}
+    finally:
+        provider.close()
+    assert schema["title"] == "Clock request"
+    assert len(seen) == 2
+
+
+@pytest.mark.parametrize(("prompt", "names"), [
+    ("Hello, NEON!", ()),
+    ("What is my battery percentage?", ("get_battery_status",)),
+    ("How much RAM is available?", ("get_memory_usage",)),
+    ("Can you handle it?", None),
+    ("Check battery status and open Notepad.", None),
+])
+def test_groq_typed_turn_limits_only_unambiguous_payloads(monkeypatch, prompt, names):
+    requests = []
+
+    def handle(request):
+        payload = json.loads(request.content)
+        requests.append(payload)
+        assert payload["model"] == GROQ_MODEL and payload["reasoning_effort"] == "none"
+        if len(request.content) > 16_000:
+            return httpx.Response(413, text="Request Entity Too Large")
+        calls = [{"id": "read", "type": "function", "function": {"name": names[0], "arguments": "{}"}}] if (
+            names and len(requests) == 1
+        ) else []
+        message = {"tool_calls": calls} if calls else {"content": "Done."}
+        return httpx.Response(200, json={"choices": [{"message": message}]})
+
+    transport(monkeypatch, handle)
+    provider = GroqProvider(Settings(
+        LLM_PROVIDER="groq", GROQ_API_KEY="private-groq", GROQ_MODEL=GROQ_MODEL, GROQ_FREE_TIER_CONFIRMED=True,
+    ))
+    observer = Mock()
+    intent = IntentRouter(mode="observe", observer=observer)
+    intent.scores = Mock(return_value=((), "mocked_observation"))
+    intent.route = Mock(wraps=intent.route)
+    confirm = Mock(return_value=False)
+    executor = ToolExecutor(create_tool_registry(), PermissionPolicy(confirm), Mock())
+    # Capture tool execution without accessing a real sensor or performing any action.
+    executor.execute = Mock(side_effect=lambda call, **_: ToolResult(
+        name=call.name, id=call.id, ok=True, value={"percent": 42},
+    ))
+    agent = NeonAgent(provider, executor=executor, intent_router=intent)
+    try:
+        if names is None:
+            with pytest.raises(ProviderError, match="configured Groq route cannot accept"):
+                agent.respond(prompt)
+            assert len(requests) == 1
+            assert len(requests[0]["tools"]) == 67
+            offered = {tool["function"]["name"] for tool in requests[0]["tools"]}
+            assert {"get_battery_status", "launch_application", "desktop_plan"} <= offered
+        else:
+            agent.respond(prompt)
+            for payload in requests:
+                assert tuple(tool["function"]["name"] for tool in payload.get("tools", ())) == names
+                assert payload.get("tool_choice") == ("auto" if names else None)
+            if names:
+                assert len(requests) == 2
+                executor.execute.assert_called_once()
+                assert executor.execute.call_args.args[0].name == names[0]
+                assert requests[1]["messages"][-1]["tool_call_id"] == "read"
+            else:
+                assert len(requests) == 1
+        if not names:
+            executor.execute.assert_not_called()
+        confirm.assert_not_called()
+        intent.route.assert_called_once()
+        assert intent.mode == "observe"
+    finally:
+        provider.close()
+
+
+def test_groq_tool_narrowing_and_full_requests_preserve_permissions(monkeypatch):
+    sent = []
+
+    def handle(request):
+        payload = json.loads(request.content)
+        sent.append(payload)
+        message = {"content": "Done."} if payload["messages"][-1]["role"] == "tool" else {
+            "tool_calls": [{
+                "id": "change", "type": "function",
+                "function": {"name": "change_test_value", "arguments": "{}"},
+            }],
+        }
+        return httpx.Response(200, json={"choices": [{"message": message}]})
+
+    transport(monkeypatch, handle)
+    provider = GroqProvider(Settings(
+        LLM_PROVIDER="groq", GROQ_API_KEY="private-groq", GROQ_MODEL=GROQ_MODEL, GROQ_FREE_TIER_CONFIRMED=True,
+    ))
+    registry = create_tool_registry()
+    action = Mock()
+    registry.tool("change_test_value", "Change a test value.", NoArguments, category="test",
+                  capabilities=frozenset({"system"}),
+                  permission=PermissionLevel.CONFIRM)(action)
+    confirm = Mock(return_value=False)
+    agent = NeonAgent(provider, executor=ToolExecutor(registry, PermissionPolicy(confirm), Mock()))
+    try:
+        agent.respond("Hello!")
+        assert "tools" not in sent[0]
+        confirm.assert_not_called()
+        agent.respond("Change the test value and tell me what happened.")
+        assert "change_test_value" in {tool["function"]["name"] for tool in sent[1]["tools"]}
+        assert len(sent[1]["tools"]) == 68
+        assert sent[-1]["messages"][-1]["tool_call_id"] == "change"
+        assert "error" in json.loads(sent[-1]["messages"][-1]["content"])
+        confirm.assert_called_once()
+        action.assert_not_called()
+    finally:
+        provider.close()
 
 
 @pytest.mark.parametrize(("adapter", "model", "provider_name", "credential"), [

@@ -10,6 +10,9 @@ from time import perf_counter as monotonic
 
 from neon.voice.tts.base import Cancellation, SpeechCancelled, SpeechError
 from neon.voice.tts.playback import MAX_PCM_BYTES, MAX_PLAYBACK_SECONDS, output_backend
+from neon.utils.timing import measure
+
+MP3_READ_CHUNK_BYTES = 512
 
 
 class EncodedStream:
@@ -60,7 +63,7 @@ class EncodedStream:
 
     def read(self, size: int) -> bytes:
         # dr_mp3 may request 64 KiB at once. Positive short reads are supported.
-        size = min(size, 1024)
+        size = min(size, MP3_READ_CHUNK_BYTES)
         with self.condition:
             self.condition.wait_for(lambda: len(self.buffer) + len(self.replay) >= size or self.eof or self.aborted)
             self.check()
@@ -126,7 +129,8 @@ def play_stream(
     source: EncodedStream, cancel: Cancellation, prebuffer_ms: int, timing: PlaybackTiming,
     on_start: Callable[[], None],
 ) -> None:
-    miniaudio, sounddevice, rate, channels = output_backend()
+    with measure("Speaker device discovery"):
+        miniaudio, sounddevice, rate, channels = output_backend()
     condition = source.condition
     bytes_per_second = 2 * rate * channels
     prebuffer = max(1, rate * prebuffer_ms // 1000) * channels * 2
@@ -177,20 +181,25 @@ def play_stream(
 
     def start() -> None:
         nonlocal stream
-        stream = sounddevice.RawOutputStream(
-            samplerate=rate, channels=channels, dtype="int16", callback=output, finished_callback=finished,
-        )
+        with measure("Speaker stream open"):
+            stream = sounddevice.RawOutputStream(
+                samplerate=rate, channels=channels, dtype="int16", callback=output, finished_callback=finished,
+            )
         source.check()
         # Conservative replay guard, including a driver error during startup.
         timing.attempted = True
-        stream.start()
         timing.started = monotonic()
+        with measure("Speaker stream start"):
+            stream.start()
         on_start()
 
     try:
-        with closing(miniaudio.stream_any(
-            source, source_format=miniaudio.FileFormat.MP3, nchannels=channels, sample_rate=rate,
-        )) as decoder:
+        with measure("Streaming decoder initialization"):
+            decoded_stream = miniaudio.stream_any(
+                source, source_format=miniaudio.FileFormat.MP3, nchannels=channels, sample_rate=rate,
+                frames_to_read=max(1, rate // 100),
+            )
+        with closing(decoded_stream) as decoder:
             for samples in decoder:
                 source.check()
                 block = memoryview(samples).cast("B")

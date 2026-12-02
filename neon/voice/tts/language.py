@@ -49,13 +49,14 @@ _HINDI_MARKERS = frozenset({
     "aap", "aapka", "aapki", "aapke", "aapko", "batao", "batayein", "chahiye", "hai", "hain", "hoon", "kaise", "kitna",
     "kitni", "kitne", "kya", "kyun", "mein", "mera", "mere", "meri", "mujhe", "nahi", "nahin", "namaste",
     "raha", "rahi", "sakta", "sakti", "samjhao", "samjhaungi", "samjhaunga", "theek", "zyada",
-    "bilkul", "achha", "accha", "chalega", "zaroor", "shukriya", "baje", "samay",
+    "bilkul", "achha", "accha", "chalega", "zaroor", "shukriya", "baje", "samay", "kholo", "kholiye",
 })
 _NEUTRAL_WORDS = frozenset({"ok", "okay", "java", "python", "ram", "cpu", "gpu", "mb", "gb", "tb", "ms", "hz"})
 _WORDS = re.compile(r"[A-Za-z]+")
 _SHORT_HINGLISH = re.compile(
     r"\b(?:java|python|hindi|english)\s+(?:me|main)\s*[.!?,।]*$|\b(?:bata|batao|dikhao|samjhao)\b"
-    r"|\b(?:kar do|kar sakte|kaise kar|abhi ka|kya haal)\b", re.I,
+    r"|\b(?:kar do|kar sakte|kaise kar|abhi ka|kya haal)\b"
+    r"|\b(?:volume|brightness|audio|laptop)\b[^.?!।]{0,64}\b(?:karo|badhao|rakho|badha do)\b", re.I,
 )
 _AFTER_LANGUAGE_NAME = re.compile(r"\b(?:java|python|hindi|english)\s+$", re.I)
 _PHRASE_END = re.compile(r"\s*[.!?,।]*$")

@@ -2,17 +2,20 @@
 
 import asyncio
 from collections.abc import Callable
+import json
 from math import isfinite
 from secrets import token_hex
 from threading import Event
 
 from neon.core.config import STT_LANGUAGES, STTLanguage, WAKE_THRESHOLD_MAX, WAKE_THRESHOLD_MIN
+from neon.utils.timing import note
 from neon.voice.audio import AudioRecorder
 from neon.voice.barge import BargeMetrics
 from neon.voice.devices import list_input_devices
 from neon.voice.errors import AudioError, RecordingCancelled
 from neon.voice.models import Recording
 from neon.voice.pipeline import State, VoiceAnswer, VoicePipeline, display_transcript
+from neon.voice.response_formatter import format_spoken_response
 from neon.voice.stt import create_stt_provider
 from neon.voice.stt.authorization import CLOUD_NOTICE as STT_NOTICE, request_cloud_consent
 from neon.voice.stt.base import CloudConsent, TranscriptionAudio, TranscriptionError
@@ -20,6 +23,7 @@ from neon.voice.stt.groq import GroqSpeechToText, timeout_summary
 from neon.voice.trust import TRUST_FILE, TrustError, VoiceTrust, permission_scopes, read_trust, write_trust
 from neon.voice.tts.base import SpeechError
 from neon.voice.tts.cli import CLOUD_NOTICE as EDGE_NOTICE, TTSCommands
+from neon.voice.tts.language import resolve_reply_language
 from neon.voice.vad import SUPPORTED_RATES, NoSpeechDetected
 from neon.voice.wake import RATE, WakeCalibration, WakeCapture, WakeDiagnostics, load_detector, load_prompt, prompt_or_record
 
@@ -70,14 +74,17 @@ class VoiceCommands:
         self._mode_try_wake = False
         self._trust_path = TRUST_FILE if trust_path is None else trust_path
         self._saved_trust: VoiceTrust | None = None
+        self._cancel_application_clarification: Callable[[], None] = lambda: None
 
     def bind_agent(
         self, respond: Callable[[str], str | VoiceAnswer | None], model_info: Callable[[], tuple[str, str]],
-        *, stream_respond=None,
+        *, stream_respond=None, cancel_application_clarification: Callable[[], None] | None = None,
     ) -> None:
         self._respond = respond
         self._model_info = model_info
         self._stream_respond = stream_respond
+        if cancel_application_clarification is not None:
+            self._cancel_application_clarification = cancel_application_clarification
 
     def _pipeline_print(self, message: str) -> None:
         self.console.print(message, markup=False, highlight=False)
@@ -92,6 +99,8 @@ class VoiceCommands:
         self.tts.close()
 
     def _revoke_stt(self) -> None:
+        self._cancel_application_clarification()
+        self.pipeline.last_transcript = None
         self.cloud_consent.revoke()
         if self._stt_session is not None:
             self._stt_session.close()
@@ -410,6 +419,8 @@ class VoiceCommands:
         ))
 
     def _mode_speech_available(self) -> bool:
+        if not self.tts.enabled and self.tts.provider != "sapi":
+            return False
         try:
             self.tts.service.check_access(self.tts.provider, self.tts.cloud_authorized)
         except SpeechError:
@@ -428,14 +439,15 @@ class VoiceCommands:
         self._mode_try_wake = self._wake_detector is None and self.settings.NEON_AUDIO_SAMPLE_RATE == RATE
         self._voice_mode = self._mode_listen = self._mode_continuous = True
         self._mode_muted = False
-        self._mode_reply = self._mode_speech_available()
+        self._mode_reply = self.reply_enabled and self._mode_speech_available()
         self._followup_pending = False
         speech = f"{self.tts.provider} speech" if self._mode_reply else "Text replies · TTS unavailable or unauthorized"
-        self._pipeline_print(f"Voice mode · {speech} · Automatic language · F8 listen · F9 mute · Esc cancel")
+        self._pipeline_print(f"Voice mode · {speech} · STT language {self.language} · F8 listen · F9 mute · Esc cancel")
         if self.settings.NEON_AUDIO_SAMPLE_RATE != RATE:
             self._pipeline_print("Hey NEON standby requires 16000 Hz. F8 still works.")
 
     def _stop_voice_mode(self) -> None:
+        self._cancel_application_clarification()
         self._voice_mode = self._mode_listen = self._mode_muted = self._followup_pending = False
         self._wake_detector = None
         self.recorder.cancel()
@@ -449,6 +461,26 @@ class VoiceCommands:
     def check_turn_cancelled(self) -> None:
         if self._mode_cancel is not None and self._mode_cancel.is_set():
             raise RecordingCancelled()
+
+    def speak_action_preview(self, prompt: str, feedback: str) -> None:
+        automatic = self._mode_cancel is not None
+        if not (self._mode_reply if automatic else self.reply_enabled):
+            return
+        self.check_turn_cancelled()
+        language = resolve_reply_language(prompt, feedback, prefer_query=True)
+        speech = format_spoken_response(language.speech_text(feedback), 160)
+        if not speech:
+            return
+        try:
+            self.tts.start_speech(speech, reply=True, reply_language=language, automatic=automatic,
+                                  finished=lambda result, error: None)
+        except SpeechError:
+            return
+        while self.tts.jobs.status != "idle":
+            if self._mode_cancel is not None and self._mode_cancel.is_set():
+                self.tts.jobs.stop()
+                break
+            self.tts.jobs.wait(0.05)
 
     async def _read_voice_mode(self) -> str:
         from prompt_toolkit.application import run_in_terminal
@@ -487,8 +519,8 @@ class VoiceCommands:
             self._mode_muted = not self._mode_muted
             self._mode_listen = followup = False
             if self._mode_muted:
-                if phase == "capture":
-                    cancelled.set()
+                cancelled.set()
+                self.tts.jobs.stop()
                 show("Muted")
             self.recorder.set_muted(self._mode_muted)
 
@@ -497,6 +529,7 @@ class VoiceCommands:
             nonlocal followup
             self._mode_listen = followup = False
             cancelled.set()
+            self._cancel_application_clarification()
             self.tts.jobs.stop()
 
         prompt = self._mode_prompt(key_bindings=bindings)
@@ -594,7 +627,9 @@ class VoiceCommands:
                         await asyncio.wait((typed,), timeout=0.05)
                     _, outcome = self.pipeline.snapshot()
                     followup = bool(not cancelled.is_set() and not self._mode_muted and outcome and (
-                        outcome.spoken_completed or (not self._mode_reply and outcome.description == "Completed (text only)")
+                        outcome.spoken_completed or (not self._mode_reply and outcome.description in {
+                            "Completed (text only)", "Verified (text only)",
+                        })
                     ))
             return typed.result().strip()
         finally:
@@ -672,14 +707,20 @@ class VoiceCommands:
     def _ask(self, capture: Callable[[], Recording], *, streaming: bool = False, followup: bool = False,
              mode_cancel: Event | None = None) -> None:
         unified = mode_cancel is not None
+
+        def stop_listening(text: str) -> bool:
+            if not is_stop_listening(text):
+                return False
+            self._cancel_application_clarification()
+            return True
+
         self.pipeline.run(
             validate=self._require_stt, capture=capture,
-            transcribe=(lambda provider, audio: provider.transcribe(audio, language="auto", consent=self.cloud_consent))
-            if unified else self._transcribe_audio,
+            transcribe=self._transcribe_audio,
             respond=self._respond, max_record_seconds=self.settings.NEON_AUDIO_MAX_RECORD_SECONDS,
             spoken_reply=self._mode_reply if unified else self.reply_enabled,
             stream_respond=self._stream_respond if streaming else None,
-            stop_listening=is_stop_listening if followup or unified else None,
+            stop_listening=stop_listening if followup or unified else None,
             cancel=mode_cancel, automatic_voice=unified,
         )
 
@@ -795,6 +836,15 @@ class VoiceCommands:
         )
 
     def _stt(self, command: str) -> None:
+        if command == "last":
+            result = self.pipeline.last_transcript
+            if result is None:
+                self._pipeline_print("No recent voice transcript in this session.")
+            else:
+                self._pipeline_print(f"Raw transcript: {display_transcript(result.original_text)}")
+                if result.display_text != result.original_text:
+                    self._pipeline_print(f"Normalized transcript: {display_transcript(result.display_text)}")
+            return
         if command == "benchmark" or command.startswith("benchmark "):
             self._benchmark(command.split()[1:])
         elif command == "status":
@@ -841,13 +891,16 @@ class VoiceCommands:
         elif action == "last":
             last = history.last()
             self._pipeline_print(last.describe() if last is not None else "No voice performance samples.")
+        elif action == "json":
+            last = history.last()
+            self._pipeline_print(json.dumps(last.record() if last is not None else None))
         elif action == "summary":
             self._pipeline_print(history.summary())
         elif action == "reset":
             history.reset()
             self._pipeline_print("Voice performance history cleared.")
         else:
-            self._pipeline_print("Use /voice perf status, last, summary or reset.")
+            self._pipeline_print("Use /voice perf status, last, json, summary or reset.")
 
     def _benchmark(self, modes: list[str]) -> None:
         modes = modes or ["auto", "en"]

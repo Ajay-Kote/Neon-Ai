@@ -218,7 +218,8 @@ class TTSCommands:
         return self.options.model_copy(update={"voice": voice, "language": language})
 
     def start_speech(self, text: str, *, reply=False, reply_language: ReplyLanguage | None = None,
-                     phase_changed=None, finished=None, automatic: bool = False) -> None:
+                     phase_changed=None, finished=None, automatic: bool = False,
+                     queue_if_busy: bool = False, timeout: int | None = None) -> None:
         if not self.enabled and not (automatic and self.provider == "sapi"):
             raise SpeechError("TTS is disabled. Use /voice tts on.")
         provider, options, authorized = self.provider, self.options, self.cloud_authorized
@@ -227,9 +228,12 @@ class TTSCommands:
             language = reply_language or resolve_reply_language("", text)
             options = self._reply_options(language.selected, automatic=automatic)
             self._record_reply_options(options, language)
+        if timeout is not None:
+            options = options.model_copy(update={"timeout": min(timeout, options.timeout)})
 
         def run(cancel, phase):
             def update(status):
+                cancel.check()
                 phase(status)
                 if phase_changed is not None:
                     phase_changed(status)
@@ -241,7 +245,7 @@ class TTSCommands:
                 self._show_result(result)
             return result
 
-        self.jobs.start(run, "preparing", finished=finished)
+        self.jobs.start(run, "preparing", finished=finished, queue_if_busy=queue_if_busy)
 
     def start_streamed_reply(self, first: str, next_text, *, reply_language: ReplyLanguage | None = None,
                              phase_changed, finished) -> None:

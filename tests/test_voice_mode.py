@@ -2,6 +2,7 @@ import asyncio
 from threading import Event, get_ident
 from unittest.mock import Mock
 
+import pytest
 from prompt_toolkit.input import create_pipe_input
 from prompt_toolkit.keys import Keys
 from prompt_toolkit.output import DummyOutput
@@ -13,8 +14,7 @@ from neon.voice.errors import AudioError, RecordingCancelled
 from neon.voice.models import SpeechDetection
 from neon.voice.trust import VoiceTrust, permission_scopes, write_trust
 from neon.voice.vad import NoSpeechDetected
-from test_voice_pipeline import setup
-from test_voice_pipeline_cli import session
+from support.voice_session import session, setup
 
 
 def inactive():
@@ -122,7 +122,7 @@ def test_f8_during_playback_waits_for_output_to_close(setup, monkeypatch):
     voice.handle("start")
     assert voice.read_input() == "/exit"
     assert recorder.record.call_count == 2
-    assert stt.transcribe.call_args.kwargs["language"] == "auto"
+    assert stt.transcribe.call_args.kwargs["language"] == "hi"
     assert voice.tts.options.voice == "configured-voice"
 
 
@@ -276,7 +276,8 @@ def test_followup_inactivity_returns_to_wake_standby(setup, monkeypatch):
     stt.transcribe.assert_called_once()
 
 
-def test_escape_during_stt_discards_result_before_chat(setup, monkeypatch):
+@pytest.mark.parametrize("key", [Keys.Escape, Keys.F9])
+def test_cancelling_during_stt_discards_result_before_chat(setup, monkeypatch, key):
     voice, console, _, stt, respond, tts = setup
     transcribing, reply = Event(), Event()
     transcript = stt.transcribe.return_value
@@ -287,18 +288,17 @@ def test_escape_during_stt_discards_result_before_chat(setup, monkeypatch):
         return transcript
 
     def no_model():
-        assert any("Voice interaction cancelled" in call.args[0] for call in console.print.call_args_list)
-        cancelled.set()
         raise AudioError("No local model")
 
     async def script(press):
         await wait_for(transcribing)
-        press(Keys.Escape)
+        press(key)
         reply.set()
         await wait_for(cancelled)
         return "/exit"
 
     cancelled = Event()
+    console.print.side_effect = lambda text, **_: cancelled.set() if "Voice interaction cancelled" in text else None
     stt.transcribe.side_effect = transcribe
     monkeypatch.setattr(cli, "load_detector", no_model)
     install_prompt(monkeypatch, script)
@@ -306,6 +306,53 @@ def test_escape_during_stt_discards_result_before_chat(setup, monkeypatch):
     assert voice.read_input() == "/exit"
     respond.assert_not_called()
     tts.speak.assert_not_called()
+
+
+@pytest.mark.parametrize(("prompt", "preview", "language"), [
+    ("Open Notepad", "Opening Notepad.", "en"),
+    ("नोटपैड खोलो", "नोटपैड खोल रही हूँ।", "hi"),
+    ("Notepad kholo", "Notepad khol rahi hoon.", "hinglish"),
+])
+def test_action_preview_finishes_before_returning_to_dispatch(setup, prompt, preview, language):
+    voice, _, _, _, _, tts = setup
+    voice._mode_cancel = Event()
+    voice._mode_reply = True
+    voice.speak_action_preview(prompt, preview)
+    tts.speak.assert_called_once()
+    assert tts.speak.call_args.args[1].language == language
+    assert voice.tts.jobs.status == "idle"
+
+
+def test_escape_during_action_preview_stops_speech_and_blocks_dispatch(setup, monkeypatch):
+    voice, console, _, _, respond, tts = setup
+    playing, stopped, cancelled = Event(), Event(), Event()
+    dispatch = Mock()
+
+    def play(_, options, cancel, phase):
+        with cancel.wake_on_cancel(stopped.set):
+            playing.set()
+            assert stopped.wait(3)
+            cancel.check()
+
+    def respond_with_action(_):
+        voice.speak_action_preview("Open Notepad", "Opening Notepad.")
+        voice.check_turn_cancelled()
+        dispatch()
+
+    async def script(press):
+        await wait_for(playing)
+        press(Keys.Escape)
+        await wait_for(cancelled)
+        return "/exit"
+
+    console.print.side_effect = lambda text, **_: cancelled.set() if "Voice interaction cancelled" in text else None
+    tts.speak.side_effect = play
+    respond.side_effect = respond_with_action
+    install_prompt(monkeypatch, script)
+    voice.handle("start")
+    assert voice.read_input() == "/exit"
+    assert stopped.is_set()
+    dispatch.assert_not_called()
 
 
 def test_tool_confirmation_runs_on_the_terminal_thread(setup, monkeypatch):

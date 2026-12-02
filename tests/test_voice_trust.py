@@ -4,28 +4,10 @@ from unittest.mock import Mock
 
 import pytest
 
-from neon.core.config import Settings
 from neon.voice import cli
 from neon.voice.errors import RecordingCancelled
 from neon.voice.trust import read_trust
-
-
-@pytest.fixture
-def trusted(tmp_path):
-    path = tmp_path / "voice-trust.json"
-    settings = Settings(LLM_PROVIDER="test", GROQ_API_KEY="private-original-key",
-                        NEON_STT_CLOUD_ENABLED=True, NEON_TTS_CLOUD_ENABLED=True)
-
-    def create(**changes):
-        configured = Settings.model_validate({**settings.model_dump(), **changes}) if changes else settings
-        voice = cli.VoiceCommands(configured, Mock(), trust_path=path)
-        voice.bind_agent(Mock(), lambda: ("test", "test-model"))
-        return voice
-
-    first = create()
-    first.console.input.side_effect = ["yes"] * 5
-    first.handle("trust on")
-    return first, create, path
+from support.voice_session import trusted
 
 
 def test_restore_authorizations_without_prompting_or_starting_mic(trusted, monkeypatch):

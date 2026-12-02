@@ -9,8 +9,7 @@ from neon.voice.tts.base import Capabilities, PlaybackResult, Voice
 from neon.voice.tts.cli import TTSCommands
 from neon.voice.tts.language import TerminalLanguage, query_language, speech_script
 from neon.voice.tts.service import SpeechService
-from test_voice_pipeline import setup, transcript
-from test_voice_pipeline_cli import make_transcript, session
+from support.voice_session import make_transcript, session, setup, transcript
 
 
 @pytest.mark.parametrize(("question", "answer", "language", "voice_id", "spoken"), [

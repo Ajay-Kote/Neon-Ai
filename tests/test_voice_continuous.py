@@ -11,34 +11,22 @@ from neon.llm.base import LLMResponse
 from neon.voice import audio, cli
 from neon.voice.errors import RecordingCancelled
 from neon.voice.models import SpeechDetection
+from neon.voice.pipeline import VoiceAnswer
 from neon.voice.stt.base import TranscriptionError
 from neon.voice.tts.base import Capabilities, PlaybackResult, SpeechError, Voice
 from neon.voice.tts.cli import TTSCommands
 from neon.voice.tts.service import SpeechService
 from neon.voice.vad import NoSpeechDetected
-from test_voice_audio import capture, feed
-from test_voice_pipeline import setup, transcript
-from test_voice_pipeline_cli import make_transcript, session
-from test_voice_trust import trusted
-from test_voice_vad import FakeDetector, QUIET, VOICE
+from support.voice_audio import FakeDetector, QUIET, VOICE, capture, feed
+from support.voice_session import AudioOnlyPrompt, arm, make_transcript, session, setup, transcript, trusted
 
 
-class AudioOnlyPrompt:
-    async def prompt_async(self, _):
-        await asyncio.Event().wait()
-
-
-def arm(voice, prompt=AudioOnlyPrompt):
-    score, reset = Mock(), Mock()
-    voice._wake_detector = (score, reset, prompt)
-    voice.handle("continuous on")
-    return reset
-
-
-def test_followup_waits_for_playback_and_uses_vad_without_another_wake(setup):
+@pytest.mark.parametrize("answer", ["First answer.", VoiceAnswer("Verified action.", "Verified")])
+def test_followup_waits_for_playback_and_uses_vad_without_another_wake(setup, answer):
     voice, _, recorder, stt, respond, tts = setup
     playing, release = Event(), Event()
     stt.transcribe.side_effect = [transcript("How much RAM is installed?"), transcript("How much is free?")]
+    respond.side_effect = [answer, "Follow-up answer."]
 
     def play(*args):
         args[-1]("playing")

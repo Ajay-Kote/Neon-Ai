@@ -8,10 +8,8 @@ from neon.voice.models import SpeechDetection
 from neon.voice.stt.base import TranscriptionError
 from neon.voice.tts.base import PlaybackResult, Voice
 from neon.voice.vad import NoSpeechDetected
-from test_voice_audio import capture, feed
-from test_voice_pipeline import output, setup, transcript
-from test_voice_trust import trusted
-from test_voice_vad import FakeDetector, QUIET
+from support.voice_audio import FakeDetector, QUIET, capture, feed
+from support.voice_session import output, setup, transcript, trusted
 
 
 def hold_speech(edge, started, cleaned):

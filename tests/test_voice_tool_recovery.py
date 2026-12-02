@@ -13,14 +13,14 @@ from neon.tools.builtin import NoArguments
 from neon.tools.execution import ToolExecutor
 from neon.tools.registry import ToolRegistry
 from neon.voice.pipeline import VoiceAnswer
-from test_voice_pipeline import output, setup
+from support.voice_session import output, setup
 
 
 def battery_agent(*, detailed=False):
     registry = ToolRegistry()
     battery = Mock(return_value={"percent": 95, "charging": True, "ac_connected": True})
     registry.tool("get_battery_status", "Read battery.", NoArguments,
-                  category="system", permission=PermissionLevel.READ_ONLY)(battery)
+                  category="system", capabilities=frozenset({"system"}), permission=PermissionLevel.READ_ONLY)(battery)
     provider = Mock()
     agent = NeonAgent(provider, executor=ToolExecutor(registry, PermissionPolicy(), Mock()),
                       response_style="detailed" if detailed else "concise")

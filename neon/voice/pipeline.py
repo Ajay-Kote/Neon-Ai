@@ -81,6 +81,7 @@ class VoicePipeline:
         self._lock = Lock()
         self._state = State.IDLE
         self._last: VoiceOutcome | None = None
+        self.last_transcript: TranscriptionResult | None = None
         self.performance = PerformanceHistory(perf_history_size) if perf_enabled else None
 
     def snapshot(self) -> tuple[State, VoiceOutcome | None]:
@@ -114,6 +115,8 @@ class VoicePipeline:
             timings["VAD speech detected (audio offset)"] = detection.detected_after
         timings["VAD voiced audio"] = detection.voiced_seconds
         timings["VAD trailing silence"] = detection.trailing_seconds
+        if detection.processing_seconds is not None:
+            timings["VAD detector processing"] = detection.processing_seconds
 
     def run(
         self, *, validate: Callable[[], SpeechToTextProvider], capture: Callable[[], Recording],
@@ -131,6 +134,7 @@ class VoicePipeline:
             if self._state != State.IDLE:
                 raise AudioError("A voice interaction is already active. Wait or use /voice pipeline stop.")
             self._state = State.VALIDATING
+            self.last_transcript = None
         started = monotonic()
         submission_at = perf_counter()
         timings: dict[str, float] = {}
@@ -173,11 +177,13 @@ class VoicePipeline:
             finally:
                 del audio
             check_cancelled()
+            self.last_transcript = transcript
             if transcript.normalization_latency_seconds is not None:
                 timings["Normalization"] = transcript.normalization_latency_seconds
                 timings["STT"] = max(0.0, timings["STT"] - timings["Normalization"])
             if transcript.normalization_status == "failed":
                 self._report("Hinglish normalization failed. Using the original transcription.")
+            note("STT language", f"Requested {transcript.requested_language} · detected {transcript.detected_language or 'unavailable'}")
             text = display_transcript(transcript.display_text)
             if not text:
                 raise TranscriptionError("Transcription contained no usable text. Try speaking again.")
@@ -193,16 +199,20 @@ class VoicePipeline:
             self._set_state(State.PROCESSING)
             self._report("NEON: Thinking...")
 
-            def speech_phase(phase: str) -> None:
+            def mark_playback(phase: str) -> None:
                 if (
-                    phase == "playing" and speech_end is not None
+                    phase in ("playing", "playback submitted") and speech_end is not None
                     and "Estimated speech end to playback start" not in timings
                 ):
                     timings["Estimated speech end to playback start"] = perf_counter() - speech_end
-                if phase == "playing" and self.performance is not None and "Recording end to playback start" not in timings:
+                if (phase in ("playing", "playback submitted") and self.performance is not None
+                        and "Recording end to playback start" not in timings):
                     now = perf_counter()
                     timings["Recording end to playback start"] = now - recorded_at
                     timings["Interaction start to playback start"] = now - submission_at
+
+            def speech_phase(phase: str) -> None:
+                mark_playback(phase)
                 if streamed is None:
                     self._speech_phase(phase)
                 elif phase == "playing":
@@ -216,7 +226,8 @@ class VoicePipeline:
                 else:
                     streamed = StreamedReply(
                         self.tts, self._max_chars, spoken_reply, timings, speech_phase,
-                        lambda result, error: self._speech_finished(result, error, started, timings),
+                        lambda result, error: self._speech_finished(result, error, started, timings,
+                                                                    submission_at=submission_at),
                         question=text,
                     )
                     answer = stream_respond(text, streamed.observe)
@@ -235,7 +246,7 @@ class VoicePipeline:
                 deferred = streamed.started
                 if deferred:
                     return
-            if not spoken_reply:
+            if not spoken_reply or not answer_text:
                 return
             try:
                 with _timed(timings, "Response formatting"):
@@ -249,8 +260,10 @@ class VoicePipeline:
                 check_cancelled()
                 self.tts.start_speech(
                     speech, reply=True, reply_language=reply_language, phase_changed=speech_phase,
-                    finished=lambda result, error: self._speech_finished(result, error, started, timings, answer_outcome),
-                    **({"automatic": True} if automatic_voice else {}),
+                    finished=lambda result, error: self._speech_finished(
+                        result, error, started, timings, answer_outcome, submission_at=submission_at,
+                    ),
+                    queue_if_busy=True, **({"automatic": True} if automatic_voice else {}),
                 )
                 deferred = True
                 if cancel is not None and cancel.is_set():
@@ -287,7 +300,7 @@ class VoicePipeline:
 
     def _speech_finished(
         self, result: SpeechResult | None, error: SpeechError | None, started: float, timings: dict[str, float],
-        answer_outcome: str = "Completed",
+        answer_outcome: str = "Completed", *, submission_at: float | None = None,
     ) -> None:
         if isinstance(error, SpeechCancelled):
             outcome = "Spoken reply cancelled (text answer retained)"
@@ -316,24 +329,42 @@ class VoicePipeline:
                 note("Streaming underruns", str(playback.underruns))
             timings["Playback"] = playback.playback_seconds
             timings["TTS total"] = result.total_seconds
+            first_pcm = playback.first_pcm_at
+            trace = active_trace.get()
+            if trace is not None:
+                observed = [trace.started_at + event.offset_seconds for event in trace.events
+                            if event.stage == "Playback requested to first PCM delivered"
+                            and event.offset_seconds is not None]
+                if observed:
+                    first_pcm = min((*observed, first_pcm)) if first_pcm is not None else min(observed)
+            if submission_at is not None and first_pcm is not None:
+                timings["Interaction start to first device PCM"] = max(0, first_pcm - submission_at)
+            note("Final TTS and playback", seconds=result.total_seconds)
         if answer_outcome != "Completed" and outcome != answer_outcome:
             outcome = f"{answer_outcome} ({outcome.split(' (', 1)[0].lower()})"
         self._finish(outcome, started, timings, spoken_completed=error is None and result is not None
-                     and answer_outcome == "Completed")
+                     and answer_outcome in {"Completed", "Verified"})
 
     def _finish(self, outcome: str, started: float, timings: dict[str, float], *, spoken_completed: bool = False) -> None:
-        summary = VoiceOutcome(outcome, (*timings.items(), ("Total", monotonic() - started)), spoken_completed)
         trace = active_trace.get()
+        if trace is not None:
+            requests = [event for event in trace.events if event.stage == "Model request"]
+            rounds = sum(event.stage == "Agent model round" for event in trace.events)
+            if requests or rounds:
+                note("LLM request count", f"{len(requests)} measured transport requests · {rounds} agent rounds")
+            if requests:
+                timings["LLM requests"] = sum(event.seconds or 0 for event in requests)
+        summary = VoiceOutcome(outcome, (*timings.items(), ("Total", monotonic() - started)), spoken_completed)
         if self.performance is not None and trace is not None:
             totals = dict(summary.timings)
-            if outcome.startswith("Completed"):
+            if outcome.startswith("Completed") or outcome in {"Verified", "Verified (text only)"}:
                 exclusive = ("Recording", "Audio validation", "STT", "Normalization", "AI processing",
                              "Response formatting", "TTS total")
                 if "LLM first speakable sentence" not in totals:
                     note("Unattributed wall time", seconds=max(0, totals["Total"] - sum(
                         totals.get(stage, 0) for stage in exclusive
                     )))
-            self.performance.append(Sample(outcome, summary.timings, tuple(trace.events)))
+            self.performance.append(Sample(outcome, summary.timings, tuple(trace.events), trace.turn_id))
         try:
             self._report(f"Voice interaction · {outcome}")
             if self._diagnostics:

@@ -8,10 +8,12 @@ from typing import Annotated, Literal, Self, get_args
 from dotenv import dotenv_values
 from pydantic import (
     BaseModel,
+    Json,
     ConfigDict,
     Field,
     SecretStr,
     StringConstraints,
+    TypeAdapter,
     ValidationError,
     ValidationInfo,
     field_validator,
@@ -36,8 +38,13 @@ ENV_FIELDS = (
     "GEMINI_API_KEY", "GEMINI_MODEL", "GROQ_API_KEY", "GROQ_MODEL",
     "OPENROUTER_API_KEY", "OPENROUTER_MODEL", "LLM_PROVIDER",
     "LLM_FALLBACK_ENABLED", "LLM_FALLBACK_ORDER", "LLM_ALLOW_PAID_MODELS",
+    "LLM_QUOTA_PROFILES", "LLM_QUOTA_DB", "LLM_GEMINI_PROJECT_QUOTA", "LLM_QUOTA_HEADROOM", "LLM_SIMPLE_TIMEOUT_FLOOR_SECONDS",
+    "LLM_ATTEMPT_TIMEOUT_SECONDS", "LLM_CONNECT_TIMEOUT_SECONDS", "LLM_REQUEST_DEADLINE_SECONDS",
+    "LLM_MAX_RETRIES", "LLM_RETRY_BACKOFF_SECONDS", "LLM_MAX_RETRY_AFTER_SECONDS",
     "GROQ_FREE_TIER_CONFIRMED", "LOG_LEVEL",
     "OPENROUTER_MODEL_FALLBACK_ENABLED", "OPENROUTER_MODEL_FALLBACK_ORDER", "NEON_RESPONSE_STYLE",
+    "NEON_INTENT_ROUTING_MODE", "NEON_INTENT_MODEL_DIR",
+    "NEON_CONTEXT_MAX_TURNS", "NEON_CONTEXT_HISTORY_BYTES", "NEON_CONTEXT_RECENT_TURNS", "NEON_COMPACT_TOOL_RESULTS",
     "NEON_VOICE_ENABLED", "NEON_MIC_DEVICE", "NEON_AUDIO_SAMPLE_RATE",
     "NEON_WAKE_THRESHOLD",
     "NEON_AUDIO_RECORD_SECONDS", "NEON_AUDIO_MAX_RECORD_SECONDS",
@@ -54,11 +61,40 @@ ENV_FIELDS = (
     "NEON_VOICE_PERF_ENABLED", "NEON_VOICE_PERF_HISTORY_SIZE", "NEON_STT_HINTS_ENABLED",
     "NEON_VOICE_CONCISE_REPLIES",
     "NEON_VOICE_AI_ATTEMPT_SECONDS", "NEON_VOICE_AI_BUDGET_SECONDS", "NEON_VOICE_AI_MAX_RETRIES",
+    "NEON_CONFIRM_ALL_APP_LAUNCHES", "NEON_MIN_BRIGHTNESS",
+    "NEON_FILE_SEARCH_MAX_ENTRIES", "NEON_FILE_SEARCH_SECONDS", "NEON_SCREENSHOT_DIRECTORY",
 )
 
 
 class ConfigurationError(ValueError):
     """A configuration problem safe to display to the user."""
+
+
+GEMINI_PRIORITY = ("gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.8-flash")
+ProfileKey = Literal["gemini", "groq", "openrouter", "gemini-3.5-flash-lite", "gemini-3.8-flash"]
+
+
+class ProjectQuota(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    rpm: int | None = Field(default=None, gt=0)
+    tpm: int | None = Field(default=None, gt=0)
+    rpd: int | None = Field(default=None, gt=0)
+
+
+class QuotaProfile(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    model: str = Field(min_length=1)
+    scope: str = Field(min_length=1)
+    free_tier_verified: bool
+    tool_calling_verified: bool
+    rpm: int | None = Field(default=None, gt=0)
+    tpm: int | None = Field(default=None, gt=0)
+    rpd: int | None = Field(default=None, gt=0)
+    rpm_threshold: int | None = Field(default=None, gt=0)
+    context_tokens: int | None = Field(default=None, gt=0)
+    payload_bytes: int | None = Field(default=None, gt=0)
+    daily_reset: Literal["pacific", "utc", "rolling"] | None = None
 
 
 class Settings(BaseModel):
@@ -74,11 +110,41 @@ class Settings(BaseModel):
     OPENROUTER_MODEL_FALLBACK_ENABLED: bool = False
     OPENROUTER_MODEL_FALLBACK_ORDER: tuple[str, ...] = ()
     NEON_RESPONSE_STYLE: Literal["concise", "detailed"] = "concise"
+    NEON_INTENT_ROUTING_MODE: Literal["off", "observe", "active"] = "observe"
+    NEON_INTENT_MODEL_DIR: Path | None = None
+    NEON_CONTEXT_MAX_TURNS: int = Field(default=12, ge=0, le=100)
+    NEON_CONTEXT_HISTORY_BYTES: int = Field(default=3072, ge=0, le=1_048_576)
+    NEON_CONTEXT_RECENT_TURNS: int = Field(default=3, ge=1, le=100)
+    NEON_COMPACT_TOOL_RESULTS: bool = True
+    NEON_CONFIRM_ALL_APP_LAUNCHES: bool = False
+    NEON_MIN_BRIGHTNESS: int = Field(default=10, ge=1, le=100)
+    NEON_FILE_SEARCH_MAX_ENTRIES: int = Field(default=4000, ge=50, le=20000)
+    NEON_FILE_SEARCH_SECONDS: float = Field(default=1.5, ge=0.1, le=5)
+    NEON_SCREENSHOT_DIRECTORY: Path | None = None
     LLM_PROVIDER: str = "gemini"
     LLM_FALLBACK_ENABLED: bool = False
     LLM_FALLBACK_ORDER: tuple[str, ...] = ("gemini", "groq", "openrouter")
+    LLM_QUOTA_PROFILES: dict[ProfileKey, QuotaProfile] = Field(default_factory=dict)
+    LLM_GEMINI_PROJECT_QUOTA: Json[ProjectQuota] | ProjectQuota | None = None
+    LLM_QUOTA_HEADROOM: float = Field(default=.10, gt=0, lt=1)
+    LLM_SIMPLE_TIMEOUT_FLOOR_SECONDS: float = Field(default=10, ge=.1, le=120)
+    LLM_QUOTA_DB: Path = ENV_FILE.parent / "data" / "provider-quota.sqlite3"
     LLM_ALLOW_PAID_MODELS: bool = False
+    LLM_ATTEMPT_TIMEOUT_SECONDS: float = Field(default=20, ge=0.1, le=120)
+    LLM_CONNECT_TIMEOUT_SECONDS: float = Field(default=5, ge=0.1, le=30)
+    LLM_REQUEST_DEADLINE_SECONDS: float = Field(default=30, ge=0.1, le=180)
+    LLM_MAX_RETRIES: int | None = Field(default=None, ge=0, le=3)
+    LLM_RETRY_BACKOFF_SECONDS: float = Field(default=0.5, ge=0.01, le=5)
+    LLM_MAX_RETRY_AFTER_SECONDS: float = Field(default=1, ge=0, le=10)
     LOG_LEVEL: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
+
+    @field_validator("LLM_QUOTA_PROFILES", mode="before")
+    @classmethod
+    def parse_quota_profiles(cls, value):
+        if isinstance(value, str):
+            return TypeAdapter(dict[ProfileKey, QuotaProfile]).validate_json(value)
+        return value
+
     NEON_VOICE_ENABLED: bool = False
     NEON_VOICE_REPLY_ENABLED: bool = True
     NEON_VOICE_FOLLOWUP_SECONDS: float = Field(default=10, ge=0.5, le=60)
@@ -88,7 +154,7 @@ class Settings(BaseModel):
     NEON_VOICE_PERF_HISTORY_SIZE: int = Field(default=50, ge=1, le=50)
     NEON_STT_HINTS_ENABLED: bool = False
     NEON_VOICE_CONCISE_REPLIES: bool = True
-    NEON_VOICE_AI_ATTEMPT_SECONDS: float = Field(default=5, ge=1, le=30)
+    NEON_VOICE_AI_ATTEMPT_SECONDS: float = Field(default=10, ge=1, le=30)
     NEON_VOICE_AI_BUDGET_SECONDS: float = Field(default=18, ge=1, le=90)
     NEON_VOICE_AI_MAX_RETRIES: int = Field(default=1, ge=0, le=1)
     NEON_MIC_DEVICE: Literal["default"] | int = "default"
@@ -121,7 +187,7 @@ class Settings(BaseModel):
     NEON_TTS_TIMEOUT_SECONDS: TTSTimeout = 20
     NEON_TTS_OFFLINE_FALLBACK_ENABLED: bool = False
     NEON_TTS_STREAMING_ENABLED: bool = True
-    NEON_TTS_PREBUFFER_MS: int = Field(default=180, ge=50, le=1000)
+    NEON_TTS_PREBUFFER_MS: int = Field(default=120, ge=50, le=1000)
 
     @field_validator("NEON_MIC_DEVICE", mode="before")
     @classmethod
@@ -214,7 +280,11 @@ class Settings(BaseModel):
 
     @model_validator(mode="after")
     def require_gemini_settings(self) -> Self:
-        if self.LLM_PROVIDER == "gemini":
+        scopes = {profile.scope for key, profile in self.LLM_QUOTA_PROFILES.items()
+                  if key == "gemini" or key in GEMINI_PRIORITY}
+        if len(scopes) > 1:
+            raise ValueError("Gemini quota profiles must identify the same project scope.")
+        if self.LLM_PROVIDER == "gemini" and not self.LLM_QUOTA_PROFILES:
             if self.GEMINI_API_KEY is None or not self.GEMINI_API_KEY.get_secret_value().strip():
                 raise ValueError("Set GEMINI_API_KEY for Gemini.")
             if not self.GEMINI_MODEL:

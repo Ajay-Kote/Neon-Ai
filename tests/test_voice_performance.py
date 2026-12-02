@@ -3,7 +3,9 @@ from unittest.mock import Mock
 import httpx
 import pytest
 
+from neon.core.config import Settings
 from neon.core.agent import NeonAgent
+from neon.llm.request_budget import ProviderPolicy
 from neon.llm.base import LLMResponse, ToolCall, ToolResult
 from neon.llm.openrouter import OpenRouterProvider
 from neon.security.permissions import PermissionLevel, PermissionPolicy
@@ -18,19 +20,20 @@ from neon.voice.stt.base import TranscriptionCancelled
 from neon.voice.stt.normalization import normalize_assistant_address
 from neon.voice.tts import playback
 from neon.voice.tts.base import Cancellation
-from test_tts_providers import output_backend
-from test_voice_pipeline import output, setup, transcript
+from support.voice_audio import output_backend
+from support.voice_session import output, setup, transcript
 
 
 def test_measured_retry_attempts_exclude_prompt_and_response(monkeypatch):
     adapter = object.__new__(OpenRouterProvider)
+    adapter._policy = ProviderPolicy.from_settings(Settings(LLM_PROVIDER='test'), default_retries=1)
     adapter.model = "test-model"
     adapter._client = Mock()
     adapter._client.request.side_effect = [
         httpx.ReadTimeout("private exception"), httpx.Response(200, json={"private": "body"}),
     ]
     monkeypatch.setattr("neon.llm.chat_api.sleep", Mock())
-    monkeypatch.setattr(timing, "perf_counter", Mock(side_effect=[0, 1, 2, 4]))
+    monkeypatch.setattr(timing, "perf_counter", Mock(side_effect=[0, 1, 1, 1.5, 2, 4]))
     trace = timing.Trace()
     token = timing.active_trace.set(trace)
     try:
@@ -38,8 +41,9 @@ def test_measured_retry_attempts_exclude_prompt_and_response(monkeypatch):
     finally:
         timing.active_trace.reset(token)
     assert retries == 1
-    assert [item.seconds for item in trace.events] == [1, 2]
-    assert [item.failed for item in trace.events] == [True, False]
+    requests = [item for item in trace.events if item.stage == "Model request"]
+    assert [item.seconds for item in requests] == [1, 2]
+    assert [item.failed for item in requests] == [True, False]
     assert Sample("Completed", (), tuple(trace.events)).requests == 2
     assert "private" not in repr(trace)
 
@@ -47,17 +51,19 @@ def test_measured_retry_attempts_exclude_prompt_and_response(monkeypatch):
 def test_agent_profiles_rounds_tool_and_typed_approval_without_changing_history():
     registry = ToolRegistry()
     handler = Mock(return_value={"private": "tool body"})
-    registry.tool("example", "Example", NoArguments, category="test", permission=PermissionLevel.CONFIRM)(handler)
+    registry.tool("example", "Example", NoArguments, category="test",
+                  capabilities=frozenset({"system"}), permission=PermissionLevel.CONFIRM)(handler)
     confirm = Mock(return_value=True)
     agent_provider = Mock()
     agent_provider.generate.side_effect = [
         LLMResponse(tool_calls=(ToolCall(name="example", id="1"),)), LLMResponse(text="Private answer"),
+        LLMResponse(text="Voice answer"),
     ]
     agent = NeonAgent(agent_provider, executor=ToolExecutor(registry, PermissionPolicy(confirm), Mock()))
     trace = timing.Trace()
     token = timing.active_trace.set(trace)
     try:
-        assert agent.respond("Private message", voice_turn=True).user_text == "Private answer"
+        assert agent.respond("Private message").user_text == "Private answer"
     finally:
         timing.active_trace.reset(token)
     assert len([item for item in trace.events if item.stage == "Agent model round"]) == 2
@@ -66,6 +72,7 @@ def test_agent_profiles_rounds_tool_and_typed_approval_without_changing_history(
     assert "Private" not in repr(trace) and "tool body" not in repr(trace)
     handler.assert_called_once()
     confirm.assert_called_once()
+    assert agent.respond("Voice question", voice_turn=True).user_text == "Voice answer"
     prompt = agent_provider.generate.call_args.args[0].system_instruction
     assert "current user message" in prompt and "one or two natural sentences" in prompt
 

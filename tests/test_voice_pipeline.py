@@ -1,4 +1,3 @@
-from array import array
 from threading import Event
 from unittest.mock import Mock
 
@@ -6,53 +5,14 @@ import pytest
 from pydantic import ValidationError
 
 from neon.core.config import Settings
-from neon.voice import cli, pipeline
+from neon.voice import pipeline
 from neon.voice.errors import AudioError, RecordingCancelled
 from neon.voice.models import Recording
 from neon.voice.pipeline import State
-from neon.voice.stt.base import TranscriptionError, TranscriptionResult
-from neon.voice.tts.base import Capabilities, PlaybackResult, SpeechError, Voice
-from neon.voice.tts.cli import TTSCommands
-from neon.voice.tts.service import SpeechService
-
-
-def transcript(text="PRIVATE USER INPUT", **options):
-    return TranscriptionResult(
-        text=text, provider="Groq", model="whisper-large-v3-turbo", requested_language="hinglish",
-        audio_duration=0.1, latency_seconds=1.25, **options,
-    )
-
-
-@pytest.fixture
-def setup(monkeypatch):
-    console = Mock()
-    edge = Mock(capabilities=Capabilities(online=True, pitch=True))
-    edge.name = "edge"
-    edge.speak.return_value = PlaybackResult(Voice("en-GB-SoniaNeural", "Sonia", ("en-GB",)), 1.0, 0.3, 0.1)
-    stt = Mock()
-    stt.transcribe.return_value = transcript(normalized_text="PRIVATE ROMAN INPUT", normalization_status="normalized")
-    recorder = Mock(enabled=True)
-    recorder.record.return_value = Recording(16000, array("h", [160] * 1600).tobytes())
-    monkeypatch.setattr(cli, "AudioRecorder", lambda settings: recorder)
-    monkeypatch.setattr(cli, "create_stt_provider", lambda settings: stt)
-    monkeypatch.setattr(
-        cli, "TTSCommands",
-        lambda settings, console: TTSCommands(settings, console, SpeechService(settings, {"edge": edge})),
-    )
-    settings = Settings(
-        LLM_PROVIDER="test", NEON_TTS_CLOUD_ENABLED=True, NEON_TTS_ENABLED=True, NEON_TTS_RATE=-5,
-    )
-    voice = cli.VoiceCommands(settings, console)
-    voice.cloud_consent.grant(free_plan_confirmed=True, upload_approved=True)
-    voice.tts.cloud_authorized = True
-    response = Mock(return_value="**Battery:** 85%")
-    voice.bind_agent(response, lambda: ("gemini", "chat-model"))
-    yield voice, console, recorder, stt, response, edge
-    voice.close()
-
-
-def output(console):
-    return "\n".join(call.args[0] for call in console.print.call_args_list)
+from neon.voice.stt.base import TranscriptionError
+from neon.voice.tts.base import SpeechError
+from neon.voice.tts.service import SpeechJobs
+from support.voice_session import output, setup, transcript
 
 
 def test_voice_pipeline_order_and_async_completion(setup, caplog):
@@ -229,3 +189,27 @@ def test_explicit_voice_selection_is_preserved(setup):
     assert tts.speak.call_args.args[1].voice == "en-GB-SoniaNeural"
     voice.handle("tts voice auto")
     assert voice.tts.reply_voice == "auto"
+
+
+def test_final_feedback_queues_behind_timed_out_preview_until_worker_releases():
+    started, release, final_done = Event(), Event(), Event()
+    jobs = SpeechJobs(Mock())
+
+    def slow_preview(cancel, phase):
+        started.set()
+        release.wait(2)
+        return None
+
+    def final_reply(cancel, phase):
+        final_done.set()
+        return None
+
+    jobs.start(slow_preview, "preview")
+    assert started.wait(1)
+    assert jobs.stop()
+    jobs.start(final_reply, "reply", finished=lambda _result, _error: final_done.set(), queue_if_busy=True)
+    assert not final_done.is_set()
+    release.set()
+    assert final_done.wait(2)
+    jobs.wait(1)
+    assert jobs.status == "idle"

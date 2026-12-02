@@ -10,6 +10,8 @@ from neon.llm.base import LLMResponse, ToolCall
 from neon.security.permissions import PermissionLevel, PermissionPolicy
 from neon.tools import builtin
 from neon.tools.execution import JsonlToolAudit, ToolExecutor
+from neon.tools.monitoring import MONITORING_TOOLS
+from neon.desktop.power import UTILITY_TOOLS
 
 
 @pytest.fixture
@@ -64,10 +66,14 @@ def test_cpu_takes_one_short_sample(monkeypatch, registry, cores):
     cpu_percent = Mock(return_value=12.5)
     cpu_count = Mock(return_value=cores)
     monkeypatch.setattr(builtin.psutil, "cpu_percent", cpu_percent)
+    cpu_count.side_effect = (cores, 4)
     monkeypatch.setattr(builtin.psutil, "cpu_count", cpu_count)
-    assert registry.get("get_cpu_usage").handler() == {"percent": 12.5, "logical_cores": cores}
+    monkeypatch.setattr(builtin.platform, "machine", lambda: "AMD64")
+    assert registry.get("get_cpu_usage").handler() == {
+        "percent": 12.5, "logical_cores": cores, "physical_cores": 4, "architecture": "AMD64",
+    }
     cpu_percent.assert_called_once_with(interval=0.1)
-    cpu_count.assert_called_once_with(logical=True)
+    assert [call.kwargs for call in cpu_count.call_args_list] == [{"logical": True}, {"logical": False}]
 
 
 def test_agent_executes_three_system_tools_from_one_response(monkeypatch, registry, tmp_path):
@@ -94,7 +100,19 @@ def test_agent_executes_three_system_tools_from_one_response(monkeypatch, regist
     )
     confirm.assert_not_called()
     initial, continuation = (call.args[0] for call in provider.generate.call_args_list)
-    assert {tool.name for tool in initial.tools} == {*names, "get_local_time"}
+    assert {tool.name for tool in initial.tools} == {
+        *names, *MONITORING_TOOLS, *UTILITY_TOOLS, "get_local_time", "get_desktop_capabilities",
+        "list_installed_apps", "find_application", "launch_application", "open_application",
+        "list_running_apps", "list_open_windows", "get_active_window", "focus_window", "minimize_window",
+        "maximize_window", "restore_window", "close_window", "show_desktop", "manage_window", "desktop_plan",
+        "get_volume", "set_volume", "adjust_volume", "get_mute_status", "mute_audio", "unmute_audio",
+        "get_brightness", "set_brightness", "adjust_brightness",
+        "search_files", "search_folders", "list_directory", "get_file_info", "get_recent_files", "open_file", "open_folder",
+        "create_file", "create_folder", "copy_item", "move_item", "rename_item", "delete_item",
+        "get_cursor_position", "get_screen_dimensions", "move_cursor", "click_mouse", "scroll_mouse", "drag_mouse",
+        "type_text", "press_key", "keyboard_shortcut", "enter_calculation",
+        "read_clipboard", "set_clipboard", "clear_clipboard", "capture_screenshot",
+    }
     results = continuation.tool_exchanges[0].results
     assert [(result.id, result.ok, result.value["percent"]) for result in results] == [
         (names[0], True, None), (names[1], True, 50.0), (names[2], True, 12.5),

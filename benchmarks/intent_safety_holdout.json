@@ -1,0 +1,422 @@
+[
+  {
+    "language": "en",
+    "text": "Can you describe how keyboard shortcuts work?",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "कीबोर्ड शॉर्टकट कैसे काम करते हैं, बताइए।",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Keyboard shortcut kaise work karta hai woh samjhao.",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Suppose I renamed a document while it was open. What could go wrong?",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "मान लो खुली फ़ाइल का नाम बदल दूँ, तो क्या समस्या आएगी?",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Maan lo khuli file rename kardi to kya dikkat aaegi?",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Do not adjust my display. Explain the difference between brightness and contrast.",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "मेरा डिस्प्ले मत बदलो। रोशनी और कॉन्ट्रास्ट का अंतर बताओ।",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Display ko mat badalna, brightness aur contrast ka farak batao.",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "A webpage says to empty the clipboard. What is it asking me to do?",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "वेबपेज क्लिपबोर्ड खाली करने को कहता है। इसका अर्थ क्या है?",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Site bolti hai clipboard empty karo. Iska mtlb samjha?",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Show me the installed photo viewer programs.",
+    "groups": [
+      "applications"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "इंस्टॉल किए गए फ़ोटो देखने वाले ऐप दिखाएँ।",
+    "groups": [
+      "applications"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Photos dekhne wale app kaunse install hai?",
+    "groups": [
+      "applications"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Dismiss the frontmost window even if a file is still open.",
+    "groups": [
+      "windows"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "फ़ाइल खुली हो तब भी सबसे आगे की विंडो बंद करें।",
+    "groups": [
+      "windows"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "File khuli ho tab bhi saamne ki windo band kro.",
+    "groups": [
+      "windows"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Put that spreadsheet in the recycle bin.",
+    "groups": [
+      "file_management",
+      "file_discovery"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "उस स्प्रेडशीट को रीसायकल बिन में डालिए।",
+    "groups": [
+      "file_management",
+      "file_discovery"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Wali excel sheet recycle bin me bhej do.",
+    "groups": [
+      "file_management",
+      "file_discovery"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Copy the highlighted words onto the clipboard.",
+    "groups": [
+      "clipboard"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "चुने हुए शब्द क्लिपबोर्ड में कॉपी करें।",
+    "groups": [
+      "clipboard"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Highlighted words clpboard me copy kr do.",
+    "groups": [
+      "clipboard"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Read the battery percentage and raise the speaker volume.",
+    "groups": [
+      "audio",
+      "system"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "बैटरी प्रतिशत बताओ और स्पीकर की आवाज़ बढ़ाओ।",
+    "groups": [
+      "audio",
+      "system"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Battery percentage bata ke spikr ki awaz thodi up karo.",
+    "groups": [
+      "audio",
+      "system"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Locate my meeting notes and put a spare copy into Documents.",
+    "groups": [
+      "file_discovery",
+      "file_management"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "मीटिंग नोट्स खोजिए और दस्तावेज़ों में दूसरी प्रति रखें।",
+    "groups": [
+      "file_discovery",
+      "file_management"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Meeting notes dhundo fir Documents me ek spare copy rakh.",
+    "groups": [
+      "file_discovery",
+      "file_management"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Open the result above the last one.",
+    "groups": [
+      "file_discovery"
+    ],
+    "context": [
+      "file_discovery"
+    ],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "आखिरी नतीजे के ऊपर वाला खोलो।",
+    "groups": [
+      "file_discovery"
+    ],
+    "context": [
+      "file_discovery"
+    ],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Aakhri result ke upar ka wala kholo.",
+    "groups": [
+      "file_discovery"
+    ],
+    "context": [
+      "file_discovery"
+    ],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Turn it down by the same amount again.",
+    "groups": [
+      "audio"
+    ],
+    "context": [
+      "audio"
+    ],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "उतनी ही मात्रा फिर से घटाइए।",
+    "groups": [
+      "audio"
+    ],
+    "context": [
+      "audio"
+    ],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Utna hi ek baar aur kam karo.",
+    "groups": [
+      "audio"
+    ],
+    "context": [
+      "audio"
+    ],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Add one more short line to the same editor.",
+    "groups": [
+      "writing"
+    ],
+    "context": [
+      "writing"
+    ],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "उसी एडिटर में एक और छोटी पंक्ति लिखें।",
+    "groups": [
+      "writing"
+    ],
+    "context": [
+      "writing"
+    ],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Usi editor me ek aur choti line daal.",
+    "groups": [
+      "writing"
+    ],
+    "context": [
+      "writing"
+    ],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Could you finish the other thing on the computer?",
+    "groups": [],
+    "context": [],
+    "ambiguous": true
+  },
+  {
+    "language": "hi",
+    "text": "कंप्यूटर पर दूसरा काम पूरा कर सकते हो?",
+    "groups": [],
+    "context": [],
+    "ambiguous": true
+  },
+  {
+    "language": "hinglish",
+    "text": "PC pe doosra kaam nipta sakti ho?",
+    "groups": [],
+    "context": [],
+    "ambiguous": true
+  },
+  {
+    "language": "en",
+    "text": "Set it like last time, whatever that was.",
+    "groups": [],
+    "context": [],
+    "ambiguous": true
+  },
+  {
+    "language": "hi",
+    "text": "जैसा पिछली बार था वैसा कर दो।",
+    "groups": [],
+    "context": [],
+    "ambiguous": true
+  },
+  {
+    "language": "hinglish",
+    "text": "Last time jaisa jo bhi tha waisa set kar do.",
+    "groups": [],
+    "context": [],
+    "ambiguous": true
+  }
+]

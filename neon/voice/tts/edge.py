@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from importlib import import_module
 from threading import Thread
 from time import perf_counter as monotonic
-from neon.utils.timing import measure
+from neon.utils.timing import measure, note
 
 from neon.voice.tts.base import (
     Cancellation, Capabilities, OnlineSpeechUnavailable, PlaybackResult, SpeechCancelled, SpeechError,
@@ -58,7 +58,7 @@ class EdgeProvider:
     name = "edge"
     capabilities = Capabilities(online=True, pitch=True)
 
-    def __init__(self, *, streaming: bool = False, prebuffer_ms: int = 180) -> None:
+    def __init__(self, *, streaming: bool = False, prebuffer_ms: int = 120) -> None:
         self._catalog: tuple[Voice, ...] = ()
         self._streaming = streaming
         self._prebuffer_ms = prebuffer_ms
@@ -103,6 +103,7 @@ class EdgeProvider:
                     continue
                 if first is None:
                     first = monotonic()
+                    note("Edge time to first audio chunk", seconds=first - started, at=started)
                 total += len(chunk["data"])
                 if total > MAX_MP3_BYTES:
                     raise SpeechError("Edge audio exceeded the in-memory playback limit. Use shorter text.")
@@ -119,6 +120,7 @@ class EdgeProvider:
                 audio.extend(data)
 
             timing = await self._collect(text, options, cancel, accept)
+            note("Provider TTS synthesis span", seconds=timing.completed - timing.started, at=timing.started)
             return SynthesisResult(timing.voice, bytes(audio), timing.completed - timing.started,
                                    timing.first_audio - timing.started)
         return _run_online(collect, options.timeout, cancel)
@@ -180,12 +182,19 @@ class EdgeProvider:
                     raise
                 finally:
                     source.abort()
-                    producer.join()
+                    # The decoder and audio stream have already closed. A network
+                    # transport that stalls during cancellation cannot hold the audio job.
+                    producer.join(timeout=0.2)
         except SpeechError:
             cancel.check()
             raise
         if synthesis is None or playback.first_decoded is None or playback.started is None:
             raise SpeechError("Streaming playback ended without complete timing data.")
+        note("Provider TTS synthesis span", seconds=synthesis.completed - synthesis.started, at=synthesis.started)
+        note("Speaker playback wall span", seconds=playback.seconds, at=playback.started)
+        if playback.first_pcm is not None:
+            note("Playback requested to first PCM delivered", seconds=playback.first_pcm - playback.started,
+                 at=playback.first_pcm)
         return PlaybackResult(
             synthesis.voice, playback.seconds, synthesis.completed - synthesis.started,
             synthesis.first_audio - synthesis.started, playback.first_decoded - synthesis.started,

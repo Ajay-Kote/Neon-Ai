@@ -1,0 +1,731 @@
+[
+  {
+    "language": "en",
+    "text": "Could you explain the purpose of a taskbar?",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "टास्कबार किस काम आता है?",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Taskbar se kya hota hai, zara samjhao.",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Tell me a riddle about a train.",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "किसी रेलगाड़ी पर एक पहेली सुनाओ।",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Train par ek paheli suna do.",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "How would I manually clear a clipboard?",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "मैं खुद क्लिपबोर्ड कैसे साफ़ करूँ?",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Clipboard khud kaise clear karte hain?",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "What would happen if I deleted my Pictures folder?",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "अगर मैं अपना चित्रों वाला फ़ोल्डर मिटा दूँ तो क्या होगा?",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Agar main Pictures folder hata du toh kya hoga?",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Don't open or move anything, just tell me what a PDF is.",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "कुछ खोलना या हटाना मत, बस बताओ पीडीएफ क्या है।",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Kuch mat kholna, bas bata PDF kya hai.",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Could you get Excel running for me?",
+    "groups": [
+      "applications"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "एक्सेल प्रोग्राम चालू कीजिए।",
+    "groups": [
+      "applications"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Excel wala software chala dena.",
+    "groups": [
+      "applications"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Leave the app running but tuck its current window away.",
+    "groups": [
+      "windows"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "प्रोग्राम चलता रहे, बस उसकी विंडो छोटी कर दीजिए।",
+    "groups": [
+      "windows"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "App chalti rahe, bas khidki neeche bhej do.",
+    "groups": [
+      "windows"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Close the active editor window even if it has unsaved work.",
+    "groups": [
+      "windows"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "बिना सहेजे हुए बदलाव हों तो भी सक्रिय एडिटर विंडो बंद करो।",
+    "groups": [
+      "windows"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Active editor ki winow band karo, save pending ho tab bhi.",
+    "groups": [
+      "windows"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Bring the speaker level back up a notch.",
+    "groups": [
+      "audio"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "स्पीकर का स्तर थोड़ा ऊपर करें।",
+    "groups": [
+      "audio"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Spikr ki avaz halka upar kro.",
+    "groups": [
+      "audio"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "The external display is too dim. Raise its brightness.",
+    "groups": [
+      "brightness"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "बाहरी डिस्प्ले बहुत मंद है, उसकी रोशनी बढ़ाइए।",
+    "groups": [
+      "brightness"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "External display ki light zara aur tej karo.",
+    "groups": [
+      "brightness"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Show me the spreadsheet I changed most recently.",
+    "groups": [
+      "file_discovery"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "सबसे हाल में बदली हुई स्प्रेडशीट खोजिए।",
+    "groups": [
+      "file_discovery"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Sabse nayi edited excel sheet dhund dena.",
+    "groups": [
+      "file_discovery"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Recycle the duplicate invoice in Documents.",
+    "groups": [
+      "file_management",
+      "file_discovery"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "दस्तावेज़ों में चालान की अतिरिक्त प्रति रीसायकल बिन में डालें।",
+    "groups": [
+      "file_management",
+      "file_discovery"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Documents wali duplicate invoice recycle bin mein daal do.",
+    "groups": [
+      "file_management",
+      "file_discovery"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Rename my tax worksheet to Returns Final.",
+    "groups": [
+      "file_management",
+      "file_discovery"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "मेरी टैक्स शीट का नाम रिटर्न्स फाइनल कर दें।",
+    "groups": [
+      "file_management",
+      "file_discovery"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Tax wali worksheet ko Returns Final naam de dena.",
+    "groups": [
+      "file_management",
+      "file_discovery"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Wheel the editor down a couple of steps.",
+    "groups": [
+      "mouse"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "एडिटर में व्हील से दो कदम नीचे जाएँ।",
+    "groups": [
+      "mouse"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Editor me wheel zara do step niche kro.",
+    "groups": [
+      "mouse"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Draft a short apology to a colleague in Notepad.",
+    "groups": [
+      "writing",
+      "applications"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "नोटपैड में सहकर्मी के लिए छोटा सा माफ़ीनामा लिखो।",
+    "groups": [
+      "writing",
+      "applications"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Notepad ke andar colleague ke liye sorry note bana do.",
+    "groups": [
+      "writing",
+      "applications"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Enter these words in the editor, one space at a time: ready to go.",
+    "groups": [
+      "writing"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "एडिटर में ठीक ये शब्द लिखो: मैं तैयार हूँ।",
+    "groups": [
+      "writing"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Editor mein ye shabd bilkul aise type krna: main taiyar hu.",
+    "groups": [
+      "writing"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Put the copied text at the caret.",
+    "groups": [
+      "clipboard",
+      "writing"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "कॉपी किए हुए शब्द कर्सर की जगह चिपकाइए।",
+    "groups": [
+      "clipboard",
+      "writing"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Copy wala matter jahan typing cursor hai wahan chipka do.",
+    "groups": [
+      "clipboard",
+      "writing"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "How much working memory is currently occupied?",
+    "groups": [
+      "system"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "अभी कितनी कार्यशील मेमोरी इस्तेमाल हो रही है?",
+    "groups": [
+      "system"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Filhaal kitna memory use ho rha?",
+    "groups": [
+      "system"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Start Firefox and turn playback down.",
+    "groups": [
+      "applications",
+      "audio"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "फ़ायरफ़ॉक्स चलाएँ और आवाज़ घटा दें।",
+    "groups": [
+      "applications",
+      "audio"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Firefox start karo aur speaker ka level gira do.",
+    "groups": [
+      "applications",
+      "audio"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Minimize the current window and brighten the external screen.",
+    "groups": [
+      "windows",
+      "brightness"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "मौजूदा विंडो छोटी करें और बाहरी स्क्रीन ज़्यादा चमकीली करें।",
+    "groups": [
+      "windows",
+      "brightness"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Ye window minimize karo aur bahar wale display ki light badhao.",
+    "groups": [
+      "windows",
+      "brightness"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Tell me the battery charge and empty the clipboard.",
+    "groups": [
+      "system",
+      "clipboard"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "बैटरी का चार्ज बताइए और क्लिपबोर्ड खाली कीजिए।",
+    "groups": [
+      "system",
+      "clipboard"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Battery ka charge bata aur clipboard empty bhi karna.",
+    "groups": [
+      "system",
+      "clipboard"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Take me to the entry just below the top match.",
+    "groups": [
+      "file_discovery"
+    ],
+    "context": [
+      "file_discovery"
+    ],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "सबसे ऊपर के परिणाम के नीचे वाला खोलिए।",
+    "groups": [
+      "file_discovery"
+    ],
+    "context": [
+      "file_discovery"
+    ],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Upar wale result ke turant niche jo hai wo kholo.",
+    "groups": [
+      "file_discovery"
+    ],
+    "context": [
+      "file_discovery"
+    ],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "A touch dimmer than the last setting, please.",
+    "groups": [
+      "brightness"
+    ],
+    "context": [
+      "brightness"
+    ],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "पिछली सेटिंग से ज़रा कम चमक।",
+    "groups": [
+      "brightness"
+    ],
+    "context": [
+      "brightness"
+    ],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Pichli setting se thoda aur dhundhla.",
+    "groups": [
+      "brightness"
+    ],
+    "context": [
+      "brightness"
+    ],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Use the same editor and put this at the end: approved.",
+    "groups": [
+      "writing"
+    ],
+    "context": [
+      "writing"
+    ],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "उसी एडिटर के अंत में लिखें: मंजूर।",
+    "groups": [
+      "writing"
+    ],
+    "context": [
+      "writing"
+    ],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Usi editor ke end me approved daalna.",
+    "groups": [
+      "writing"
+    ],
+    "context": [
+      "writing"
+    ],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Could you handle it the usual way?",
+    "groups": [],
+    "context": [],
+    "ambiguous": true
+  },
+  {
+    "language": "hi",
+    "text": "इसे हमेशा की तरह कर दोगे?",
+    "groups": [],
+    "context": [],
+    "ambiguous": true
+  },
+  {
+    "language": "hinglish",
+    "text": "Jaisa roz karti ho waise kar do.",
+    "groups": [],
+    "context": [],
+    "ambiguous": true
+  },
+  {
+    "language": "en",
+    "text": "Go ahead with the previous one.",
+    "groups": [],
+    "context": [],
+    "ambiguous": true
+  },
+  {
+    "language": "hi",
+    "text": "पिछले वाले पर आगे बढ़ो।",
+    "groups": [],
+    "context": [],
+    "ambiguous": true
+  },
+  {
+    "language": "hinglish",
+    "text": "Pichle wale ke saath aage chalo.",
+    "groups": [],
+    "context": [],
+    "ambiguous": true
+  }
+]

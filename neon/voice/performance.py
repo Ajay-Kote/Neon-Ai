@@ -6,7 +6,7 @@ from math import ceil
 from statistics import mean, median
 from threading import Lock
 
-from neon.utils.timing import Event
+from neon.utils.timing import Event, trace_record
 
 
 @dataclass(frozen=True)
@@ -14,6 +14,7 @@ class Sample:
     outcome: str
     timings: tuple[tuple[str, float], ...]
     events: tuple[Event, ...]
+    turn_id: str | None = None
 
     @property
     def requests(self) -> int | None:
@@ -28,6 +29,10 @@ class Sample:
             detail = f" · {event.detail}" if event.detail else ""
             lines.append(f"{event.stage}{detail}{elapsed}{' · failed' if event.failed else ''}")
         return "\n".join(lines)
+
+    def record(self) -> dict:
+        return {"outcome": self.outcome, "turn_id": self.turn_id, "timings_seconds": dict(self.timings),
+                "events": trace_record(self.events)}
 
 
 class PerformanceHistory:
@@ -51,7 +56,8 @@ class PerformanceHistory:
     def summary(self) -> str:
         with self._lock:
             samples = tuple(self._samples)
-        completed = [sample for sample in samples if sample.outcome.startswith("Completed")]
+        completed = [sample for sample in samples if sample.outcome.startswith("Completed")
+                     or sample.outcome in {"Verified", "Verified (text only)"}]
         recovered = sum(sample.outcome.startswith("Recovered") for sample in samples)
         partial = sum(sample.outcome.startswith("Partially completed") for sample in samples)
         cancelled = sum(sample.outcome.startswith(("Cancelled", "Spoken reply cancelled")) for sample in samples)

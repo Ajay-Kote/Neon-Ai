@@ -1,0 +1,3614 @@
+{
+  "capability_dependencies": {
+    "applications": [
+      "windows"
+    ],
+    "clipboard": [
+      "writing"
+    ],
+    "file_management": [
+      "file_discovery"
+    ],
+    "mouse": [
+      "windows"
+    ],
+    "writing": [
+      "applications",
+      "clipboard",
+      "windows"
+    ]
+  },
+  "format_version": 1,
+  "provider_order": [
+    "get_local_time",
+    "get_battery_status",
+    "get_memory_usage",
+    "get_cpu_usage",
+    "get_disk_usage",
+    "get_system_uptime",
+    "list_process_usage",
+    "get_network_status",
+    "get_hardware_temperatures",
+    "lock_workstation",
+    "request_power_action",
+    "list_power_plans",
+    "get_active_power_plan",
+    "set_power_plan",
+    "run_terminal_diagnostic",
+    "list_installed_apps",
+    "find_application",
+    "launch_application",
+    "list_running_apps",
+    "list_open_windows",
+    "get_active_window",
+    "focus_window",
+    "minimize_window",
+    "maximize_window",
+    "restore_window",
+    "close_window",
+    "show_desktop",
+    "get_volume",
+    "set_volume",
+    "adjust_volume",
+    "get_mute_status",
+    "mute_audio",
+    "unmute_audio",
+    "get_brightness",
+    "set_brightness",
+    "adjust_brightness",
+    "search_files",
+    "search_folders",
+    "list_directory",
+    "get_file_info",
+    "get_recent_files",
+    "open_file",
+    "open_folder",
+    "create_file",
+    "create_folder",
+    "copy_item",
+    "move_item",
+    "rename_item",
+    "delete_item",
+    "get_cursor_position",
+    "get_screen_dimensions",
+    "move_cursor",
+    "click_mouse",
+    "scroll_mouse",
+    "drag_mouse",
+    "type_text",
+    "enter_calculation",
+    "press_key",
+    "keyboard_shortcut",
+    "read_clipboard",
+    "set_clipboard",
+    "clear_clipboard",
+    "capture_screenshot",
+    "get_desktop_capabilities"
+  ],
+  "registered": [
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": null,
+        "requires_request_evidence": false
+      },
+      "capabilities": [
+        "system"
+      ],
+      "category": "system",
+      "definition": {
+        "description": "Get the current date and time from the host Windows clock.",
+        "name": "get_local_time",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "title": "NoArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "read_only"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": null,
+        "requires_request_evidence": false
+      },
+      "capabilities": [
+        "system"
+      ],
+      "category": "system",
+      "definition": {
+        "description": "Read the host battery percentage, active charging, and AC connection status. Null readings indicate unavailable information.",
+        "name": "get_battery_status",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "title": "NoArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "read_only"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": null,
+        "requires_request_evidence": false
+      },
+      "capabilities": [
+        "system"
+      ],
+      "category": "system",
+      "definition": {
+        "description": "Read total, used, and available physical RAM in bytes and RAM usage percentage.",
+        "name": "get_memory_usage",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "title": "NoArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "read_only"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": null,
+        "requires_request_evidence": false
+      },
+      "capabilities": [
+        "system"
+      ],
+      "category": "system",
+      "definition": {
+        "description": "Read system-wide CPU utilization, logical and physical core counts, and processor architecture.",
+        "name": "get_cpu_usage",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "title": "NoArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "read_only"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": null,
+        "requires_request_evidence": false
+      },
+      "capabilities": [
+        "system"
+      ],
+      "category": "system",
+      "definition": {
+        "description": "Read total, used, and free bytes by local Windows drive letter.",
+        "name": "get_disk_usage",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "drive": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Za-z]:?$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "A local Windows drive letter, such as C or C:. Omit to list local drives.",
+              "title": "Drive"
+            }
+          },
+          "title": "DiskArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "read_only"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": null,
+        "requires_request_evidence": false
+      },
+      "capabilities": [
+        "system"
+      ],
+      "category": "system",
+      "definition": {
+        "description": "Read elapsed seconds since the local operating system booted.",
+        "name": "get_system_uptime",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "title": "NoArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "read_only"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": null,
+        "requires_request_evidence": false
+      },
+      "capabilities": [
+        "system"
+      ],
+      "category": "system",
+      "definition": {
+        "description": "Rank sampled running processes by resident memory or recent CPU usage. Results may be partial.",
+        "name": "list_process_usage",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "limit": {
+              "default": 5,
+              "maximum": 10,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            },
+            "sort_by": {
+              "default": "memory",
+              "enum": [
+                "memory",
+                "cpu"
+              ],
+              "title": "Sort By",
+              "type": "string"
+            }
+          },
+          "title": "ProcessArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "read_only"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": null,
+        "requires_request_evidence": false
+      },
+      "capabilities": [
+        "system"
+      ],
+      "category": "system",
+      "definition": {
+        "description": "Read local interface link status, reported speed, and cumulative traffic. Internet reachability is not tested.",
+        "name": "get_network_status",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "title": "NoArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "read_only"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": null,
+        "requires_request_evidence": false
+      },
+      "capabilities": [
+        "system"
+      ],
+      "category": "system",
+      "definition": {
+        "description": "Read the highest available CPU or GPU sensor temperature in Celsius. Unsupported sensors are reported.",
+        "name": "get_hardware_temperatures",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "component": {
+              "default": "both",
+              "enum": [
+                "cpu",
+                "gpu",
+                "both"
+              ],
+              "title": "Component",
+              "type": "string"
+            }
+          },
+          "title": "TemperatureArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "read_only"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.power.lock_permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "system"
+      ],
+      "category": "power",
+      "definition": {
+        "description": "Request locking the current Windows workstation.",
+        "name": "lock_workstation",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "title": "NoArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": "neon.desktop.power.action_preview",
+        "request_permission": "neon.desktop.power.action_permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "system"
+      ],
+      "category": "power",
+      "definition": {
+        "description": "Request sleep, hibernate, shutdown, restart or sign-out with typed confirmation.",
+        "name": "request_power_action",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "operation": {
+              "enum": [
+                "sleep",
+                "hibernate",
+                "shutdown",
+                "restart",
+                "sign_out"
+              ],
+              "title": "Operation",
+              "type": "string"
+            }
+          },
+          "required": [
+            "operation"
+          ],
+          "title": "PowerArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "confirm"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": null,
+        "requires_request_evidence": false
+      },
+      "capabilities": [
+        "system"
+      ],
+      "category": "system",
+      "definition": {
+        "description": "List the available Windows power plans.",
+        "name": "list_power_plans",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "title": "NoArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "read_only"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": null,
+        "requires_request_evidence": false
+      },
+      "capabilities": [
+        "system"
+      ],
+      "category": "system",
+      "definition": {
+        "description": "Read the active Windows power plan.",
+        "name": "get_active_power_plan",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "title": "NoArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "read_only"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": "neon.desktop.power.plan_preview",
+        "request_permission": "neon.desktop.power.plan_permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "system"
+      ],
+      "category": "power",
+      "definition": {
+        "description": "Set and verify an available Windows power plan after typed confirmation.",
+        "name": "set_power_plan",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "plan": {
+              "description": "Exact available plan name or plan GUID named by the user.",
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "Plan",
+              "type": "string"
+            }
+          },
+          "required": [
+            "plan"
+          ],
+          "title": "PlanArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "confirm"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.terminal.diagnostic_permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "system"
+      ],
+      "category": "system",
+      "definition": {
+        "description": "Run the fixed read-only Windows version diagnostic.",
+        "name": "run_terminal_diagnostic",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "operation": {
+              "const": "windows_version",
+              "default": "windows_version",
+              "title": "Operation",
+              "type": "string"
+            }
+          },
+          "title": "DiagnosticArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "read_only"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": null,
+        "requires_request_evidence": false
+      },
+      "capabilities": [
+        "applications"
+      ],
+      "category": "desktop",
+      "definition": {
+        "description": "List a small sample of installed Windows apps only when the user asks for a list.",
+        "name": "list_installed_apps",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "limit": {
+              "default": 5,
+              "maximum": 8,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            },
+            "refresh": {
+              "default": false,
+              "title": "Refresh",
+              "type": "boolean"
+            }
+          },
+          "title": "ListApplications",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "read_only"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": null,
+        "requires_request_evidence": false
+      },
+      "capabilities": [
+        "applications"
+      ],
+      "category": "desktop",
+      "definition": {
+        "description": "Find a Windows app by name before launching it. Ask the user to choose if ambiguous.",
+        "name": "find_application",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "win32",
+                    "packaged"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Use when the user chooses a match by type.",
+              "title": "Kind"
+            },
+            "query": {
+              "description": "Application name or common alias.",
+              "maxLength": 100,
+              "minLength": 1,
+              "title": "Query",
+              "type": "string"
+            },
+            "refresh": {
+              "default": false,
+              "title": "Refresh",
+              "type": "boolean"
+            },
+            "source": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "Windows AppsFolder",
+                    "Start Menu",
+                    "App Paths",
+                    "Windows registration",
+                    "Known installation location"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Use when the user chooses a match by source.",
+              "title": "Source"
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "title": "FindApplication",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "read_only"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": true,
+        "confirmation_label": "neon.desktop.applications.catalog.ApplicationCatalog.confirmation_label",
+        "request_permission": "neon.desktop.applications.catalog.ApplicationCatalog.request_permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "applications"
+      ],
+      "category": "desktop",
+      "definition": {
+        "description": "Open one Windows app by discovery ID on an explicit user request. Some apps require typed confirmation.",
+        "name": "launch_application",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "app_id": {
+              "description": "Exact ID from a unique find_application match.",
+              "pattern": "^app_[0-9a-f]{32}$",
+              "title": "App Id",
+              "type": "string"
+            },
+            "new_window": {
+              "default": false,
+              "title": "New Window",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "app_id"
+          ],
+          "title": "LaunchApplication",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "confirm"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": null,
+        "requires_request_evidence": false
+      },
+      "capabilities": [
+        "windows"
+      ],
+      "category": "desktop",
+      "definition": {
+        "description": "List running user-facing apps and their visible window counts.",
+        "name": "list_running_apps",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "limit": {
+              "default": 8,
+              "maximum": 12,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            },
+            "query": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Query"
+            }
+          },
+          "title": "WindowQuery",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "read_only"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": null,
+        "requires_request_evidence": false
+      },
+      "capabilities": [
+        "windows"
+      ],
+      "category": "desktop",
+      "definition": {
+        "description": "List window IDs and states, optionally by exact app name or catalog ID.",
+        "name": "list_open_windows",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "application_id": {
+              "anyOf": [
+                {
+                  "pattern": "^app_[0-9a-f]{32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Application Id"
+            },
+            "limit": {
+              "default": 8,
+              "maximum": 12,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            },
+            "offset": {
+              "default": 0,
+              "exclusiveMaximum": 384,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            },
+            "query": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Query"
+            }
+          },
+          "title": "WindowListQuery",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "read_only"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": null,
+        "requires_request_evidence": false
+      },
+      "capabilities": [
+        "windows"
+      ],
+      "category": "desktop",
+      "definition": {
+        "description": "Read the current foreground app window.",
+        "name": "get_active_window",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "title": "EmptyArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "read_only"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.windows.service.WindowService.permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "windows"
+      ],
+      "category": "desktop",
+      "definition": {
+        "description": "Focus the explicitly requested window.",
+        "name": "focus_window",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "window_id": {
+              "pattern": "^win_[0-9a-f]{32}$",
+              "title": "Window Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "window_id"
+          ],
+          "title": "WindowTarget",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.windows.service.WindowService.permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "windows"
+      ],
+      "category": "desktop",
+      "definition": {
+        "description": "Minimize the explicitly requested window.",
+        "name": "minimize_window",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "window_id": {
+              "pattern": "^win_[0-9a-f]{32}$",
+              "title": "Window Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "window_id"
+          ],
+          "title": "WindowTarget",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.windows.service.WindowService.permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "windows"
+      ],
+      "category": "desktop",
+      "definition": {
+        "description": "Maximize the explicitly requested window.",
+        "name": "maximize_window",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "window_id": {
+              "pattern": "^win_[0-9a-f]{32}$",
+              "title": "Window Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "window_id"
+          ],
+          "title": "WindowTarget",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.windows.service.WindowService.permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "windows"
+      ],
+      "category": "desktop",
+      "definition": {
+        "description": "Restore the explicitly requested window.",
+        "name": "restore_window",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "window_id": {
+              "pattern": "^win_[0-9a-f]{32}$",
+              "title": "Window Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "window_id"
+          ],
+          "title": "WindowTarget",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": "neon.desktop.windows.service.WindowService.confirm_label",
+        "request_permission": "neon.desktop.windows.service.WindowService.permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "windows"
+      ],
+      "category": "desktop",
+      "definition": {
+        "description": "Close the explicitly requested window.",
+        "name": "close_window",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "window_id": {
+              "pattern": "^win_[0-9a-f]{32}$",
+              "title": "Window Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "window_id"
+          ],
+          "title": "WindowTarget",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "confirm"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.windows.service.WindowService.permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "windows"
+      ],
+      "category": "desktop",
+      "definition": {
+        "description": "Show the desktop by minimizing discoverable application windows.",
+        "name": "show_desktop",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "title": "EmptyArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": null,
+        "requires_request_evidence": false
+      },
+      "capabilities": [
+        "audio"
+      ],
+      "category": "desktop",
+      "definition": {
+        "description": "Read default playback volume percent.",
+        "name": "get_volume",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "title": "EmptyArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "read_only"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.output.controls._authorize",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "audio"
+      ],
+      "category": "desktop",
+      "definition": {
+        "description": "Set explicitly requested playback volume percent.",
+        "name": "set_volume",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "percent": {
+              "maximum": 100,
+              "minimum": 0,
+              "title": "Percent",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "percent"
+          ],
+          "title": "VolumePercentage",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.output.controls._authorize",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "audio"
+      ],
+      "category": "desktop",
+      "definition": {
+        "description": "Adjust default playback volume by percentage points.",
+        "name": "adjust_volume",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "amount": {
+              "default": 10,
+              "maximum": 100,
+              "minimum": 0,
+              "title": "Amount",
+              "type": "integer"
+            },
+            "direction": {
+              "enum": [
+                "increase",
+                "decrease"
+              ],
+              "title": "Direction",
+              "type": "string"
+            }
+          },
+          "required": [
+            "direction"
+          ],
+          "title": "VolumeAdjustment",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": null,
+        "requires_request_evidence": false
+      },
+      "capabilities": [
+        "audio"
+      ],
+      "category": "desktop",
+      "definition": {
+        "description": "Read default playback mute status.",
+        "name": "get_mute_status",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "title": "EmptyArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "read_only"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.output.controls._authorize",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "audio"
+      ],
+      "category": "desktop",
+      "definition": {
+        "description": "Mute the default playback device.",
+        "name": "mute_audio",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "title": "EmptyArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.output.controls._authorize",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "audio"
+      ],
+      "category": "desktop",
+      "definition": {
+        "description": "Unmute the default playback device.",
+        "name": "unmute_audio",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "title": "EmptyArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": null,
+        "requires_request_evidence": false
+      },
+      "capabilities": [
+        "brightness"
+      ],
+      "category": "desktop",
+      "definition": {
+        "description": "Read supported Windows display brightness percentages.",
+        "name": "get_brightness",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "monitor": {
+              "anyOf": [
+                {
+                  "pattern": "^(?:internal|external|monitor [1-8]|display_[0-9a-f]{16})$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Monitor"
+            }
+          },
+          "title": "MonitorTarget",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "read_only"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.output.controls._authorize",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "brightness"
+      ],
+      "category": "desktop",
+      "definition": {
+        "description": "Set brightness on one selected display.",
+        "name": "set_brightness",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "monitor": {
+              "anyOf": [
+                {
+                  "pattern": "^(?:internal|external|monitor [1-8]|display_[0-9a-f]{16})$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Monitor"
+            },
+            "percent": {
+              "maximum": 100,
+              "minimum": 0,
+              "title": "Percent",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "percent"
+          ],
+          "title": "BrightnessPercentage",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.output.controls._authorize",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "brightness"
+      ],
+      "category": "desktop",
+      "definition": {
+        "description": "Adjust brightness on one display by percentage points.",
+        "name": "adjust_brightness",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "amount": {
+              "default": 10,
+              "maximum": 100,
+              "minimum": 0,
+              "title": "Amount",
+              "type": "integer"
+            },
+            "direction": {
+              "enum": [
+                "increase",
+                "decrease"
+              ],
+              "title": "Direction",
+              "type": "string"
+            },
+            "monitor": {
+              "anyOf": [
+                {
+                  "pattern": "^(?:internal|external|monitor [1-8]|display_[0-9a-f]{16})$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Monitor"
+            }
+          },
+          "required": [
+            "direction"
+          ],
+          "title": "BrightnessAdjustment",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.filesystem.discovery.FileDiscovery.permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "file_discovery"
+      ],
+      "category": "filesystem",
+      "definition": {
+        "description": "Search file names and metadata in bounded local folders.",
+        "name": "search_files",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "depth": {
+              "default": 5,
+              "maximum": 8,
+              "minimum": 0,
+              "title": "Depth",
+              "type": "integer"
+            },
+            "extensions": {
+              "description": "File suffixes such as pdf or java, without a dot.",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 8,
+              "title": "Extensions",
+              "type": "array"
+            },
+            "file_type": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "document",
+                    "spreadsheet",
+                    "presentation",
+                    "image",
+                    "audio",
+                    "video",
+                    "code",
+                    "archive"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "File Type"
+            },
+            "limit": {
+              "default": 10,
+              "maximum": 20,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            },
+            "location": {
+              "default": "personal",
+              "description": "Known folder, personal, or an absolute local directory supplied by the user.",
+              "maxLength": 260,
+              "title": "Location",
+              "type": "string"
+            },
+            "max_bytes": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Max Bytes"
+            },
+            "min_bytes": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Min Bytes"
+            },
+            "modified_after": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Inclusive local date, YYYY-MM-DD.",
+              "title": "Modified After"
+            },
+            "modified_before": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Exclusive local date, YYYY-MM-DD.",
+              "title": "Modified Before"
+            },
+            "next_page": {
+              "default": false,
+              "description": "Continue the same recent local search. Supply no other arguments.",
+              "title": "Next Page",
+              "type": "boolean"
+            },
+            "offset": {
+              "default": 0,
+              "maximum": 200,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            },
+            "order": {
+              "default": "relevance",
+              "enum": [
+                "relevance",
+                "newest",
+                "name"
+              ],
+              "title": "Order",
+              "type": "string"
+            },
+            "query": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Query"
+            },
+            "scope_folder": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Literal name of an enclosing folder the user named.",
+              "title": "Scope Folder"
+            }
+          },
+          "title": "FileSearchArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "read_only"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.filesystem.discovery.FileDiscovery.permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "file_discovery"
+      ],
+      "category": "filesystem",
+      "definition": {
+        "description": "Search folder names in bounded local folders.",
+        "name": "search_folders",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "depth": {
+              "default": 5,
+              "maximum": 8,
+              "minimum": 0,
+              "title": "Depth",
+              "type": "integer"
+            },
+            "limit": {
+              "default": 10,
+              "maximum": 20,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            },
+            "location": {
+              "default": "personal",
+              "description": "Known folder, personal, or an absolute local directory supplied by the user.",
+              "maxLength": 260,
+              "title": "Location",
+              "type": "string"
+            },
+            "modified_after": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Inclusive local date, YYYY-MM-DD.",
+              "title": "Modified After"
+            },
+            "modified_before": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Exclusive local date, YYYY-MM-DD.",
+              "title": "Modified Before"
+            },
+            "next_page": {
+              "default": false,
+              "description": "Continue the same recent local search. Supply no other arguments.",
+              "title": "Next Page",
+              "type": "boolean"
+            },
+            "offset": {
+              "default": 0,
+              "maximum": 200,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            },
+            "order": {
+              "default": "relevance",
+              "enum": [
+                "relevance",
+                "newest",
+                "name"
+              ],
+              "title": "Order",
+              "type": "string"
+            },
+            "query": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Query"
+            },
+            "scope_folder": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Literal name of an enclosing folder the user named.",
+              "title": "Scope Folder"
+            }
+          },
+          "title": "SearchArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "read_only"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.filesystem.discovery.FileDiscovery.permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "file_discovery"
+      ],
+      "category": "filesystem",
+      "definition": {
+        "description": "List one known or user-named local directory, or select a recent folder result.",
+        "name": "list_directory",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "default": "all",
+              "enum": [
+                "file",
+                "folder",
+                "all"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "limit": {
+              "default": 10,
+              "maximum": 20,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            },
+            "location": {
+              "anyOf": [
+                {
+                  "maxLength": 260,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Known folder or absolute local directory from the user. For list_directory, drives lists available local drives. Otherwise select a recent folder result.",
+              "title": "Location"
+            },
+            "next_page": {
+              "default": false,
+              "description": "Continue the same recent local search. Supply no other arguments.",
+              "title": "Next Page",
+              "type": "boolean"
+            },
+            "offset": {
+              "default": 0,
+              "maximum": 200,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            },
+            "selection": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "only",
+                    "newest"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "default": "only",
+              "description": "Use only for a unique target, newest when explicitly requested, or the user's one-based result number.",
+              "title": "Selection"
+            }
+          },
+          "title": "ListArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "read_only"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.filesystem.discovery.FileDiscovery.permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "file_discovery"
+      ],
+      "category": "filesystem",
+      "definition": {
+        "description": "Read metadata for a result selected by the user from a recent local search.",
+        "name": "get_file_info",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "selection": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "only",
+                    "newest"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "default": "only",
+              "description": "Use only for a unique target, newest when explicitly requested, or the user's one-based result number.",
+              "title": "Selection"
+            }
+          },
+          "title": "ItemArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "read_only"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.filesystem.discovery.FileDiscovery.permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "file_discovery"
+      ],
+      "category": "filesystem",
+      "definition": {
+        "description": "Find recently modified local files, newest first.",
+        "name": "get_recent_files",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "depth": {
+              "default": 5,
+              "maximum": 8,
+              "minimum": 0,
+              "title": "Depth",
+              "type": "integer"
+            },
+            "extensions": {
+              "description": "File suffixes such as pdf or java, without a dot.",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 8,
+              "title": "Extensions",
+              "type": "array"
+            },
+            "file_type": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "document",
+                    "spreadsheet",
+                    "presentation",
+                    "image",
+                    "audio",
+                    "video",
+                    "code",
+                    "archive"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "File Type"
+            },
+            "limit": {
+              "default": 10,
+              "maximum": 20,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            },
+            "location": {
+              "default": "personal",
+              "description": "Known folder, personal, or an absolute local directory supplied by the user.",
+              "maxLength": 260,
+              "title": "Location",
+              "type": "string"
+            },
+            "max_bytes": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Max Bytes"
+            },
+            "min_bytes": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Min Bytes"
+            },
+            "modified_after": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Inclusive local date, YYYY-MM-DD.",
+              "title": "Modified After"
+            },
+            "modified_before": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Exclusive local date, YYYY-MM-DD.",
+              "title": "Modified Before"
+            },
+            "next_page": {
+              "default": false,
+              "description": "Continue the same recent local search. Supply no other arguments.",
+              "title": "Next Page",
+              "type": "boolean"
+            },
+            "offset": {
+              "default": 0,
+              "maximum": 200,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            },
+            "order": {
+              "default": "relevance",
+              "enum": [
+                "relevance",
+                "newest",
+                "name"
+              ],
+              "title": "Order",
+              "type": "string"
+            },
+            "query": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Query"
+            },
+            "scope_folder": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Literal name of an enclosing folder the user named.",
+              "title": "Scope Folder"
+            }
+          },
+          "title": "FileSearchArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "read_only"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.filesystem.discovery.FileDiscovery.permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "file_discovery"
+      ],
+      "category": "filesystem",
+      "definition": {
+        "description": "Ask Windows to open a safe document or media file selected from local results.",
+        "name": "open_file",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "selection": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "only",
+                    "newest"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "default": "only",
+              "description": "Use only for a unique target, newest when explicitly requested, or the user's one-based result number.",
+              "title": "Selection"
+            }
+          },
+          "title": "ItemArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.filesystem.discovery.FileDiscovery.permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "file_discovery"
+      ],
+      "category": "filesystem",
+      "definition": {
+        "description": "Ask Explorer to show a named local directory or selected folder result.",
+        "name": "open_folder",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "location": {
+              "anyOf": [
+                {
+                  "maxLength": 260,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Known folder or absolute local directory from the user. For list_directory, drives lists available local drives. Otherwise select a recent folder result.",
+              "title": "Location"
+            },
+            "selection": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "only",
+                    "newest"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "default": "only",
+              "description": "Use only for a unique target, newest when explicitly requested, or the user's one-based result number.",
+              "title": "Selection"
+            }
+          },
+          "title": "FolderArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": "neon.desktop.filesystem.management.FileManagement.confirmation",
+        "request_permission": "neon.desktop.filesystem.management.FileManagement.permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "file_management"
+      ],
+      "category": "filesystem",
+      "definition": {
+        "description": "Create one empty file in an explicitly requested directory.",
+        "name": "create_file",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "folder_name": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Exact existing destination folder name from the user, if locating it by name.",
+              "title": "Folder Name"
+            },
+            "location": {
+              "anyOf": [
+                {
+                  "maxLength": 260,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Known folder or user's literal absolute destination directory.",
+              "title": "Location"
+            },
+            "name": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "title": "CreateArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": "neon.desktop.filesystem.management.FileManagement.confirmation",
+        "request_permission": "neon.desktop.filesystem.management.FileManagement.permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "file_management"
+      ],
+      "category": "filesystem",
+      "definition": {
+        "description": "Create one folder in an explicitly requested directory.",
+        "name": "create_folder",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "folder_name": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Exact existing destination folder name from the user, if locating it by name.",
+              "title": "Folder Name"
+            },
+            "location": {
+              "anyOf": [
+                {
+                  "maxLength": 260,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Known folder or user's literal absolute destination directory.",
+              "title": "Location"
+            },
+            "name": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "title": "CreateArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": "neon.desktop.filesystem.management.FileManagement.confirmation",
+        "request_permission": "neon.desktop.filesystem.management.FileManagement.permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "file_management"
+      ],
+      "category": "filesystem",
+      "definition": {
+        "description": "Copy selected files or folders. Replacing one existing file requires typed confirmation.",
+        "name": "copy_item",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "folder_name": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Exact existing destination folder name from the user, if locating it by name.",
+              "title": "Folder Name"
+            },
+            "location": {
+              "anyOf": [
+                {
+                  "maxLength": 260,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Known folder or user's literal absolute destination directory.",
+              "title": "Location"
+            },
+            "overwrite": {
+              "default": false,
+              "description": "Set only if the user explicitly requested a file replacement. Requires typed confirmation.",
+              "title": "Overwrite",
+              "type": "boolean"
+            },
+            "selection": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "only",
+                    "newest",
+                    "all"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "default": "only",
+              "title": "Selection"
+            },
+            "selections": {
+              "description": "Explicit one-based result numbers. Otherwise use selection.",
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 8,
+              "title": "Selections",
+              "type": "array"
+            },
+            "source_kind": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "file",
+                    "folder"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Specify when the user explicitly names a file or folder as the source type.",
+              "title": "Source Kind"
+            }
+          },
+          "title": "CopyArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": "neon.desktop.filesystem.management.FileManagement.confirmation",
+        "request_permission": "neon.desktop.filesystem.management.FileManagement.permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "file_management"
+      ],
+      "category": "filesystem",
+      "definition": {
+        "description": "Move selected files or folders on the same volume after typed confirmation.",
+        "name": "move_item",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "folder_name": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Exact existing destination folder name from the user, if locating it by name.",
+              "title": "Folder Name"
+            },
+            "location": {
+              "anyOf": [
+                {
+                  "maxLength": 260,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Known folder or user's literal absolute destination directory.",
+              "title": "Location"
+            },
+            "selection": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "only",
+                    "newest",
+                    "all"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "default": "only",
+              "title": "Selection"
+            },
+            "selections": {
+              "description": "Explicit one-based result numbers. Otherwise use selection.",
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 8,
+              "title": "Selections",
+              "type": "array"
+            },
+            "source_kind": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "file",
+                    "folder"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Specify when the user explicitly names a file or folder as the source type.",
+              "title": "Source Kind"
+            }
+          },
+          "title": "TransferArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": "neon.desktop.filesystem.management.FileManagement.confirmation",
+        "request_permission": "neon.desktop.filesystem.management.FileManagement.permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "file_management"
+      ],
+      "category": "filesystem",
+      "definition": {
+        "description": "Rename one selected file or folder after typed confirmation.",
+        "name": "rename_item",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "new_name": {
+              "description": "The complete requested new name including any extension.",
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "New Name",
+              "type": "string"
+            },
+            "selection": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "only",
+                    "newest",
+                    "all"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "default": "only",
+              "title": "Selection"
+            },
+            "selections": {
+              "description": "Explicit one-based result numbers. Otherwise use selection.",
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 8,
+              "title": "Selections",
+              "type": "array"
+            },
+            "source_kind": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "file",
+                    "folder"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Specify when the user explicitly names a file or folder as the source type.",
+              "title": "Source Kind"
+            }
+          },
+          "required": [
+            "new_name"
+          ],
+          "title": "RenameArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": "neon.desktop.filesystem.management.FileManagement.confirmation",
+        "request_permission": "neon.desktop.filesystem.management.FileManagement.permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "file_management"
+      ],
+      "category": "filesystem",
+      "definition": {
+        "description": "Send selected files or folders to the Windows Recycle Bin after typed confirmation.",
+        "name": "delete_item",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "selection": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "only",
+                    "newest",
+                    "all"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "default": "only",
+              "title": "Selection"
+            },
+            "selections": {
+              "description": "Explicit one-based result numbers. Otherwise use selection.",
+              "items": {
+                "type": "integer"
+              },
+              "maxItems": 8,
+              "title": "Selections",
+              "type": "array"
+            },
+            "source_kind": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "file",
+                    "folder"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Specify when the user explicitly names a file or folder as the source type.",
+              "title": "Source Kind"
+            }
+          },
+          "title": "SourceArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.input.controls.input_permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "mouse"
+      ],
+      "category": "input",
+      "definition": {
+        "description": "Read the cursor position in physical pixels.",
+        "name": "get_cursor_position",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "title": "Empty",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.input.controls.input_permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "mouse"
+      ],
+      "category": "input",
+      "definition": {
+        "description": "Read connected monitor bounds, including negative coordinates.",
+        "name": "get_screen_dimensions",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "title": "Empty",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.input.controls.input_permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "mouse"
+      ],
+      "category": "input",
+      "definition": {
+        "description": "Move the cursor to explicit coordinates in the active Notepad editor.",
+        "name": "move_cursor",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "application": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "notepad",
+                    "calculator"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Specify the intended app when named or opened in the current plan.",
+              "title": "Application"
+            },
+            "x": {
+              "maximum": 100000,
+              "minimum": -100000,
+              "title": "X",
+              "type": "integer"
+            },
+            "y": {
+              "maximum": 100000,
+              "minimum": -100000,
+              "title": "Y",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "title": "Point",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.input.controls.input_permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "mouse"
+      ],
+      "category": "input",
+      "definition": {
+        "description": "Left-click, right-click or double-click at the cursor or explicit coordinates in Notepad.",
+        "name": "click_mouse",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "application": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "notepad",
+                    "calculator"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Specify the intended app when named or opened in the current plan.",
+              "title": "Application"
+            },
+            "button": {
+              "default": "left",
+              "enum": [
+                "left",
+                "right",
+                "double"
+              ],
+              "title": "Button",
+              "type": "string"
+            },
+            "x": {
+              "anyOf": [
+                {
+                  "maximum": 100000,
+                  "minimum": -100000,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "X"
+            },
+            "y": {
+              "anyOf": [
+                {
+                  "maximum": 100000,
+                  "minimum": -100000,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Y"
+            }
+          },
+          "title": "Click",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.input.controls.input_permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "mouse"
+      ],
+      "category": "input",
+      "definition": {
+        "description": "Scroll vertically or horizontally over the active Notepad editor.",
+        "name": "scroll_mouse",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "application": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "notepad",
+                    "calculator"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Specify the intended app when named or opened in the current plan.",
+              "title": "Application"
+            },
+            "direction": {
+              "enum": [
+                "up",
+                "down",
+                "left",
+                "right"
+              ],
+              "title": "Direction",
+              "type": "string"
+            },
+            "steps": {
+              "default": 1,
+              "maximum": 10,
+              "minimum": 1,
+              "title": "Steps",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "direction"
+          ],
+          "title": "Scroll",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.input.controls.input_permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "mouse"
+      ],
+      "category": "input",
+      "definition": {
+        "description": "Drag between explicit points within the active Notepad editor.",
+        "name": "drag_mouse",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "application": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "notepad",
+                    "calculator"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Specify the intended app when named or opened in the current plan.",
+              "title": "Application"
+            },
+            "end_x": {
+              "maximum": 100000,
+              "minimum": -100000,
+              "title": "End X",
+              "type": "integer"
+            },
+            "end_y": {
+              "maximum": 100000,
+              "minimum": -100000,
+              "title": "End Y",
+              "type": "integer"
+            },
+            "x": {
+              "maximum": 100000,
+              "minimum": -100000,
+              "title": "X",
+              "type": "integer"
+            },
+            "y": {
+              "maximum": 100000,
+              "minimum": -100000,
+              "title": "Y",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "end_x",
+            "end_y"
+          ],
+          "title": "Drag",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.input.controls.input_permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "writing"
+      ],
+      "category": "input",
+      "definition": {
+        "description": "Insert literal or explicitly requested generated Unicode text into the verified Notepad editor.",
+        "name": "type_text",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "application": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "notepad",
+                    "calculator"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Specify the intended app when named or opened in the current plan.",
+              "title": "Application"
+            },
+            "brief": {
+              "anyOf": [
+                {
+                  "maxLength": 180,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "For generated writing, the exact topic or requested document from the user.",
+              "title": "Brief"
+            },
+            "source": {
+              "default": "literal",
+              "enum": [
+                "literal",
+                "generated"
+              ],
+              "title": "Source",
+              "type": "string"
+            },
+            "text": {
+              "anyOf": [
+                {
+                  "maxLength": 2400,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Exact text to insert, or omit it when the user's writing request needs clarification.",
+              "title": "Text"
+            }
+          },
+          "title": "TypeText",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.input.controls.input_permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "writing"
+      ],
+      "category": "input",
+      "definition": {
+        "description": "Enter the requested arithmetic into Calculator with digits, decimal points and + - * /. Include final = only when calculation of the result is requested.",
+        "name": "enter_calculation",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "application": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "notepad",
+                    "calculator"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Specify the intended app when named or opened in the current plan.",
+              "title": "Application"
+            },
+            "expression": {
+              "maxLength": 40,
+              "minLength": 1,
+              "pattern": "^[0-9.+*/=-]+$",
+              "title": "Expression",
+              "type": "string"
+            }
+          },
+          "required": [
+            "expression"
+          ],
+          "title": "Calculation",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.input.controls.input_permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "writing"
+      ],
+      "category": "input",
+      "definition": {
+        "description": "Press a supported editing key or Calculator digit/operator.",
+        "name": "press_key",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "application": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "notepad",
+                    "calculator"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Specify the intended app when named or opened in the current plan.",
+              "title": "Application"
+            },
+            "count": {
+              "default": 1,
+              "maximum": 10,
+              "minimum": 1,
+              "title": "Count",
+              "type": "integer"
+            },
+            "key": {
+              "enum": [
+                "enter",
+                "backspace",
+                "space",
+                "home",
+                "end",
+                "left",
+                "up",
+                "right",
+                "down",
+                "delete",
+                "add",
+                "subtract",
+                "multiply",
+                "divide",
+                "decimal",
+                "equals",
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9"
+              ],
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          "required": [
+            "key"
+          ],
+          "title": "KeyPress",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.input.controls.input_permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "clipboard",
+        "writing"
+      ],
+      "category": "input",
+      "definition": {
+        "description": "Use the Notepad shortcut for select all, copy, or paste.",
+        "name": "keyboard_shortcut",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "application": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "notepad",
+                    "calculator"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Specify the intended app when named or opened in the current plan.",
+              "title": "Application"
+            },
+            "shortcut": {
+              "enum": [
+                "select_all",
+                "copy",
+                "paste"
+              ],
+              "title": "Shortcut",
+              "type": "string"
+            }
+          },
+          "required": [
+            "shortcut"
+          ],
+          "title": "Shortcut",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.input.controls.input_permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "clipboard"
+      ],
+      "category": "input",
+      "definition": {
+        "description": "Show clipboard text locally for a direct typed request.",
+        "name": "read_clipboard",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "title": "Empty",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.input.controls.input_permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "clipboard"
+      ],
+      "category": "input",
+      "definition": {
+        "description": "Replace clipboard contents with the user's literal text.",
+        "name": "set_clipboard",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "maxLength": 4000,
+              "minLength": 1,
+              "title": "Text",
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "title": "ClipboardText",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.input.controls.input_permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "clipboard"
+      ],
+      "category": "input",
+      "definition": {
+        "description": "Empty the Windows clipboard.",
+        "name": "clear_clipboard",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "title": "Empty",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.desktop.screenshots.screenshot_permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "windows"
+      ],
+      "category": "desktop",
+      "definition": {
+        "description": "Save a local screenshot of the primary screen, all monitors, a numbered monitor, the foreground window, or a physical-pixel region.",
+        "name": "capture_screenshot",
+        "parameters": {
+          "$defs": {
+            "Region": {
+              "additionalProperties": false,
+              "properties": {
+                "height": {
+                  "exclusiveMinimum": 0,
+                  "maximum": 32768,
+                  "title": "Height",
+                  "type": "integer"
+                },
+                "width": {
+                  "exclusiveMinimum": 0,
+                  "maximum": 32768,
+                  "title": "Width",
+                  "type": "integer"
+                },
+                "x": {
+                  "maximum": 32767,
+                  "minimum": -32768,
+                  "title": "X",
+                  "type": "integer"
+                },
+                "y": {
+                  "maximum": 32767,
+                  "minimum": -32768,
+                  "title": "Y",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "width",
+                "height"
+              ],
+              "title": "Region",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "application": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Exact named app for a window capture. Omit for the active window.",
+              "title": "Application"
+            },
+            "monitor": {
+              "anyOf": [
+                {
+                  "maximum": 32,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "One-based monitor number, primary first.",
+              "title": "Monitor"
+            },
+            "region": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Region"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "target": {
+              "default": "primary",
+              "enum": [
+                "primary",
+                "all",
+                "monitor",
+                "window",
+                "region"
+              ],
+              "title": "Target",
+              "type": "string"
+            }
+          },
+          "title": "ScreenshotArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": null,
+        "requires_request_evidence": false
+      },
+      "capabilities": [
+        "system"
+      ],
+      "category": "desktop",
+      "definition": {
+        "description": "Detect which desktop capabilities NEON can use on this host. Report current Windows compatibility, input desktop access, prerequisites, and implemented or planned features.",
+        "name": "get_desktop_capabilities",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "title": "NoArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "read_only"
+    }
+  ],
+  "workflows": [
+    {
+      "authorization": {
+        "policy": "underlying_registered_tools",
+        "targets": [
+          "find_application",
+          "launch_application"
+        ]
+      },
+      "capabilities": [
+        "applications"
+      ],
+      "category": "workflow",
+      "definition": {
+        "description": "Resolve and open the app named in the current user's direct request. Supply query only as an exact name the user said. NEON performs exact discovery and authorization locally. Use this for application launches.",
+        "name": "open_application",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "query": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Exact application name in the current user's request, when needed for semantic interpretation.",
+              "title": "Query"
+            }
+          },
+          "title": "OpenApplicationIntent",
+          "type": "object"
+        }
+      },
+      "dependencies": {
+        "all_of": [
+          "find_application",
+          "launch_application"
+        ]
+      }
+    },
+    {
+      "authorization": {
+        "policy": "underlying_registered_tools",
+        "targets": [
+          "close_window",
+          "focus_window",
+          "list_open_windows",
+          "maximize_window",
+          "minimize_window",
+          "restore_window",
+          "show_desktop"
+        ]
+      },
+      "capabilities": [
+        "windows"
+      ],
+      "category": "workflow",
+      "definition": {
+        "description": "Perform a directly requested window action or show the desktop. NEON resolves the target locally.",
+        "name": "manage_window",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "focus",
+                    "minimize",
+                    "maximize",
+                    "restore",
+                    "close",
+                    "desktop"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Action"
+            },
+            "target": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Exact application or window name in the current user's request.",
+              "title": "Target"
+            }
+          },
+          "title": "ManageWindowIntent",
+          "type": "object"
+        }
+      },
+      "dependencies": {
+        "all_of": [
+          "list_open_windows"
+        ]
+      }
+    },
+    {
+      "authorization": {
+        "policy": "underlying_registered_tools",
+        "targets": [
+          "adjust_brightness",
+          "adjust_volume",
+          "capture_screenshot",
+          "clear_clipboard",
+          "click_mouse",
+          "close_window",
+          "copy_item",
+          "create_file",
+          "create_folder",
+          "delete_item",
+          "drag_mouse",
+          "enter_calculation",
+          "find_application",
+          "focus_window",
+          "get_active_window",
+          "get_cursor_position",
+          "get_file_info",
+          "get_recent_files",
+          "get_screen_dimensions",
+          "keyboard_shortcut",
+          "launch_application",
+          "list_directory",
+          "list_open_windows",
+          "lock_workstation",
+          "maximize_window",
+          "minimize_window",
+          "move_cursor",
+          "move_item",
+          "mute_audio",
+          "open_file",
+          "open_folder",
+          "press_key",
+          "read_clipboard",
+          "rename_item",
+          "request_power_action",
+          "restore_window",
+          "scroll_mouse",
+          "search_files",
+          "search_folders",
+          "set_brightness",
+          "set_clipboard",
+          "set_power_plan",
+          "set_volume",
+          "show_desktop",
+          "type_text",
+          "unmute_audio"
+        ]
+      },
+      "capabilities": [
+        "applications",
+        "audio",
+        "brightness",
+        "clipboard",
+        "file_discovery",
+        "file_management",
+        "mouse",
+        "system",
+        "windows",
+        "writing"
+      ],
+      "category": "workflow",
+      "definition": {
+        "description": "An ordered plan of directly requested desktop actions and local file discovery steps. For each action supply its exposed tool name, arguments, and an exact span of the current user turn as evidence. Use open_application and manage_window for apps and windows. Resolve unambiguous pronouns to their named targets.",
+        "name": "desktop_plan",
+        "parameters": {
+          "$defs": {
+            "DesktopAction": {
+              "additionalProperties": false,
+              "properties": {
+                "arguments": {
+                  "additionalProperties": true,
+                  "title": "Arguments",
+                  "type": "object"
+                },
+                "evidence": {
+                  "maxLength": 240,
+                  "minLength": 1,
+                  "title": "Evidence",
+                  "type": "string"
+                },
+                "name": {
+                  "maxLength": 40,
+                  "minLength": 1,
+                  "title": "Name",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "arguments",
+                "evidence"
+              ],
+              "title": "DesktopAction",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "actions": {
+              "items": {
+                "$ref": "#/$defs/DesktopAction"
+              },
+              "maxItems": 4,
+              "minItems": 1,
+              "title": "Actions",
+              "type": "array"
+            }
+          },
+          "required": [
+            "actions"
+          ],
+          "title": "DesktopPlan",
+          "type": "object"
+        }
+      },
+      "dependencies": {
+        "any_of": [
+          "adjust_brightness",
+          "adjust_volume",
+          "close_window",
+          "copy_item",
+          "create_file",
+          "create_folder",
+          "delete_item",
+          "focus_window",
+          "launch_application",
+          "lock_workstation",
+          "manage_window",
+          "maximize_window",
+          "minimize_window",
+          "move_item",
+          "mute_audio",
+          "open_application",
+          "open_file",
+          "open_folder",
+          "rename_item",
+          "request_power_action",
+          "restore_window",
+          "set_brightness",
+          "set_power_plan",
+          "set_volume",
+          "show_desktop",
+          "unmute_audio"
+        ]
+      }
+    },
+    {
+      "authorization": {
+        "policy": "underlying_registered_tools",
+        "targets": [
+          "restore_window",
+          "set_brightness",
+          "set_volume"
+        ]
+      },
+      "capabilities": [
+        "audio",
+        "brightness",
+        "windows"
+      ],
+      "category": "workflow",
+      "definition": {
+        "description": "On a direct contextual request, restore the single recent output level or restore the recent window to normal.",
+        "name": "restore_previous",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {},
+          "title": "RestorePreviousIntent",
+          "type": "object"
+        }
+      },
+      "dependencies": {
+        "requires_verified_context": true
+      }
+    }
+  ]
+}

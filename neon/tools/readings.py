@@ -49,6 +49,11 @@ def format_spoken_readings(results: tuple[ToolResult, ...], prompt: str) -> str 
                     line += choose(f", and your processor has {cores} logical {'core' if cores == 1 else 'cores'}",
                                    f"। आपके प्रोसेसर में {cores} लॉजिकल कोर हैं", f". Aapke processor mein {cores} logical cores hain")
                 phrases.append(line + ".")
+                physical, architecture = value.get("physical_cores"), value.get("architecture")
+                if type(physical) is int and physical > 0 and architecture:
+                    phrases.append(choose(f"The processor has {physical} physical cores and uses {architecture}.",
+                                          f"प्रोसेसर में {physical} फ़िज़िकल कोर हैं और आर्किटेक्चर {architecture} है।",
+                                          f"Processor mein {physical} physical cores hain. Architecture {architecture} hai."))
         elif result.name == "get_memory_usage":
             available, total = gib(value.get("available_bytes")), gib(value.get("total_bytes"))
             if available is None:
@@ -153,7 +158,12 @@ def format_readings(results: tuple[ToolResult, ...], prompt: str, *, detailed: b
             cores = values.get("logical_cores")
             core_label = choose("logical cores", "लॉजिकल कोर", "logical cores ki sankhya")
             count = cores if type(cores) is int and cores > 0 else unavailable
-            lines.append(f"{label} · {percent(values.get('percent'))} · {core_label}: {count}")
+            line = f"{label} · {percent(values.get('percent'))} · {core_label}: {count}"
+            if type(physical := values.get("physical_cores")) is int and physical > 0:
+                line += f" · {physical} " + choose("physical cores", "फ़िज़िकल कोर", "physical cores")
+            if isinstance(architecture := values.get("architecture"), str) and architecture:
+                line += f" · {architecture}"
+            lines.append(line)
         else:
             local_time = values.get("local_time")
             lines.append(f"{label} · {local_time if isinstance(local_time, str) else unavailable}")

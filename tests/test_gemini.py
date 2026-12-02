@@ -145,7 +145,9 @@ def test_api_errors_are_bounded_and_redacted(adapter, monkeypatch, failure, mess
     with pytest.raises(ProviderError, match=message) as exc:
         provider.generate(request)
     assert client.models.generate_content.call_count == attempts
-    assert [call.args[0] for call in delay.call_args_list] == ([0.5, 1.0] if attempts == 3 else [])
+    pauses = [call.args[0] for call in delay.call_args_list]
+    assert len(pauses) == attempts - 1
+    assert all(ceiling / 2 <= pause <= ceiling for pause, ceiling in zip(pauses, (0.5, 1.0)))
     formatted = "".join(traceback.format_exception(exc.value))
     assert "private-key" not in formatted
     assert "private conversation" not in formatted
@@ -181,3 +183,58 @@ def test_gemini_rejects_entire_batch_with_an_unnamed_tool(adapter):
         provider.generate(request)
     assert exc.value.category == "invalid_response"
     assert "private" not in str(exc.value)
+
+
+def test_desktop_plan_preserves_whole_number_arguments_from_gemini_struct(adapter):
+    provider, client, _ = adapter
+    client.models.generate_content.return_value = types.GenerateContentResponse(
+        candidates=[types.Candidate(content=types.Content(parts=[
+            types.Part(function_call=types.FunctionCall(name="desktop_plan", args={
+                "actions": [{"name": "set_volume", "arguments": {"percent": 80.0}, "evidence": "80%"}],
+            })),
+        ]))],
+    )
+    response = provider.generate(LLMRequest(messages=(Message(role="user", text="Set volume 80%"),)))
+    percent = response.tool_calls[0].arguments["actions"][0]["arguments"]["percent"]
+    assert type(percent) is int and percent == 80
+
+@pytest.mark.parametrize("failure,category", [
+    (errors.ServerError(503, {"error": {"message": "busy"}}), "overload"),
+    (httpx.ReadTimeout("slow"), "timeout"),
+])
+@pytest.mark.parametrize("enabled", [False, True])
+def test_typed_gemini_routes_to_enabled_fallback_before_backoff(monkeypatch, failure, category, enabled):
+    from neon.llm.base import LLMResponse
+
+    client = Mock()
+    client.models.get.return_value = types.Model(supported_actions=["generateContent"])
+    client.models.generate_content.side_effect = failure
+    monkeypatch.setattr(gemini.genai, "Client", Mock(return_value=client))
+    sleep = Mock()
+    monkeypatch.setattr(gemini, "sleep", sleep)
+    settings = Settings(
+        GEMINI_API_KEY="gemini-test-key", GEMINI_MODEL="gemini-test",
+        GROQ_API_KEY="groq-test-key", GROQ_MODEL="qwen/qwen3.8-27b", GROQ_FREE_TIER_CONFIRMED=True,
+        LLM_FALLBACK_ENABLED=enabled, LLM_FALLBACK_ORDER=("groq",),
+    )
+    router = LLMRouter()
+    alternate = Mock()
+    alternate.generate.return_value = LLMResponse(text="Ready.")
+    router.register("groq", Mock(return_value=alternate))
+    provider = router.create(settings, routed=True)
+    request = LLMRequest(messages=(Message(role="user", text="Find my report"),))
+    if enabled:
+        assert provider.generate(request).provider_name == "groq"
+        client.models.generate_content.assert_called_once()
+        alternate.generate.assert_called_once()
+        sleep.assert_not_called()
+    else:
+        with pytest.raises(ProviderError) as first:
+            provider.generate(request)
+        assert first.value.category == category
+        assert client.models.generate_content.call_count == 3
+        with pytest.raises(ProviderError) as cooldown:
+            provider.generate(request)
+        assert cooldown.value.category == category and cooldown.value.retry_after > 0
+        assert client.models.generate_content.call_count == 3
+        alternate.generate.assert_not_called()

@@ -30,6 +30,7 @@ HINGLISH_PROMPT = (
     "Hinglish transcript in Roman script. English technical terms, app names, contact names, numbers, and commands."
 )
 VOCABULARY = "NEON, RAM, CPU, GPU, SSD, Wi-Fi, Bluetooth, Java, Python, GitHub, VS Code, Windows, PowerShell."
+APPLICATION_SPELLINGS = "Brave, Microsoft Edge, Chrome, Firefox, Notepad, Calculator, WhatsApp."
 
 
 def transcription_fields(model: str, language: STTLanguage, hints_enabled: bool) -> dict[str, str]:
@@ -39,7 +40,7 @@ def transcription_fields(model: str, language: STTLanguage, hints_enabled: bool)
     prompt = HINGLISH_PROMPT if language == "hinglish" else ""
     if hints_enabled:
         heading = "संभावित तकनीकी शब्दों की वर्तनी:" if language == "hi" else "Possible technical spellings, only if spoken:"
-        prompt = f"{prompt} {heading} {VOCABULARY}".strip()
+        prompt = f"{prompt} {heading} {VOCABULARY} {APPLICATION_SPELLINGS}".strip()
     if prompt:
         fields["prompt"] = prompt
     return fields
@@ -78,7 +79,8 @@ class HTTPTrace:
         if state == "started":
             self._starts[phase] = monotonic()
         elif state in ("complete", "failed") and phase in self._starts:
-            note(label, seconds=monotonic() - self._starts.pop(phase), failed=state == "failed")
+            started = self._starts.pop(phase)
+            note(label, seconds=monotonic() - started, failed=state == "failed", at=started)
 
 
 class GroqSpeechToText:

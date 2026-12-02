@@ -10,9 +10,8 @@ from neon.voice.errors import RecordingCancelled
 from neon.voice.stt.base import TranscriptionError
 from neon.voice.vad import NoSpeechDetected
 from neon.voice.wake import FRAME_BYTES, WakeCalibration, WakeCapture, WakeDiagnostics, prompt_or_record
-from test_voice_audio import capture
-from test_voice_pipeline_cli import make_transcript, session
-from test_voice_vad import FakeDetector, QUIET, VOICE, pcm
+from support.voice_audio import FakeDetector, QUIET, VOICE, capture, pcm
+from support.voice_session import make_transcript, session
 
 
 def enqueue(backend, blocks):

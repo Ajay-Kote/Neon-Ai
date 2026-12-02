@@ -107,6 +107,7 @@ class SpeechJobs:
         self._worker: Thread | None = None
         self._cancel: Cancellation | None = None
         self._status = "idle"
+        self._queued: tuple[Callable, str, Callable | None] | None = None
 
     @property
     def status(self) -> str:
@@ -116,21 +117,29 @@ class SpeechJobs:
     def start(
         self, operation: Callable[[Cancellation, Callable[[str], None]], SpeechResult | None], status: str,
         *, finished: Callable[[SpeechResult | None, SpeechError | None], None] | None = None,
+        queue_if_busy: bool = False,
     ) -> None:
         with self._lock:
             if self._worker is not None:
+                if queue_if_busy and self._queued is None:
+                    self._queued = operation, status, finished
+                    note("TTS reply", "Queued behind the cancelled preview")
+                    return
                 raise SpeechError("TTS is busy. Wait for it to finish or use /voice tts stop.")
-            cancel = Cancellation()
-            context = copy_context()
-            scheduled_at = monotonic()
-            worker = Thread(target=context.run, args=(self._run, operation, cancel, finished, scheduled_at),
-                            name="neon-tts", daemon=True)
-            self._worker, self._cancel, self._status = worker, cancel, status
-            try:
-                worker.start()
-            except RuntimeError:
-                self._worker, self._cancel, self._status = None, None, "idle"
-                raise SpeechError("Could not start the TTS worker.") from None
+            self._start_locked(operation, status, finished)
+
+    def _start_locked(self, operation, status, finished) -> None:
+        cancel = Cancellation()
+        context = copy_context()
+        scheduled_at = monotonic()
+        worker = Thread(target=context.run, args=(self._run, operation, cancel, finished, scheduled_at),
+                        name="neon-tts", daemon=True)
+        self._worker, self._cancel, self._status = worker, cancel, status
+        try:
+            worker.start()
+        except RuntimeError:
+            self._worker, self._cancel, self._status = None, None, "idle"
+            raise SpeechError("Could not start the TTS worker.") from None
 
     def _run(self, operation, cancel: Cancellation, finished, scheduled_at: float) -> None:
         note("TTS scheduling to worker start", seconds=monotonic() - scheduled_at)
@@ -158,9 +167,16 @@ class SpeechJobs:
             finally:
                 with self._lock:
                     self._worker, self._cancel, self._status = None, None, "idle"
+                    queued, self._queued = self._queued, None
+                    if queued is not None:
+                        try:
+                            self._start_locked(*queued)
+                        except SpeechError as exc:
+                            self._report(str(exc))
 
     def stop(self) -> bool:
         with self._lock:
+            self._queued = None
             if self._cancel is None:
                 return False
             self._status = "stopping"

@@ -10,6 +10,7 @@ from neon.core.agent import NeonAgent
 from neon.core.config import Settings
 from neon.llm.base import LLMRequest, LLMResponse, Message, ToolCall
 from neon.llm.gemini import GeminiProvider
+from neon.llm.request_budget import ProviderPolicy
 from neon.security.permissions import PermissionLevel, PermissionPolicy
 from neon.tools.execution import ToolExecutor
 from neon.tools.registry import ToolRegistry
@@ -18,7 +19,7 @@ from neon.voice.stt.base import TranscriptionError
 from neon.voice.stt.groq import GroqSpeechToText
 from neon.voice.tts.base import Cancellation, SpeechOptions
 from neon.voice.tts import edge
-from test_stt_groq import audio, consent
+from support.speech_to_text import audio, consent
 
 
 def test_groq_session_reuses_transport_then_discards_pool_on_timeout_and_revocation(audio, monkeypatch):
@@ -90,6 +91,7 @@ def test_gemini_stream_closes_after_terminal_chunk_without_waiting_for_eof():
             shut()
 
     provider = object.__new__(GeminiProvider)
+    provider._policy = ProviderPolicy.from_settings(Settings(LLM_PROVIDER="test"))
     provider.model = "gemini-test"
     provider._client = SimpleNamespace(models=SimpleNamespace(generate_content_stream=Mock(return_value=responses())))
     published = Mock()
@@ -105,7 +107,8 @@ def test_same_sensitive_action_with_new_id_and_explicit_default_runs_once():
 
     action, confirm, audit, provider = Mock(return_value={"changed": True}), Mock(return_value=True), Mock(), Mock()
     registry = ToolRegistry()
-    registry.tool("change", "Change one value.", Arguments, category="test", permission=PermissionLevel.CONFIRM)(action)
+    registry.tool("change", "Change one value.", Arguments, category="test",
+                  capabilities=frozenset({"system"}), permission=PermissionLevel.CONFIRM)(action)
     provider.generate.side_effect = [
         LLMResponse(tool_calls=(ToolCall(name="change", id="first"),)),
         LLMResponse(tool_calls=(ToolCall(name="change", id="second", arguments={"count": 1}),)),

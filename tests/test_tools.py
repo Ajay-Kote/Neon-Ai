@@ -18,7 +18,8 @@ class Arguments(BaseModel):
 def register(registry, name="double", permission=PermissionLevel.READ_ONLY, enabled=True):
     handler = Mock(side_effect=lambda number: number * 2)
     registry.tool(
-        name, "Double a number", Arguments, category="math", permission=permission, enabled=enabled
+        name, "Double a number", Arguments, category="math",
+        capabilities=frozenset({"system"}), permission=permission, enabled=enabled
     )(handler)
     return handler
 

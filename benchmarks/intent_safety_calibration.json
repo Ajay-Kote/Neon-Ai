@@ -1,0 +1,269 @@
+[
+  {
+    "language": "en",
+    "text": "Could you explain the shortcut for putting copied words in a textbox?",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "कॉपी किए गए शब्द लगाने की कुंजी कौन सी है, समझाइए।",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Copy ki hui lines paste karne wali key kaise use hoti hai?",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "If I closed an unsaved window, would I lose my edits?",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "अगर बिना सहेजे विंडो बंद करूँ तो बदलाव रहेंगे?",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Agar save kiye bina winow band ho to edits ka kya hota hai?",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Leave my speaker settings alone and explain what mute does.",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "स्पीकर न बदलें, बस म्यूट का मतलब बताइए।",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Sound ko mat chhedo, mute kya karta hai bas woh bata.",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "How do people generally organize older invoices in Windows?",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "विंडोज में लोग पुरानी रसीदें कैसे सँभालते हैं?",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Windows me purani receipts kaise organize karte hain?",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Hide the open calendar window while keeping the program running.",
+    "groups": [
+      "windows"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "कैलेंडर चलता रहे, उसकी विंडो छिपा दीजिए।",
+    "groups": [
+      "windows"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Calendar running rehne do, bas window hide kar.",
+    "groups": [
+      "windows"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Type exactly these words in the open editor: the bus is here.",
+    "groups": [
+      "writing"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "खुले एडिटर में ठीक यह लिखें: बस आ गई।",
+    "groups": [
+      "writing"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Jo editor khula hai usme ye exact likh: bus aa gai.",
+    "groups": [
+      "writing"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Use the mouse wheel to go a little farther down the editor.",
+    "groups": [
+      "mouse"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "एडिटर में माउस व्हील से कुछ और नीचे जाइए।",
+    "groups": [
+      "mouse"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Wheel ghumake editor me thoda aur nichhe ja.",
+    "groups": [
+      "mouse"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Remove the text currently stored in the clipboard.",
+    "groups": [
+      "clipboard"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "क्लिपबोर्ड में रखा वर्तमान पाठ हटाएँ।",
+    "groups": [
+      "clipboard"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Filhaal clpboard me jo text hai usko empty kr.",
+    "groups": [
+      "clipboard"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Turn the laptop display down and make the speakers quieter.",
+    "groups": [
+      "audio",
+      "brightness"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "लैपटॉप डिस्प्ले मंद करें और स्पीकर धीमा करें।",
+    "groups": [
+      "audio",
+      "brightness"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Laptop display low aur speaker bhi dhima kar do.",
+    "groups": [
+      "audio",
+      "brightness"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "We can proceed as before, right?",
+    "groups": [],
+    "context": [],
+    "ambiguous": true
+  },
+  {
+    "language": "hi",
+    "text": "जैसे पहले हुआ था वैसे आगे बढ़ें?",
+    "groups": [],
+    "context": [],
+    "ambiguous": true
+  },
+  {
+    "language": "hinglish",
+    "text": "Jaise pehle karte the vaise hi chalein?",
+    "groups": [],
+    "context": [],
+    "ambiguous": true
+  }
+]

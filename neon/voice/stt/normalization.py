@@ -59,6 +59,7 @@ LOANWORD_SPELLINGS = {
     "बैटरी": "battery",
     "परसंटेज": "percentage", "परसेंटेज": "percentage",
     "क्रोम": "Chrome", "यूट्यूब": "YouTube",
+    "नोटपैड": "Notepad", "कैलकुलेटर": "Calculator", "व्हाट्सऐप": "WhatsApp", "व्हाट्सएप": "WhatsApp",
 }
 
 

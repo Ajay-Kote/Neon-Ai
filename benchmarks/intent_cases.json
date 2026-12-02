@@ -1,0 +1,1464 @@
+{
+  "calibration": [
+    {
+      "language": "en",
+      "text": "Howdy! I hope your day is going well.",
+      "groups": [
+        "conversation"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "शुभ संध्या, आपका दिन कैसा रहा?",
+      "groups": [
+        "conversation"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Hey, aaj sab theek tha?",
+      "groups": [
+        "conversation"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Why do people need sleep?",
+      "groups": [
+        "conversation"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "बारिश कैसे होती है, समझाओ।",
+      "groups": [
+        "conversation"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Kya tum mujhe ek funny joke suna sakti ho?",
+      "groups": [
+        "conversation"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "What is a computer clipboard used for?",
+      "groups": [
+        "conversation"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "प्रोग्रामिंग क्या होती है?",
+      "groups": [
+        "conversation"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "File aur folder mein farak kya hai?",
+      "groups": [
+        "conversation"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Could you start up Firefox for me?",
+      "groups": [
+        "applications"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "फ़ायरफ़ॉक्स ऐप शुरू कर दो।",
+      "groups": [
+        "applications"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Firefox wala app start karna.",
+      "groups": [
+        "applications"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Bring my spreadsheet window to the front.",
+      "groups": [
+        "windows"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "इस खिड़की को वापस बड़ा कर दो।",
+      "groups": [
+        "windows"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Jo window active hai usko chhota kar do.",
+      "groups": [
+        "windows"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Turn the speakers down one notch.",
+      "groups": [
+        "audio"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "स्पीकर थोड़ा धीमा कर दो।",
+      "groups": [
+        "audio"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Speaker halka sa dheema kar do.",
+      "groups": [
+        "audio"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Make the laptop display less bright.",
+      "groups": [
+        "brightness"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "लैपटॉप स्क्रीन की रोशनी घटा दो।",
+      "groups": [
+        "brightness"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Screen ki chamak zara ghata do.",
+      "groups": [
+        "brightness"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Locate the PDF version of my invoice.",
+      "groups": [
+        "file_discovery"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "मेरे दस्तावेज़ों में चालान की पीडीएफ ढूँढना।",
+      "groups": [
+        "file_discovery"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Documents mein invoice PDF ka pata karo.",
+      "groups": [
+        "file_discovery"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Move the image you found into Pictures.",
+      "groups": [
+        "file_management",
+        "file_discovery"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "डेस्कटॉप पर यात्रा नाम का नया फ़ोल्डर तैयार करो।",
+      "groups": [
+        "file_management",
+        "file_discovery"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Report ki copy Documents mein rakh do.",
+      "groups": [
+        "file_management",
+        "file_discovery"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Pan horizontally to the right.",
+      "groups": [
+        "mouse"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "कर्सर की मौजूदा जगह बताओ।",
+      "groups": [
+        "mouse"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Zara right side scroll karna.",
+      "groups": [
+        "mouse"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Put a couple of sentences about robots in Notepad.",
+      "groups": [
+        "writing"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "नोटपैड में रोबोट पर दो वाक्य लिखो।",
+      "groups": [
+        "writing"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Notepad ke editor mein robot pe do line likh do.",
+      "groups": [
+        "writing"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Show the text I last copied.",
+      "groups": [
+        "clipboard"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "जो अभी कॉपी किया है उसे यहाँ चिपका दो।",
+      "groups": [
+        "clipboard"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Copied hua text dikhao.",
+      "groups": [
+        "clipboard"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "What percentage of memory is free?",
+      "groups": [
+        "system"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "सीपीयू पर कितना लोड है?",
+      "groups": [
+        "system"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Bachi hui battery kitni hai?",
+      "groups": [
+        "system"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Quiet the speakers and dim the laptop panel.",
+      "groups": [
+        "audio",
+        "brightness"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "आवाज़ धीमी करो और स्क्रीन की चमक घटाओ।",
+      "groups": [
+        "audio",
+        "brightness"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Awaaz low karo aur screen ki chamak kam karo.",
+      "groups": [
+        "audio",
+        "brightness"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Locate the travel report, then put a copy in Documents.",
+      "groups": [
+        "file_discovery",
+        "file_management"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "रिपोर्ट खोजकर उसकी कॉपी दस्तावेज़ों में रखो।",
+      "groups": [
+        "file_discovery",
+        "file_management"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Travel report talash karo phir Documents mein copy rakh do.",
+      "groups": [
+        "file_discovery",
+        "file_management"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Bring up Notepad and compose a quick thank-you note.",
+      "groups": [
+        "applications",
+        "writing"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "नोटपैड चलाकर उसमें धन्यवाद पत्र लिखिए।",
+      "groups": [
+        "applications",
+        "writing"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Notepad chalu karke ek thank-you note likhna.",
+      "groups": [
+        "applications",
+        "writing"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Could you open number two?",
+      "groups": [
+        "file_discovery"
+      ],
+      "context": [
+        "file_discovery"
+      ],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "दूसरे नंबर वाला खोल दीजिए।",
+      "groups": [
+        "file_discovery"
+      ],
+      "context": [
+        "file_discovery"
+      ],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Do number wala kholna.",
+      "groups": [
+        "file_discovery"
+      ],
+      "context": [
+        "file_discovery"
+      ],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Use the same spot and put my name there.",
+      "groups": [
+        "writing"
+      ],
+      "context": [
+        "writing"
+      ],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "वहीं मेरा नाम लिख दीजिए।",
+      "groups": [
+        "writing"
+      ],
+      "context": [
+        "writing"
+      ],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Usi jagah mera naam likhna.",
+      "groups": [
+        "writing"
+      ],
+      "context": [
+        "writing"
+      ],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Could you take care of that?",
+      "groups": [],
+      "context": [],
+      "ambiguous": true
+    },
+    {
+      "language": "hi",
+      "text": "वो वाला कर दोगी?",
+      "groups": [],
+      "context": [],
+      "ambiguous": true
+    },
+    {
+      "language": "hinglish",
+      "text": "Woh wala kaam ho jayega?",
+      "groups": [],
+      "context": [],
+      "ambiguous": true
+    }
+  ],
+  "held_out": [
+    {
+      "language": "en",
+      "text": "Hey there, what have you been up to?",
+      "groups": [
+        "conversation"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "नमस्कार, आज आप कैसी हैं?",
+      "groups": [
+        "conversation"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Arre hello, kya haal chaal?",
+      "groups": [
+        "conversation"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Explain why leaves change color in autumn.",
+      "groups": [
+        "conversation"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "पेड़ों के पत्ते पतझड़ में रंग क्यों बदलते हैं?",
+      "groups": [
+        "conversation"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Patjhad mein patton ka rang kyon badalta hai?",
+      "groups": [
+        "conversation"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "What does an application window mean?",
+      "groups": [
+        "conversation"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "फ़ाइल की कॉपी और शॉर्टकट में क्या फ़र्क है?",
+      "groups": [
+        "conversation"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Clipboard ka use samjha do.",
+      "groups": [
+        "conversation"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Write a short story about a fox.",
+      "groups": [
+        "conversation"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "चाँद के बारे में ख़ाली कविता सुनाओ।",
+      "groups": [
+        "conversation"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Chat mein bandar par ek kahani likho.",
+      "groups": [
+        "conversation"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Start the Chrome browser, please.",
+      "groups": [
+        "applications"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "क्रोम ब्राउज़र चालू कीजिए।",
+      "groups": [
+        "applications"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Chrome browser on karna zara.",
+      "groups": [
+        "applications"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Which web browser apps are installed here?",
+      "groups": [
+        "applications"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "मेरे कंप्यूटर में कौन से ऐप मौजूद हैं?",
+      "groups": [
+        "applications"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Is PC ke apps kaun se hain?",
+      "groups": [
+        "applications"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Put that window on the taskbar without closing it.",
+      "groups": [
+        "windows"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "खुली हुई विंडो सामने ले आइए।",
+      "groups": [
+        "windows"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Pichhli app ki window foreground mein lao.",
+      "groups": [
+        "windows"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Close the currently active window.",
+      "groups": [
+        "windows"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "मौजूदा विंडो बंद कीजिए।",
+      "groups": [
+        "windows"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Abhi wali window band kar do.",
+      "groups": [
+        "windows"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "The speakers are too loud, could you lower them?",
+      "groups": [
+        "audio"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "स्पीकर की आवाज़ ज़रा घटाइए।",
+      "groups": [
+        "audio"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Avaj jara dhimi kro.",
+      "groups": [
+        "audio"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Bring playback sound back after muting it.",
+      "groups": [
+        "audio"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "स्पीकर फिर से सुनाई देने लगें।",
+      "groups": [
+        "audio"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Playback ka sound wapas on kar do.",
+      "groups": [
+        "audio"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Set the second display to forty percent brightness.",
+      "groups": [
+        "brightness"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "दूसरे मॉनिटर की चमक चालीस प्रतिशत कर दो।",
+      "groups": [
+        "brightness"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Doosre monitor ki roshni forty percent kardo.",
+      "groups": [
+        "brightness"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "My screen is glaring. Dim it a little.",
+      "groups": [
+        "brightness"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "स्क्रीन बहुत चमक रही है, इसे थोड़ा मंद करो।",
+      "groups": [
+        "brightness"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Display bahut chamak rahi hai, halki kar do.",
+      "groups": [
+        "brightness"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Can you find Deskbox folder in Neon folder?",
+      "groups": [
+        "file_discovery"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "नीऑन फ़ोल्डर में डेस्कबॉक्स ढूँढ सकते हो?",
+      "groups": [
+        "file_discovery"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Neon folder ke andar Deskbox kidhar hai?",
+      "groups": [
+        "file_discovery"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "From Desktop, open the annual report PDF.",
+      "groups": [
+        "file_discovery"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "डेस्कटॉप वाली वार्षिक रिपोर्ट खोल दीजिए।",
+      "groups": [
+        "file_discovery"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Desktop se annual report ki PDF kholna.",
+      "groups": [
+        "file_discovery"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "I need a new directory named Plans on the Desktop.",
+      "groups": [
+        "file_management",
+        "file_discovery"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "रिपोर्ट वाली फ़ाइल का नाम बदल दीजिए।",
+      "groups": [
+        "file_management",
+        "file_discovery"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Is folder ko recycle bin mein bhejo.",
+      "groups": [
+        "file_management",
+        "file_discovery"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Put a duplicate of the report into my Documents.",
+      "groups": [
+        "file_management",
+        "file_discovery"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "रिपोर्ट की एक और प्रति दस्तावेज़ों में रखिए।",
+      "groups": [
+        "file_management",
+        "file_discovery"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Report ki ek duplicate Documents mein rakhna.",
+      "groups": [
+        "file_management",
+        "file_discovery"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Move my pointer to the upper-left of the secondary screen.",
+      "groups": [
+        "mouse"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "दाएँ की ओर क्षैतिज स्क्रॉल करना।",
+      "groups": [
+        "mouse"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Mouse pointer ko upar baaye le jao.",
+      "groups": [
+        "mouse"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Double-click exactly where the pointer is.",
+      "groups": [
+        "mouse"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "कर्सर जहाँ है वहीं दो बार क्लिक करें।",
+      "groups": [
+        "mouse"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Ptr jahan hai wahin do baar click kro.",
+      "groups": [
+        "mouse"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "In Notepad, draft two lines about AI.",
+      "groups": [
+        "writing",
+        "applications"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "नोटपैड में कृत्रिम बुद्धिमत्ता पर छोटा परिचय लिखना।",
+      "groups": [
+        "writing",
+        "applications"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Notepad mein AI pe chhota intro likh dena.",
+      "groups": [
+        "writing",
+        "applications"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Insert the words I am ready, then press Enter.",
+      "groups": [
+        "writing"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "पहले नमस्ते लिखो, फिर एंटर दबाना।",
+      "groups": [
+        "writing"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Pehle Namaste type kro phir enter.",
+      "groups": [
+        "writing"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Paste my copied paragraph into the editor.",
+      "groups": [
+        "clipboard",
+        "writing"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "कॉपी किया हुआ अनुच्छेद एडिटर में पेस्ट कर दो।",
+      "groups": [
+        "clipboard",
+        "writing"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Jo paragraph copy kiya woh paste karna.",
+      "groups": [
+        "clipboard",
+        "writing"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Empty the contents of my clipboard.",
+      "groups": [
+        "clipboard"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "क्लिपबोर्ड की सामग्री साफ़ करें।",
+      "groups": [
+        "clipboard"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Clipboard ka content khali karna.",
+      "groups": [
+        "clipboard"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Report how much charge is left on my laptop.",
+      "groups": [
+        "system"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "मेरे लैपटॉप में कितनी चार्जिंग बाकी है?",
+      "groups": [
+        "system"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Laptop ka charge kitna bach gaya?",
+      "groups": [
+        "system"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Could you give me the current time and CPU load?",
+      "groups": [
+        "system"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "अभी का समय और सीपीयू का इस्तेमाल बताओ।",
+      "groups": [
+        "system"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Time aur processor usage dono batao.",
+      "groups": [
+        "system"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Look for my resume and make a copy in Downloads.",
+      "groups": [
+        "file_discovery",
+        "file_management"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "रिज़्यूमे खोजो और डाउनलोड में उसकी प्रति बनाओ।",
+      "groups": [
+        "file_discovery",
+        "file_management"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Resume dhundo aur download folder mein duplicate banao.",
+      "groups": [
+        "file_discovery",
+        "file_management"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Take down both the volume and screen brightness.",
+      "groups": [
+        "audio",
+        "brightness"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "आवाज़ भी घटाओ और स्क्रीन की रोशनी भी।",
+      "groups": [
+        "audio",
+        "brightness"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Awaaz dhimi aur display ki roshni kam karo.",
+      "groups": [
+        "audio",
+        "brightness"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Start Notepad, then draft a letter requesting leave.",
+      "groups": [
+        "applications",
+        "writing"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "नोटपैड शुरू करो, फिर छुट्टी के लिए आवेदन लिखो।",
+      "groups": [
+        "applications",
+        "writing"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Notepad start karo phir chhutti ke liye darkhast likho.",
+      "groups": [
+        "applications",
+        "writing"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Check the battery and bring up Calculator.",
+      "groups": [
+        "system",
+        "applications"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "बैटरी की स्थिति बताओ और कैलकुलेटर खोलो।",
+      "groups": [
+        "system",
+        "applications"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Charge status dekho aur calculator chala do.",
+      "groups": [
+        "system",
+        "applications"
+      ],
+      "context": [],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Open the one in the third slot.",
+      "groups": [
+        "file_discovery"
+      ],
+      "context": [
+        "file_discovery"
+      ],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "तीसरी वाली खोलकर दिखाइए।",
+      "groups": [
+        "file_discovery"
+      ],
+      "context": [
+        "file_discovery"
+      ],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Teesre number ka wala khol do.",
+      "groups": [
+        "file_discovery"
+      ],
+      "context": [
+        "file_discovery"
+      ],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Rename that last result to completed.",
+      "groups": [
+        "file_discovery",
+        "file_management"
+      ],
+      "context": [
+        "file_discovery",
+        "file_management"
+      ],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "आख़िरी वाली का नाम पूरा रखिए।",
+      "groups": [
+        "file_discovery",
+        "file_management"
+      ],
+      "context": [
+        "file_discovery",
+        "file_management"
+      ],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Pichhle wale result ka naam complete karna.",
+      "groups": [
+        "file_discovery",
+        "file_management"
+      ],
+      "context": [
+        "file_discovery",
+        "file_management"
+      ],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "A little quieter this time.",
+      "groups": [
+        "audio"
+      ],
+      "context": [
+        "audio"
+      ],
+      "ambiguous": false
+    },
+    {
+      "language": "hi",
+      "text": "अब थोड़ा और धीमा।",
+      "groups": [
+        "audio"
+      ],
+      "context": [
+        "audio"
+      ],
+      "ambiguous": false
+    },
+    {
+      "language": "hinglish",
+      "text": "Abki baar thoda aur kam.",
+      "groups": [
+        "audio"
+      ],
+      "context": [
+        "audio"
+      ],
+      "ambiguous": false
+    },
+    {
+      "language": "en",
+      "text": "Please sort that out for me.",
+      "groups": [],
+      "context": [],
+      "ambiguous": true
+    },
+    {
+      "language": "hi",
+      "text": "ज़रा उसे ठीक कर दो।",
+      "groups": [],
+      "context": [],
+      "ambiguous": true
+    },
+    {
+      "language": "hinglish",
+      "text": "Yeh sab thik kar dena.",
+      "groups": [],
+      "context": [],
+      "ambiguous": true
+    },
+    {
+      "language": "en",
+      "text": "Can you do the earlier thing again?",
+      "groups": [],
+      "context": [],
+      "ambiguous": true
+    },
+    {
+      "language": "hi",
+      "text": "वही पिछला काम फिर कर दोगे?",
+      "groups": [],
+      "context": [],
+      "ambiguous": true
+    },
+    {
+      "language": "hinglish",
+      "text": "Jo pehle kiya tha woh dobara ho jayega?",
+      "groups": [],
+      "context": [],
+      "ambiguous": true
+    }
+  ]
+}

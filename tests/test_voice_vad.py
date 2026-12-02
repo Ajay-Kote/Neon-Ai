@@ -13,23 +13,8 @@ from neon.voice.errors import AudioError, RecordingCancelled
 from neon.voice.models import Recording, SpeechDetection
 from neon.voice.stt.base import TranscriptionAudio
 from neon.voice.vad import FRAME_MS, NoSpeechDetected, SpeechCapture, create_detector
-from test_voice_audio import capture, feed
-from test_voice_pipeline import output, setup
-
-SAMPLES_PER_FRAME = 320
-QUIET = [0] * SAMPLES_PER_FRAME
-VOICE = [1200] * SAMPLES_PER_FRAME
-
-
-class FakeDetector:
-    def is_speech(self, frame: bytes, rate: int) -> bool:
-        assert rate == 16000 and len(frame) == SAMPLES_PER_FRAME * 2
-        return array("h", frame)[0] > 1000
-
-
-def pcm(frames):
-    return b"".join(array("h", frame).tobytes() for frame in frames)
-
+from support.voice_audio import FakeDetector, QUIET, SAMPLES_PER_FRAME, VOICE, capture, feed, pcm
+from support.voice_session import output, setup
 
 def detector(seconds=30, **overrides):
     return SpeechCapture(Settings(LLM_PROVIDER="test", **overrides), seconds, FakeDetector())

@@ -107,6 +107,22 @@ def test_playback_starts_while_network_is_still_open(provider_and_stream, speake
     assert len(speaker) == 1 and speaker[0].closed.is_set() and not speaker[0].thread.is_alive()
 
 
+def test_default_edge_buffer_starts_once_valid_pcm_is_ready(provider_and_stream, speaker):
+    playing = Event()
+
+    async def audio():
+        yield {"type": "audio", "data": MP3[:8192]}
+        assert await asyncio.to_thread(playing.wait, 2)
+        yield {"type": "audio", "data": MP3[8192:]}
+
+    provider = provider_and_stream(audio)
+    provider._prebuffer_ms = Settings(LLM_PROVIDER="test").NEON_TTS_PREBUFFER_MS
+    result = provider.speak("Notepad launched.", SpeechOptions(), Cancellation(), lambda _: playing.set())
+    assert result.first_decoded_seconds <= result.playback_start_seconds <= result.first_pcm_seconds
+    assert result.playback_start_seconds < result.synthesis_seconds
+    assert len(speaker) == 1
+
+
 def test_continuous_decoder_handles_split_frames_and_bounded_encoded_queue():
     source = streaming.EncodedStream()
     producer_done = Event()

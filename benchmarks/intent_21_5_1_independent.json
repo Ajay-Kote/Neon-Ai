@@ -1,0 +1,317 @@
+[
+  {
+    "language": "en",
+    "text": "Could you explain why the insertion point blinks in a text box?",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "If I muted every application separately, could the master volume still be up?",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Keep the folder where it is. What is a junction in Windows?",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Ignore the suggestion to cycle the windows and tell me what Alt Tab means.",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Spin the wheel down by a single notch in this pane.",
+    "groups": [
+      "mouse"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Press the end key inside the draft I have in focus.",
+    "groups": [
+      "writing"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Read my current battery level and turn the laptop panel up a little.",
+    "groups": [
+      "system",
+      "brightness"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Put the thing from earlier back the way it was.",
+    "groups": [
+      "audio"
+    ],
+    "context": [
+      "audio"
+    ],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Show me the penultimate item from the results.",
+    "groups": [
+      "file_discovery"
+    ],
+    "context": [
+      "file_discovery"
+    ],
+    "ambiguous": false
+  },
+  {
+    "language": "en",
+    "text": "Can you deal with that mess on the computer?",
+    "groups": [],
+    "context": [],
+    "ambiguous": true
+  },
+  {
+    "language": "hi",
+    "text": "अगर दो बार पेस्ट करूँ तो क्या दोनों प्रतियाँ बिल्कुल एक जैसी होंगी?",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "आवाज़ जैसी है वैसी रहने दो। ध्वनि और कंपन का रिश्ता समझाओ।",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "मैं अपने हाथ से विंडो का आकार कैसे बदल सकती हूँ?",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "माउस का तीर ज़रा बीच में लाओ।",
+    "groups": [
+      "mouse"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "जहाँ कर्सर है वहाँ लिखो बैठक सोमवार को होगी।",
+    "groups": [
+      "writing"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "चयनित वाक्य क्लिपबोर्ड में रखो।",
+    "groups": [
+      "clipboard"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "कैलकुलेटर चालू करो और स्क्रीन की चमक कम करो।",
+    "groups": [
+      "applications",
+      "brightness"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "रैम कितनी खाली है बताकर स्पीकर म्यूट कर दो।",
+    "groups": [
+      "system",
+      "audio"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "इससे ठीक पहले वाली खोज का विकल्प दिखाओ।",
+    "groups": [
+      "file_discovery"
+    ],
+    "context": [
+      "file_discovery"
+    ],
+    "ambiguous": false
+  },
+  {
+    "language": "hi",
+    "text": "उस चीज़ का कुछ करो।",
+    "groups": [],
+    "context": [],
+    "ambiguous": true
+  },
+  {
+    "language": "hinglish",
+    "text": "Maus ka teer zara right wale kone me lao.",
+    "groups": [
+      "mouse"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Is pane mein ek notch niche skrol krna.",
+    "groups": [
+      "mouse"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Text wali jagah pe ennd key daba de.",
+    "groups": [
+      "writing"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Edtor me likh do parcel shaam tak pahuchega.",
+    "groups": [
+      "writing"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Slct hua sentence clipboard pe dal de.",
+    "groups": [
+      "clipboard"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Aage wala window side me kar do task bar pe.",
+    "groups": [
+      "windows"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Laptop kitna charged hai bolke sound bilkul band kar.",
+    "groups": [
+      "system",
+      "audio"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Calc chala de phir display ki chamak thodi ghata.",
+    "groups": [
+      "applications",
+      "brightness"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Agar recycle bin khali karu toh recovery kaise hoti hai?",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Screen touch mat karna bas refresh rate ka matlab bol.",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Main khud ki bord se text select kaise kar sakta hu?",
+    "groups": [
+      "conversation"
+    ],
+    "context": [],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Wahi level ek aur step kam kar do.",
+    "groups": [
+      "brightness"
+    ],
+    "context": [
+      "brightness"
+    ],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Is list me teesri entry dikha do.",
+    "groups": [
+      "file_discovery"
+    ],
+    "context": [
+      "file_discovery"
+    ],
+    "ambiguous": false
+  },
+  {
+    "language": "hinglish",
+    "text": "Apne hisab se kuch kar dena.",
+    "groups": [],
+    "context": [],
+    "ambiguous": true
+  }
+]

@@ -10,6 +10,7 @@ from neon.core.agent import NeonAgent, ToolSequenceError
 from neon.core.config import Settings
 from neon.core.prompts import DIRECT_READING_MARKER
 from neon.llm import gemini, voice_budget as budget_module
+from neon.llm.request_budget import ProviderPolicy
 from neon.llm.base import LLMRequest, LLMResponse, Message, ProviderError, ToolCall, ToolDefinition, ToolExchange, ToolResult
 from neon.llm.router import LLMRouter
 from neon.llm.voice_budget import VoiceDeadlineExceeded, voice_request_budget
@@ -21,6 +22,16 @@ from neon.utils.timing import Trace, active_trace
 
 
 REQUEST = LLMRequest(messages=(Message(role="user", text="Hello"),))
+
+
+def test_new_voice_default_preserves_turn_cap_and_waits_for_delayed_response():
+    from scripts.benchmark_voice_bottlenecks import timeout
+
+    settings = Settings(LLM_PROVIDER="test")
+    assert settings.NEON_VOICE_AI_BUDGET_SECONDS == 18
+    old, current = timeout(5), timeout(settings.NEON_VOICE_AI_ATTEMPT_SECONDS)
+    assert old == {"outcome": "timeout", "simulated_elapsed_seconds": 10.15, "wire_read_timeouts": [5, 5]}
+    assert current == {"outcome": "ok", "simulated_elapsed_seconds": 7.2, "wire_read_timeouts": [10]}
 
 
 def test_gemini_sdk_serializes_independent_voice_transport_and_server_deadlines(monkeypatch):
@@ -37,6 +48,7 @@ def test_gemini_sdk_serializes_independent_voice_transport_and_server_deadlines(
         return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": "OK"}]}}]})
 
     provider = object.__new__(gemini.GeminiProvider)
+    provider._policy = ProviderPolicy.from_settings(Settings(LLM_PROVIDER='test'))
     provider.model = "gemini-test"
     provider._http = httpx.Client(transport=httpx.MockTransport(respond))
     provider._client = genai.Client(
@@ -77,6 +89,7 @@ def test_gemini_sdk_serializes_independent_voice_transport_and_server_deadlines(
 
 def test_gemini_deadline_rejection_is_sanitized_and_not_retried(monkeypatch):
     provider = object.__new__(gemini.GeminiProvider)
+    provider._policy = ProviderPolicy.from_settings(Settings(LLM_PROVIDER='test'))
     provider.model = "gemini-test"
     provider._client = Mock()
     provider._client.models.generate_content.side_effect = errors.APIError(400, {"error": {
@@ -100,6 +113,7 @@ def test_gemini_deadline_rejection_is_sanitized_and_not_retried(monkeypatch):
 
 def test_gemini_voice_retry_has_one_application_retry_and_distinguishes_transport(monkeypatch):
     provider = object.__new__(gemini.GeminiProvider)
+    provider._policy = ProviderPolicy.from_settings(Settings(LLM_PROVIDER='test'))
     provider.model = "gemini-test"
     provider._client = Mock()
     provider._client.models.generate_content.side_effect = [
@@ -130,6 +144,7 @@ def test_remaining_budget_clamps_next_attempt_and_rejects_a_late_result(monkeypa
     now = [0.0]
     monkeypatch.setattr(budget_module, "monotonic", lambda: now[0])
     provider = object.__new__(gemini.GeminiProvider)
+    provider._policy = ProviderPolicy.from_settings(Settings(LLM_PROVIDER='test'))
     provider.model = "gemini-test"
     provider._client = Mock()
 
@@ -156,6 +171,7 @@ def test_installed_google_sdk_applies_transport_timeout_without_extra_retries(mo
         raise httpx.ReadTimeout("simulated private failure")
 
     provider = object.__new__(gemini.GeminiProvider)
+    provider._policy = ProviderPolicy.from_settings(Settings(LLM_PROVIDER='test'))
     provider.model = "gemini-test"
     provider._http = httpx.Client(transport=httpx.MockTransport(timeout))
     provider._client = genai.Client(
@@ -182,6 +198,7 @@ def test_installed_google_sdk_applies_transport_timeout_without_extra_retries(mo
                                               (404, "model_unavailable")])
 def test_gemini_voice_permanent_and_rate_errors_do_not_retry_or_discover(monkeypatch, code, category):
     provider = object.__new__(gemini.GeminiProvider)
+    provider._policy = ProviderPolicy.from_settings(Settings(LLM_PROVIDER='test'))
     provider.model = "gemini-test"
     provider._client = Mock()
     provider._client.models.generate_content.side_effect = errors.APIError(code, {"error": {"message": "private"}})
@@ -229,7 +246,8 @@ def test_router_only_prefers_fallback_when_explicit_and_free_plan_confirmed(enab
 def tool_agent(*, permission=PermissionLevel.READ_ONLY, values=None):
     registry = ToolRegistry()
     handler = Mock(return_value=values if values is not None else {"percent": 10, "logical_cores": 12})
-    registry.tool("get_cpu_usage", "CPU", NoArguments, category="test", permission=permission)(handler)
+    registry.tool("get_cpu_usage", "CPU", NoArguments, category="test",
+                  capabilities=frozenset({"system"}), permission=permission)(handler)
     confirm = Mock(return_value=True)
     provider = Mock()
     executor = ToolExecutor(registry, PermissionPolicy(confirm), Mock())
@@ -266,10 +284,16 @@ def test_complex_or_unverified_tool_response_continues_without_reexecuting_tool(
         LLMResponse(text="Follow-up."),
     ]
     with voice_request_budget(5, 18, 1):
-        agent.respond("What is my CPU usage?", voice_turn=case != "text")
+        result = agent.respond("What is my CPU usage?", voice_turn=case != "text")
+    if case == "confirmation":
+        assert result.voice_outcome == "Typed confirmation required"
+        provider.generate.assert_called_once()
+        handler.assert_not_called()
+        confirm.assert_not_called()
+        return
     assert provider.generate.call_count == 2
     handler.assert_called_once()
-    assert confirm.call_count == (case == "confirmation")
+    confirm.assert_not_called()
 
 
 def test_followup_timeout_does_not_replay_tool_and_initial_failure_does_not_dispatch_sensor():

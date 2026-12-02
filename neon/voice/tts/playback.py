@@ -97,7 +97,8 @@ def play_mp3(audio: bytes, cancel: Cancellation, *, on_start: Callable[[], None]
                 # PortAudio close aborts a stream that is still active.
                 stream.close(ignore_errors=False)
         if first_pcm is not None:
-            note("Playback requested to first PCM delivered", seconds=first_pcm - requested)
+            note("Playback requested to first PCM delivered", seconds=first_pcm - requested, at=first_pcm)
+        note("Speaker playback wall span", seconds=elapsed, at=requested)
         cancel.check()
         if not completed or position != len(pcm):
             raise SpeechError("Speaker playback stopped early or timed out. Check the Windows output device.")

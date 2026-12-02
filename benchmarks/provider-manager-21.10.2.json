@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-01",
+  "providers": "mocked",
+  "legacy_router_success_median_ms": 1.148,
+  "legacy_router_success_total_31_ms": 83.16,
+  "quota_token_estimate_ms_per_call": 0.0054,
+  "quota_sqlite_charge_reconcile_ms_per_call": 8.9329,
+  "sqlite_iterations": 200,
+  "token_estimate_iterations": 2000
+}

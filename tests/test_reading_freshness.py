@@ -26,7 +26,8 @@ def setup(tmp_path):
                                {"local_time": "2026-11-27T10:01:00+05:30"}]),
     }
     for name, handler in handlers.items():
-        registry.tool(name, name, NoArguments, category="test", permission=PermissionLevel.READ_ONLY)(handler)
+        registry.tool(name, name, NoArguments, category="test",
+                      capabilities=frozenset({"system"}), permission=PermissionLevel.READ_ONLY)(handler)
     tool_log, provider_log = tmp_path / "tools.jsonl", tmp_path / "providers.jsonl"
     executor = ToolExecutor(registry, PermissionPolicy(), JsonlToolAudit(tool_log))
     settings = Settings(

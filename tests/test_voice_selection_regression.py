@@ -5,9 +5,7 @@ import pytest
 from neon.voice.tts.base import PlaybackResult, Voice
 from neon.voice.tts.language import query_language, resolve_reply_language
 from neon.voice.trust import read_trust
-from test_voice_continuous import arm
-from test_voice_pipeline import setup, transcript
-from test_voice_trust import trusted
+from support.voice_session import arm, setup, transcript, trusted
 
 
 def test_continuous_reply_switches_sonia_swara_sonia_for_reported_followup(setup):

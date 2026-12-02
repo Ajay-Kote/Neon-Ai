@@ -7,7 +7,8 @@ READING_TOOLS = ("get_battery_status", "get_memory_usage", "get_cpu_usage", "get
 _SUBJECTS = (
     r"\bbattery\b|बैटरी",
     r"\b(?:ram|(?:system|physical) memory|memory (?:usage|used|available|am))\b|रैम|मेमोरी",
-    r"\b(?:cpu|processor)\b|सीपीयू|प्रोसेसर",
+    r"\b(?:cpu|processor)\b(?!\s+(?:ka\s+)?(?:temperatures?|temp|तापमान))|"
+    r"(?:सीपीयू|प्रोसेसर)(?!\s+(?:का\s+)?तापमान)",
     r"\b(?:local time|system time|current time|time now|time is it|what time is it|"
     r"tell me the time|show me the time|what(?:'s| is) the time|time (?:kya|kitna|batao)|kitna time|"
     r"kitne baje|(?:abhi ka|kitna) samay|samay batao|time reading|today's date|current date)\b|"
@@ -27,6 +28,42 @@ _FOLLOW_UP = re.compile(
     r"(?:(?:and )?(?:now|again)|(?:check|measure|read) (?:it |them )?again|"
     r"what about now|abhi|abhi batao|dobara check karo|फिर से|अभी)[?.! ]*"
 )
+
+# Full-turn matches only. A reading keyword inside a command is insufficient.
+_SIMPLE_READINGS = (
+    ("get_battery_status", re.compile(
+        r"(?:battery(?: (?:status|level|percentage|charge))?|"
+        r"(?:check|show me|tell me) (?:the |my )?battery (?:status|level|percentage|charge)|"
+        r"what(?: is|'s) (?:my |the )(?:current )?battery (?:status|level|percentage|charge)|"
+        r"is (?:my |the )?(?:laptop )?battery charging|battery (?:status|level) batao)"
+    )),
+    ("get_memory_usage", re.compile(
+        r"(?:(?:ram|memory) usage|(?:check|show me|tell me) (?:my |the )?(?:ram|memory) usage|"
+        r"what(?: is|'s) (?:the |my )(?:current )?(?:ram|memory) usage|"
+        r"how much ram is (?:currently )?(?:available|free|in use|used)|"
+        r"what percentage of ram is (?:currently )?in use|ram usage batao)"
+    )),
+    ("get_cpu_usage", re.compile(
+        r"(?:cpu usage|(?:check|show me|tell me) (?:the |my )?cpu usage|"
+        r"what(?: is|'s) (?:the |my )(?:current )?cpu usage|cpu usage batao)"
+    )),
+    ("get_local_time", re.compile(r"(?:what time is it|what(?: is|'s) the (?:local )?time|current time)")),
+)
+_CONVERSATION_ONLY = re.compile(
+    r"(?:hi|hello|hey|good morning|good afternoon|good evening|thanks|thank you|"
+    r"how are you|who are you|namaste)(?:,? neon)?"
+)
+
+
+def simple_turn_tools(text: str) -> tuple[str, ...] | None:
+    """Return an exact tool set for standalone greetings or monitoring requests."""
+    text = " ".join(text.casefold().replace("’", "'").split()).rstrip("?.! ")
+    if _CONVERSATION_ONLY.fullmatch(text):
+        return ()
+    for name, pattern in _SIMPLE_READINGS:
+        if pattern.fullmatch(text):
+            return (name,)
+    return None
 
 
 def reading_intent(text: str, previous: tuple[str, ...]) -> tuple[tuple[str, ...], bool]:

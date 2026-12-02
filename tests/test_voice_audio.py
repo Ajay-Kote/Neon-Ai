@@ -2,7 +2,6 @@ import io
 import wave
 from array import array
 from threading import Event, Thread
-from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
@@ -11,41 +10,7 @@ from neon.core.config import Settings
 from neon.voice import audio
 from neon.voice.errors import AudioError, RecordingCancelled
 from neon.voice.models import Recording
-
-
-class CallbackStop(Exception):
-    pass
-
-
-class CallbackAbort(Exception):
-    pass
-
-
-@pytest.fixture
-def capture():
-    backend = Mock(
-        default=SimpleNamespace(device=(0, -1)), CallbackStop=CallbackStop, CallbackAbort=CallbackAbort,
-    )
-    backend.query_devices.return_value = [
-        dict(name="Input", max_input_channels=1, default_samplerate=16000),
-        dict(name="Other", max_input_channels=1, default_samplerate=16000),
-    ]
-    settings = Settings(
-        LLM_PROVIDER="test", NEON_VOICE_ENABLED=True, NEON_MIC_DEVICE=1, NEON_AUDIO_RECORD_SECONDS=0.1,
-    )
-    return audio.AudioRecorder(settings, backend=backend), backend
-
-
-def feed(backend, samples, *, overflow=False, frames=None):
-    arguments = backend.RawInputStream.call_args.kwargs
-    try:
-        arguments["callback"](
-            array("h", samples).tobytes(), len(samples) if frames is None else frames, None,
-            SimpleNamespace(input_overflow=overflow),
-        )
-    except (CallbackStop, CallbackAbort):
-        pass
-    arguments["finished_callback"]()
+from support.voice_audio import capture, feed
 
 
 def test_pcm_is_bounded_and_correctly_formatted(capture):

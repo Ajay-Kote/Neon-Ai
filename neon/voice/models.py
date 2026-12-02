@@ -25,6 +25,7 @@ class SpeechDetection:
     voiced_seconds: float
     trailing_seconds: float
     estimated_end_at: float | None = field(default=None, repr=False)
+    processing_seconds: float | None = None
 
 
 @dataclass(frozen=True)
