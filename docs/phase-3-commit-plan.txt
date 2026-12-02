@@ -1,0 +1,187 @@
+Phase 3 proposed commit groups
+Branch: feature/phase-3-desktop-control
+Status: proposal only. The Git index remains empty.
+
+Apply in the listed order if approved. Paths are exact repository-relative file names.
+
+1. Complete Phase 3 desktop control and agent orchestration [149 files]
+Keep runtime changes with their tests, inventory, fixtures, and diagnostic helpers imported by tests.
+
+  .env.example
+  benchmarks/intent_21_5_1_independent.json
+  benchmarks/intent_cases.json
+  benchmarks/intent_independent.json
+  benchmarks/intent_safety_calibration.json
+  benchmarks/intent_safety_holdout.json
+  benchmarks/provider-manager-21.10.2.json
+  main.py
+  neon/core/agent.py
+  neon/core/agent_request.py
+  neon/core/agent_response.py
+  neon/core/config.py
+  neon/core/conversation_context.py
+  neon/core/prompts.py
+  neon/desktop/__init__.py
+  neon/desktop/applications/__init__.py
+  neon/desktop/applications/catalog.py
+  neon/desktop/applications/feedback.py
+  neon/desktop/applications/identity.py
+  neon/desktop/applications/native.py
+  neon/desktop/capabilities.py
+  neon/desktop/filesystem/__init__.py
+  neon/desktop/filesystem/discovery.py
+  neon/desktop/filesystem/management.py
+  neon/desktop/filesystem/native.py
+  neon/desktop/filesystem/workflow.py
+  neon/desktop/input/__init__.py
+  neon/desktop/input/controls.py
+  neon/desktop/input/native.py
+  neon/desktop/intents.py
+  neon/desktop/output/__init__.py
+  neon/desktop/output/audio.py
+  neon/desktop/output/brightness.py
+  neon/desktop/output/controls.py
+  neon/desktop/output/feedback.py
+  neon/desktop/platform.py
+  neon/desktop/power.py
+  neon/desktop/screenshots.py
+  neon/desktop/terminal.py
+  neon/desktop/windows/__init__.py
+  neon/desktop/windows/feedback.py
+  neon/desktop/windows/native.py
+  neon/desktop/windows/service.py
+  neon/desktop/windows_com.py
+  neon/intent/assets.py
+  neon/intent/examples.py
+  neon/intent/router.py
+  neon/intent/selection.py
+  neon/intent/spoken_examples.py
+  neon/llm/base.py
+  neon/llm/chat_api.py
+  neon/llm/gemini.py
+  neon/llm/groq.py
+  neon/llm/openrouter.py
+  neon/llm/provider_diagnostics.py
+  neon/llm/quota.py
+  neon/llm/request_budget.py
+  neon/llm/router.py
+  neon/llm/token_usage.py
+  neon/llm/tool_payloads.py
+  neon/security/permissions.py
+  neon/tools/builtin.py
+  neon/tools/execution.py
+  neon/tools/monitoring.py
+  neon/tools/reading_intent.py
+  neon/tools/readings.py
+  neon/tools/registry.py
+  neon/utils/provider_audit.py
+  neon/utils/timing.py
+  neon/voice/cli.py
+  neon/voice/models.py
+  neon/voice/performance.py
+  neon/voice/pipeline.py
+  neon/voice/stt/groq.py
+  neon/voice/stt/normalization.py
+  neon/voice/tts/cli.py
+  neon/voice/tts/edge.py
+  neon/voice/tts/language.py
+  neon/voice/tts/playback.py
+  neon/voice/tts/service.py
+  neon/voice/tts/streaming.py
+  neon/voice/vad.py
+  requirements-intent.txt
+  scripts/benchmark_live_performance.py
+  scripts/benchmark_provider_recovery.py
+  scripts/benchmark_voice_bottlenecks.py
+  scripts/gemini_diagnostic.py
+  scripts/provider_switch_stress.py
+  scripts/provider_usage_report.py
+  scripts/setup_intent_model.py
+  scripts/update_tool_inventory.py
+  tests/support/__init__.py
+  tests/support/desktop_files.py
+  tests/support/desktop_input.py
+  tests/support/desktop_windows.py
+  tests/support/providers.py
+  tests/support/speech_to_text.py
+  tests/support/voice_audio.py
+  tests/support/voice_session.py
+  tests/test_agent_orchestration.py
+  tests/test_application_tools.py
+  tests/test_chat_providers.py
+  tests/test_conversation_context.py
+  tests/test_desktop_capabilities.py
+  tests/test_edge_streaming.py
+  tests/test_file_discovery.py
+  tests/test_file_management.py
+  tests/test_gemini.py
+  tests/test_input_controls.py
+  tests/test_intent_router.py
+  tests/test_llm_streaming.py
+  tests/test_localized_voice_readings.py
+  tests/test_model_routing.py
+  tests/test_monitoring.py
+  tests/test_multi_provider.py
+  tests/test_output_controls.py
+  tests/test_performance_accounting.py
+  tests/test_permission_contract.py
+  tests/test_phase1_hardening.py
+  tests/test_phase2_release.py
+  tests/test_power_terminal.py
+  tests/test_provider_diagnostics.py
+  tests/test_provider_recovery.py
+  tests/test_provider_switch_stress.py
+  tests/test_quota_manager.py
+  tests/test_reading_freshness.py
+  tests/test_screenshots.py
+  tests/test_stt_groq.py
+  tests/test_system_prompt.py
+  tests/test_system_tools.py
+  tests/test_tool_registry_cache.py
+  tests/test_tools.py
+  tests/test_tts_providers.py
+  tests/test_voice_ai_budget.py
+  tests/test_voice_audio.py
+  tests/test_voice_barge.py
+  tests/test_voice_continuous.py
+  tests/test_voice_mode.py
+  tests/test_voice_multilingual.py
+  tests/test_voice_performance.py
+  tests/test_voice_pipeline.py
+  tests/test_voice_pipeline_cli.py
+  tests/test_voice_selection_regression.py
+  tests/test_voice_tool_recovery.py
+  tests/test_voice_trust.py
+  tests/test_voice_vad.py
+  tests/test_voice_wake.py
+  tests/test_window_tools.py
+  tests/tool_inventory.json
+
+2. Add offline registry, context, intent and prompt benchmarks [4 files]
+Developer-only benchmark entry points. Existing synthetic datasets and shared helpers come from group 1.
+
+  scripts/benchmark_conversation_context.py
+  scripts/benchmark_intent_router.py
+  scripts/benchmark_system_prompt.py
+  scripts/benchmark_tool_registry.py
+
+3. Document Phase 3 validation and ignore local artifacts [3 files]
+Current architecture, offline commands, runtime locations, and narrowly scoped ignore rules.
+
+  .gitignore
+  README.md
+  docs/phase-3-commit-plan.txt
+
+4. Archive the historical NEON repository audit (optional) [2 files]
+Keep this pair local until maintainers decide whether to publish the historical findings.
+
+  NEON_COMPREHENSIVE_AUDIT.md
+  NEON_ISSUES.json
+
+Keep local and untracked
+  .env and other local env files; keep .env.example as the shareable template.
+  .venv, Python caches, test scratch directories, and coverage output.
+  Runtime contents under data and logs, including quota files and sidecars,
+  downloaded models and model caches, local grants, and diagnostic exports.
+  benchmarks/results and any captures or exported diagnostics outside the default paths.
+  Keep the existing tracked directory markers under data and logs.
