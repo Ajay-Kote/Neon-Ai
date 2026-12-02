@@ -6,8 +6,7 @@ from time import perf_counter, sleep
 from typing import Any
 
 import httpx
-from pydantic import SecretStr
-
+from neon.core.config import valid_api_key
 from neon.llm import provider_diagnostics as diagnostics
 from neon.llm.base import ErrorCategory, LLMProvider, LLMRequest, LLMResponse, ProviderError, ToolCall, ToolDefinition
 from neon.llm.error_details import retry_delay
@@ -54,15 +53,16 @@ class ChatAPIProvider(LLMProvider):
     structured_outputs: bool = False
     token_limit_parameter = "max_completion_tokens"
 
-    def __init__(self, model: str, key: SecretStr, policy: ProviderPolicy) -> None:
+    def __init__(self, model: str, key: str, policy: ProviderPolicy, *, credential_needles: tuple[str, ...]) -> None:
+        if not valid_api_key(key):
+            raise ProviderError(f"The {self.name} API key contains invalid characters.", "configuration")
         self.model = model
         self._policy = policy
-        secret = key.get_secret_value()
-        self._diagnostic_model = "(redacted)" if secret and secret in model else model
+        self._diagnostic_model = "(redacted)" if any(secret in model for secret in credential_needles) else model
         try:
             self._client = httpx.Client(
                 base_url=self.base_url,
-                headers={"Authorization": f"Bearer {key.get_secret_value()}"},
+                headers={"Authorization": f"Bearer {key}"},
                 timeout=httpx.Timeout(policy.attempt_seconds, connect=policy.connect_seconds),
                 follow_redirects=False,
                 event_hooks={"request": [set_http_timeout, account_http_dispatch, diagnostics.on_request],

@@ -91,10 +91,7 @@ class SpeechService:
         return text
 
     def check_credentials(self, text: str) -> None:
-        keys = (self.settings.GEMINI_API_KEY, self.settings.GROQ_API_KEY, self.settings.OPENROUTER_API_KEY)
-        if _CREDENTIAL.search(text) or any(
-            (secret := key.get_secret_value().strip()) and secret in text for key in keys if key is not None
-        ):
+        if _CREDENTIAL.search(text) or any(secret in text for secret in self.settings.credential_needles()):
             raise SpeechError("TTS refused text containing a credential.")
 
 

@@ -2,13 +2,12 @@
 
 from contextlib import contextmanager
 import json
-import re
 from time import monotonic
 
 import httpx
 from pydantic import ValidationError
 
-from neon.core.config import STT_LANGUAGES, STTLanguage, Settings
+from neon.core.config import STT_LANGUAGES, STTLanguage, Settings, canonical_api_key, valid_api_key
 from neon.voice.stt.base import CloudConsent, TranscriptionAudio, TranscriptionCancelled, TranscriptionError, TranscriptionResult
 from neon.voice.stt.normalization import is_transcription_prompt_echo, normalize_assistant_address, normalize_transcription
 from neon.utils.timing import active_trace, measure, note
@@ -129,15 +128,14 @@ class GroqSpeechToText:
 
     @property
     def key_configured(self) -> bool:
-        key = self._settings.GROQ_API_KEY
-        return key is not None and bool(key.get_secret_value().strip())
+        return bool(canonical_api_key(self._settings.GROQ_API_KEY))
 
     def validate_configuration(self) -> None:
         if not self._settings.NEON_STT_CLOUD_ENABLED:
             raise TranscriptionError("Cloud transcription is disabled in configuration. Set NEON_STT_CLOUD_ENABLED=true and restart.")
         if not self.key_configured:
             raise TranscriptionError("Set GROQ_API_KEY in your local configuration before using transcription.")
-        if not re.fullmatch(r"[!-~]+", self._settings.GROQ_API_KEY.get_secret_value().strip()):
+        if not valid_api_key(canonical_api_key(self._settings.GROQ_API_KEY)):
             raise TranscriptionError("GROQ_API_KEY contains invalid characters. Check your local configuration.")
 
     def transcribe(
@@ -182,9 +180,12 @@ class GroqSpeechToText:
         except (ValueError, RecursionError):
             raise TranscriptionError("Groq returned invalid transcription JSON. Try again later.") from None
         transcript = payload.get("text") if isinstance(payload, dict) else None
+        needles = self._settings.credential_needles()
         try:
             if isinstance(transcript, str):
                 transcript.encode("utf-8")
+                if any(secret in transcript for secret in needles):
+                    raise TranscriptionError("Transcription contained a configured credential. Please repeat your question.")
                 if is_transcription_prompt_echo(transcript):
                     note("STT transcript rejected", "Recognized transcription hint echo", failed=True)
                     raise TranscriptionError("Transcription repeated a recognition hint. Please repeat your question.")
@@ -194,12 +195,15 @@ class GroqSpeechToText:
             )
         except (ValidationError, UnicodeError):
             raise TranscriptionError("Groq returned no usable transcript. Speak clearly and try again.") from None
-        return normalize_assistant_address(normalize_transcription(result))
+        result = normalize_assistant_address(normalize_transcription(result))
+        if any(secret in result.display_text for secret in needles):
+            raise TranscriptionError("Transcription contained a configured credential. Please repeat your question.")
+        return result
 
     def _request(self, fields: dict[str, str], wav: bytes, started: float) -> bytearray:
         timeout = self._settings.NEON_STT_TIMEOUT_SECONDS
         deadline = started + timeout
-        key = self._settings.GROQ_API_KEY.get_secret_value().strip()
+        key = canonical_api_key(self._settings.GROQ_API_KEY)
         extensions = {"trace": HTTPTrace()} if active_trace.get() is not None else None
         if extensions is not None:
             note("STT HTTP configuration", timeout_summary(timeout).replace("\n", " | "))

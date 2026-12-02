@@ -9,7 +9,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, StringConstraints, ValidationError
 
-from neon.core.config import Settings, TTSProviderName, TTSVoice
+from neon.core.config import Settings, TTSProviderName, TTSVoice, canonical_api_key
 
 TRUST_FILE = Path(__file__).resolve().parents[2] / "data" / "voice-trust.json"
 Fingerprint = Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{64}$")]
@@ -47,7 +47,7 @@ def permission_scopes(settings: Settings, salt: str) -> dict[str, str]:
     microphone = fingerprint("microphone", settings.NEON_VOICE_ENABLED, settings.NEON_MIC_DEVICE,
                              settings.NEON_AUDIO_SAMPLE_RATE)
     def credential(key) -> str | None:
-        return key.get_secret_value().strip() if key is not None else None
+        return canonical_api_key(key) if key is not None else None
 
     stt = fingerprint("groq", settings.NEON_STT_PROVIDER, settings.NEON_STT_CLOUD_ENABLED,
                       credential(settings.GROQ_API_KEY),

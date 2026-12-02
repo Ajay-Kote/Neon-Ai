@@ -11,7 +11,7 @@ import httpx
 from google import genai
 from google.genai import errors, types
 
-from neon.core.config import Settings
+from neon.core.config import Settings, canonical_api_key, valid_api_key
 from neon.llm.base import ErrorCategory, LLMProvider, LLMRequest, LLMResponse, ProviderError, ToolCall
 from neon.llm.error_details import retry_delay, seconds
 from neon.llm.quota import account_http_dispatch, charge_generation
@@ -45,13 +45,16 @@ class GeminiProvider(LLMProvider):
     accounts_generation_attempts = True
 
     def __init__(self, settings: Settings, *, transport: httpx.BaseTransport | None = None) -> None:
-        if settings.GEMINI_API_KEY is None or not settings.GEMINI_MODEL:
+        key = canonical_api_key(settings.GEMINI_API_KEY)
+        if not key or not settings.GEMINI_MODEL:
             raise ProviderError("Set GEMINI_API_KEY and GEMINI_MODEL for Gemini.", "configuration")
+        if not valid_api_key(key):
+            raise ProviderError("GEMINI_API_KEY contains invalid characters.", "configuration")
         self.model = settings.GEMINI_MODEL
         self._policy = ProviderPolicy.from_settings(settings)
-        keys = (settings.GEMINI_API_KEY, settings.GROQ_API_KEY, settings.OPENROUTER_API_KEY)
+        self._credential_needles = settings.credential_needles()
         self._diagnostic_model = "(redacted)" if any(
-            key and key.get_secret_value() and key.get_secret_value() in self.model for key in keys
+            secret in self.model for secret in self._credential_needles
         ) else self.model
         try:
             self._http = httpx.Client(
@@ -63,7 +66,7 @@ class GeminiProvider(LLMProvider):
         try:
             self._client = genai.Client(
                 vertexai=False,
-                api_key=settings.GEMINI_API_KEY.get_secret_value(),
+                api_key=key,
                 http_options=types.HttpOptions(
                     timeout=int(self._policy.attempt_seconds * 1000),
                     headers=({"X-Server-Timeout": str(MIN_SERVER_TIMEOUT_SECONDS)}
@@ -240,6 +243,7 @@ class GeminiProvider(LLMProvider):
             if model.name
             and model.name.removeprefix("models/").startswith("gemini-")
             and self._supports_generation(model)
+            and not any(secret in model.name for secret in self._credential_needles)
             and not any(
                 marker in model.name for marker in ("image", "tts", "audio", "live", "robotics")
             )
@@ -263,7 +267,7 @@ class GeminiProvider(LLMProvider):
         def get_model():
             if budget is None:
                 return self._client.models.get(model=self.model)
-            with measure("Provider API request", f"Gemini model validation / {self.model}"):
+            with measure("Provider API request", f"Gemini model validation / {self._diagnostic_model or self.model}"):
                 return self._client.models.get(
                     model=self.model, config=types.GetModelConfig(http_options=self._voice_http_options()),
                 )
@@ -371,7 +375,7 @@ class GeminiProvider(LLMProvider):
             attempt_config = config
             if budget is not None:
                 attempt_config = config.model_copy(update={"http_options": self._voice_http_options()})
-            with measure("Model request", f"Gemini / {self.model}"):
+            with measure("Model request", f"Gemini / {self._diagnostic_model or self.model}"):
                 return self._client.models.generate_content(model=self.model, contents=contents, config=attempt_config)
 
         try:
@@ -410,7 +414,7 @@ class GeminiProvider(LLMProvider):
         terminal = False
         started = perf_counter()
         try:
-            with measure("Model request", f"Gemini / {self.model} · stream"), closing(
+            with measure("Model request", f"Gemini / {self._diagnostic_model or self.model} · stream"), closing(
                 self._client.models.generate_content_stream(model=self.model, contents=contents, config=config)
             ) as chunks:
                 for chunk in chunks:

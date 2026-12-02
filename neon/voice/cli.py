@@ -7,7 +7,7 @@ from math import isfinite
 from secrets import token_hex
 from threading import Event
 
-from neon.core.config import STT_LANGUAGES, STTLanguage, WAKE_THRESHOLD_MAX, WAKE_THRESHOLD_MIN
+from neon.core.config import STT_LANGUAGES, STTLanguage, WAKE_THRESHOLD_MAX, WAKE_THRESHOLD_MIN, canonical_api_key
 from neon.utils.timing import note
 from neon.voice.audio import AudioRecorder
 from neon.voice.barge import BargeMetrics
@@ -849,7 +849,7 @@ class VoiceCommands:
             self._benchmark(command.split()[1:])
         elif command == "status":
             key = self.settings.GROQ_API_KEY
-            configured = key is not None and bool(key.get_secret_value().strip())
+            configured = bool(canonical_api_key(key))
             self.console.print(
                 f"STT provider: {self.settings.NEON_STT_PROVIDER}\n"
                 f"Model: {self.settings.NEON_STT_MODEL}\n"

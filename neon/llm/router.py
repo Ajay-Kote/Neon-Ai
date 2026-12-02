@@ -10,7 +10,7 @@ from uuid import uuid4
 
 from pydantic import BaseModel
 
-from neon.core.config import GEMINI_PRIORITY, Settings
+from neon.core.config import GEMINI_PRIORITY, Settings, canonical_api_key
 from neon.llm import provider_diagnostics as diagnostics
 from neon.llm.chat_api import ChatAPIProvider
 from neon.llm.base import COOLDOWN_ERRORS, FALLBACK_ERRORS, LLMProvider, LLMRequest, LLMResponse, ProviderError
@@ -147,11 +147,7 @@ class RoutedProvider(LLMProvider):
         self.openrouter_fallback_order = tuple(
             model for model in settings.OPENROUTER_MODEL_FALLBACK_ORDER if model != settings.OPENROUTER_MODEL
         )
-        self._secrets = tuple(
-            key.get_secret_value()
-            for key in (settings.GEMINI_API_KEY, settings.GROQ_API_KEY, settings.OPENROUTER_API_KEY)
-            if key is not None and key.get_secret_value().strip()
-        )
+        self._secrets = settings.credential_needles()
         self._active = Route(settings.LLM_PROVIDER)
         self._primary = settings.LLM_PROVIDER
         self.fallback_order = settings.LLM_FALLBACK_ORDER
@@ -195,7 +191,7 @@ class RoutedProvider(LLMProvider):
             return None
         prefix = name.upper()
         credential = getattr(self._settings, f"{prefix}_API_KEY")
-        if credential is None or not credential.get_secret_value().strip():
+        if not canonical_api_key(credential):
             return f"Set {prefix}_API_KEY."
         if not getattr(self._settings, f"{prefix}_MODEL"):
             return f"Set {prefix}_MODEL."

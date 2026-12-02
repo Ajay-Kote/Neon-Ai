@@ -1,6 +1,6 @@
 """GroqCloud chat completions restricted to documented Free-plan models."""
 
-from neon.core.config import Settings
+from neon.core.config import Settings, canonical_api_key
 from neon.llm import provider_diagnostics as diagnostics
 from neon.llm.base import LLMRequest, ProviderError, ToolDefinition
 from neon.llm.chat_api import ChatAPIProvider
@@ -46,8 +46,8 @@ class GroqProvider(ChatAPIProvider):
     base_url = "https://api.groq.com/openai/v1/"
 
     def __init__(self, settings: Settings) -> None:
-        model, key = settings.GROQ_MODEL, settings.GROQ_API_KEY
-        if not model or key is None or not key.get_secret_value().strip():
+        model, key = settings.GROQ_MODEL, canonical_api_key(settings.GROQ_API_KEY)
+        if not model or not key:
             raise ProviderError("Set GROQ_API_KEY and GROQ_MODEL to use Groq.", "configuration")
         if not settings.GROQ_FREE_TIER_CONFIRMED:
             raise ProviderError("Confirm the Groq organization's Free plan before using Groq.", "configuration")
@@ -55,7 +55,8 @@ class GroqProvider(ChatAPIProvider):
             raise ProviderError("Groq model is outside NEON's documented Free-plan tool models.", "model_unavailable")
         self.context_tokens = 131042 if model == "qwen/qwen3.8-27b" else None
         self.parallel_tools, self.structured_outputs = FREE_TOOL_MODELS[model]
-        super().__init__(model, key, ProviderPolicy.from_settings(settings, default_retries=1))
+        super().__init__(model, key, ProviderPolicy.from_settings(settings, default_retries=1),
+                         credential_needles=settings.credential_needles())
 
     def validate_model(self) -> int:
         catalog, retries = self._request("GET", "models")

@@ -21,6 +21,17 @@ from pydantic import (
 )
 
 ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
+
+
+def canonical_api_key(key: SecretStr | None) -> str:
+    """Return the credential used for transport authentication."""
+    return key.get_secret_value().strip() if key is not None else ""
+
+
+def valid_api_key(key: str) -> bool:
+    return re.fullmatch(r"[!-~]+", key) is not None
+
+
 STTLanguage = Literal["auto", "en", "hi", "hinglish"]
 STT_LANGUAGES = get_args(STTLanguage)
 TTSLanguage = Literal["auto", "en", "hi", "hinglish"]
@@ -285,11 +296,21 @@ class Settings(BaseModel):
         if len(scopes) > 1:
             raise ValueError("Gemini quota profiles must identify the same project scope.")
         if self.LLM_PROVIDER == "gemini" and not self.LLM_QUOTA_PROFILES:
-            if self.GEMINI_API_KEY is None or not self.GEMINI_API_KEY.get_secret_value().strip():
+            if not canonical_api_key(self.GEMINI_API_KEY):
                 raise ValueError("Set GEMINI_API_KEY for Gemini.")
             if not self.GEMINI_MODEL:
                 raise ValueError("Set GEMINI_MODEL for Gemini.")
         return self
+
+    def credential_needles(self) -> tuple[str, ...]:
+        """Keep raw and canonical forms for local filtering, never for display."""
+        needles = {}
+        for key in (self.GEMINI_API_KEY, self.GROQ_API_KEY, self.OPENROUTER_API_KEY):
+            canonical = canonical_api_key(key)
+            if key is not None and canonical:
+                needles[key.get_secret_value()] = None
+                needles[canonical] = None
+        return tuple(needles)
 
 
 def load_settings(path: Path | None = None) -> Settings:

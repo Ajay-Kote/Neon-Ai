@@ -2,7 +2,7 @@
 
 from decimal import Decimal, InvalidOperation
 
-from neon.core.config import Settings
+from neon.core.config import Settings, canonical_api_key
 from neon.llm.base import LLMRequest, LLMResponse, ProviderError
 from neon.llm.chat_api import ChatAPIProvider
 from neon.llm.request_budget import ProviderPolicy, provider_request
@@ -24,13 +24,14 @@ class OpenRouterProvider(ChatAPIProvider):
     token_limit_parameter = "max_tokens"
 
     def __init__(self, settings: Settings) -> None:
-        model, key = settings.OPENROUTER_MODEL, settings.OPENROUTER_API_KEY
-        if not model or key is None or not key.get_secret_value().strip():
+        model, key = settings.OPENROUTER_MODEL, canonical_api_key(settings.OPENROUTER_API_KEY)
+        if not model or not key:
             raise ProviderError("Set OPENROUTER_API_KEY and OPENROUTER_MODEL to use OpenRouter.", "configuration")
         if not model.endswith(":free") or "/" not in model or model.startswith("openrouter/"):
             raise ProviderError("OpenRouter requires an explicit :free model ID.", "configuration")
         self._endpoint: str | None = None
-        super().__init__(model, key, ProviderPolicy.from_settings(settings, default_retries=1))
+        super().__init__(model, key, ProviderPolicy.from_settings(settings, default_retries=1),
+                         credential_needles=settings.credential_needles())
 
     def validate_model(self) -> int:
         with provider_request(self._policy):
