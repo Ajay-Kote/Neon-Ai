@@ -46,7 +46,7 @@ Optional wake setup uses requirements-wake.txt and local data/wake/hey_neon.onnx
 
 No general administrator requirement or minimum CPU, RAM or GPU specification is established. A normal interactive Windows account and access to the relevant programs, devices and paths are needed. Elevation boundaries and Windows policy may still block specific actions. Clean installation, dependency resolution, live endpoints and device compatibility remain UNVERIFIED.
 
-[Windows setup](../README.md#L87) · [Wake setup](../README.md#L1215) · [Intent setup](../README.md#L1489) · [Voice start](../neon/voice/cli.py#L430)
+[Windows setup](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L87) · [Wake setup](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L1215) · [Intent setup](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L1489) · [Voice start](../neon/voice/cli.py#L430)
 
 
 ## Configuration inventory
@@ -648,7 +648,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Interactive Windows catalogue and native activation. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Different catalog entries can share a name. Use a uniquely resolved trusted application. Launch can start a process or foreground an existing app. Local observation; results can contain private metadata.
 
-**Existing documentation.** [README exact mention](../README.md#L486).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L486).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_application_tools.py:50](../tests/test_application_tools.py#L50) · test_alias_resolution_bounded_listing_and_cache_refresh; [tests/test_application_tools.py:149](../tests/test_application_tools.py#L149) · test_agent_typed_and_voice_launch_are_grounded_in_examined_results; [tests/test_system_tools.py:79](../tests/test_system_tools.py#L79) · test_agent_executes_three_system_tools_from_one_response. Coverage signals inferred from test names: Voice. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize explicit launch, duplicate name, stale selection, unavailable app.
 
@@ -683,7 +683,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Interactive Windows catalogue and native activation. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Different catalog entries can share a name. Use a uniquely resolved trusted application. Launch can start a process or foreground an existing app. Local observation; results can contain private metadata.
 
-**Existing documentation.** [README exact mention](../README.md#L485).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L485).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_application_tools.py:50](../tests/test_application_tools.py#L50) · test_alias_resolution_bounded_listing_and_cache_refresh; [tests/test_application_tools.py:72](../tests/test_application_tools.py#L72) · test_duplicates_and_ambiguous_names_are_reported; [tests/test_application_tools.py:104](../tests/test_application_tools.py#L104) · test_launch_requires_confirmation_and_known_identifier; [tests/test_application_tools.py:128](../tests/test_application_tools.py#L128) · test_cancelled_before_launch_or_prevented_duplicate. Coverage signals inferred from test names: Success, Ambiguity, Approval, Cancellation, Failure, Repeat, Voice, Workflow. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize explicit launch, duplicate name, stale selection, unavailable app.
 
@@ -718,7 +718,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Interactive Windows catalogue and native activation. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Different catalog entries can share a name. Use a uniquely resolved trusted application. Launch can start a process or foreground an existing app. May change local state or save an artifact as described above.
 
-**Existing documentation.** [README exact mention](../README.md#L487).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L487).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_application_tools.py:72](../tests/test_application_tools.py#L72) · test_duplicates_and_ambiguous_names_are_reported; [tests/test_application_tools.py:95](../tests/test_application_tools.py#L95) · test_malicious_launch_arguments_rejected_before_confirmation; [tests/test_application_tools.py:104](../tests/test_application_tools.py#L104) · test_launch_requires_confirmation_and_known_identifier; [tests/test_application_tools.py:128](../tests/test_application_tools.py#L128) · test_cancelled_before_launch_or_prevented_duplicate. Coverage signals inferred from test names: Success, Invalid, Ambiguity, Denial, Approval, Cancellation, Failure, Repeat, Voice, Workflow. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize explicit launch, duplicate name, stale selection, unavailable app.
 
@@ -755,7 +755,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Interactive desktop and eligible native window handles. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Target a discoverable window; same-process, stale or elevated targets can be unavailable. Close can affect unsaved work. Local observation; results can contain private metadata.
 
-**Existing documentation.** [README exact mention](../README.md#L559).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L559).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_system_tools.py:79](../tests/test_system_tools.py#L79) · test_agent_executes_three_system_tools_from_one_response; [tests/test_window_tools.py:32](../tests/test_window_tools.py#L32) · test_discovery_exposes_application_and_state_without_private_window_data; [tests/test_window_tools.py:572](../tests/test_window_tools.py#L572) · test_compound_read_only_windows_keep_native_continuation. Coverage signals inferred from test names: none found. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize two same-app windows, refused focus, stale handle, close rejection.
 
@@ -790,7 +790,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Interactive desktop and eligible native window handles. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Target a discoverable window; same-process, stale or elevated targets can be unavailable. Close can affect unsaved work. Local observation; results can contain private metadata.
 
-**Existing documentation.** [README exact mention](../README.md#L560).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L560).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_system_tools.py:79](../tests/test_system_tools.py#L79) · test_agent_executes_three_system_tools_from_one_response; [tests/test_tool_registry_cache.py:124](../tests/test_tool_registry_cache.py#L124) · test_workflow_visibility_follows_registered_dependencies; [tests/test_window_tools.py:32](../tests/test_window_tools.py#L32) · test_discovery_exposes_application_and_state_without_private_window_data; [tests/test_window_tools.py:130](../tests/test_window_tools.py#L130) · test_window_dedup_and_current_intent_validation. Coverage signals inferred from test names: Missing, Failure, Workflow. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize two same-app windows, refused focus, stale handle, close rejection.
 
@@ -822,7 +822,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Interactive desktop and eligible native window handles. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Target a discoverable window; same-process, stale or elevated targets can be unavailable. Close can affect unsaved work. Local observation; results can contain private metadata.
 
-**Existing documentation.** [README exact mention](../README.md#L561).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L561).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_system_tools.py:79](../tests/test_system_tools.py#L79) · test_agent_executes_three_system_tools_from_one_response; [tests/test_window_tools.py:32](../tests/test_window_tools.py#L32) · test_discovery_exposes_application_and_state_without_private_window_data; [tests/test_window_tools.py:502](../tests/test_window_tools.py#L502) · test_compound_window_plan_observes_after_actions_once; [tests/test_window_tools.py:572](../tests/test_window_tools.py#L572) · test_compound_read_only_windows_keep_native_continuation. Coverage signals inferred from test names: Invalid, Denial, Approval, Workflow. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize two same-app windows, refused focus, stale handle, close rejection.
 
@@ -854,7 +854,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Interactive desktop and eligible native window handles. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Target a discoverable window; same-process, stale or elevated targets can be unavailable. Close can affect unsaved work. May change local state or save an artifact as described above.
 
-**Existing documentation.** [README exact mention](../README.md#L562).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L562).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_system_tools.py:79](../tests/test_system_tools.py#L79) · test_agent_executes_three_system_tools_from_one_response; [tests/test_window_tools.py:109](../tests/test_window_tools.py#L109) · test_manage_window_workflow_cannot_override_registered_tool_permission; [tests/test_window_tools.py:130](../tests/test_window_tools.py#L130) · test_window_dedup_and_current_intent_validation; [tests/test_window_tools.py:335](../tests/test_window_tools.py#L335) · test_natural_window_actions_resolve_current_notepad_locally. Coverage signals inferred from test names: Workflow. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize two same-app windows, refused focus, stale handle, close rejection.
 
@@ -886,7 +886,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Interactive desktop and eligible native window handles. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Target a discoverable window; same-process, stale or elevated targets can be unavailable. Close can affect unsaved work. May change local state or save an artifact as described above.
 
-**Existing documentation.** [README exact mention](../README.md#L562).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L562).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_system_tools.py:79](../tests/test_system_tools.py#L79) · test_agent_executes_three_system_tools_from_one_response. Coverage signals inferred from test names: none found. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize two same-app windows, refused focus, stale handle, close rejection.
 
@@ -918,7 +918,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Interactive desktop and eligible native window handles. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Target a discoverable window; same-process, stale or elevated targets can be unavailable. Close can affect unsaved work. May change local state or save an artifact as described above.
 
-**Existing documentation.** [README exact mention](../README.md#L562).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L562).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_system_tools.py:79](../tests/test_system_tools.py#L79) · test_agent_executes_three_system_tools_from_one_response; [tests/test_window_tools.py:335](../tests/test_window_tools.py#L335) · test_natural_window_actions_resolve_current_notepad_locally; [tests/test_window_tools.py:375](../tests/test_window_tools.py#L375) · test_open_and_maximize_application_is_one_validated_local_plan. Coverage signals inferred from test names: Workflow. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize two same-app windows, refused focus, stale handle, close rejection.
 
@@ -950,7 +950,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Interactive desktop and eligible native window handles. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Target a discoverable window; same-process, stale or elevated targets can be unavailable. Close can affect unsaved work. May change local state or save an artifact as described above.
 
-**Existing documentation.** [README exact mention](../README.md#L562).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L562).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_system_tools.py:79](../tests/test_system_tools.py#L79) · test_agent_executes_three_system_tools_from_one_response; [tests/test_window_tools.py:335](../tests/test_window_tools.py#L335) · test_natural_window_actions_resolve_current_notepad_locally. Coverage signals inferred from test names: none found. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize two same-app windows, refused focus, stale handle, close rejection.
 
@@ -982,7 +982,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Interactive desktop and eligible native window handles. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Target a discoverable window; same-process, stale or elevated targets can be unavailable. Close can affect unsaved work. May change local state or save an artifact as described above.
 
-**Existing documentation.** [README exact mention](../README.md#L562).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L562).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_intent_router.py:142](../tests/test_intent_router.py#L142) · test_narrow_window_route_preserves_confirmation; [tests/test_system_tools.py:79](../tests/test_system_tools.py#L79) · test_agent_executes_three_system_tools_from_one_response; [tests/test_window_tools.py:402](../tests/test_window_tools.py#L402) · test_window_routing_does_not_act_on_conflicting_provider_action. Coverage signals inferred from test names: Approval. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize two same-app windows, refused focus, stale handle, close rejection.
 
@@ -1018,7 +1018,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Interactive desktop and eligible native window handles. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Target a discoverable window; same-process, stale or elevated targets can be unavailable. Close can affect unsaved work. May change local state or save an artifact as described above.
 
-**Existing documentation.** [README exact mention](../README.md#L563).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L563).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_system_tools.py:79](../tests/test_system_tools.py#L79) · test_agent_executes_three_system_tools_from_one_response; [tests/test_window_tools.py:161](../tests/test_window_tools.py#L161) · test_show_desktop_uses_explicit_guard_and_local_outcome; [tests/test_window_tools.py:171](../tests/test_window_tools.py#L171) · test_missing_window_apis_yield_structured_unsupported; [tests/test_window_tools.py:242](../tests/test_window_tools.py#L242) · test_native_show_desktop_requires_observed_minimized_windows. Coverage signals inferred from test names: Missing, Failure. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize two same-app windows, refused focus, stale handle, close rejection.
 
@@ -1050,7 +1050,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Windows endpoint audio and supported monitor controls. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Targets default playback or a selected compatible display. Settings affect the current user/device and may be limited by hardware. Local observation; results can contain private metadata.
 
-**Existing documentation.** [README exact mention](../README.md#L608).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L608).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_output_controls.py:82](../tests/test_output_controls.py#L82) · test_volume_boundaries_relative_defaults_and_readback; [tests/test_output_controls.py:190](../tests/test_output_controls.py#L190) · test_missing_output_hardware_returns_structured_unsupported; [tests/test_output_controls.py:271](../tests/test_output_controls.py#L271) · test_typed_and_voice_controls_use_one_request_with_local_feedback; [tests/test_output_controls.py:452](../tests/test_output_controls.py#L452) · test_capabilities_report_observed_output_support. Coverage signals inferred from test names: Success, Missing, Failure, Voice. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize endpoint unavailable, bounds, multiple monitors, brightness floor.
 
@@ -1082,7 +1082,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Windows endpoint audio and supported monitor controls. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Targets default playback or a selected compatible display. Settings affect the current user/device and may be limited by hardware. May change local state or save an artifact as described above.
 
-**Existing documentation.** [README exact mention](../README.md#L609).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L609).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_gemini.py:188](../tests/test_gemini.py#L188) · test_desktop_plan_preserves_whole_number_arguments_from_gemini_struct; [tests/test_output_controls.py:66](../tests/test_output_controls.py#L66) · test_schema_rejects_invalid_absolute_volume_before_dispatch; [tests/test_output_controls.py:82](../tests/test_output_controls.py#L82) · test_volume_boundaries_relative_defaults_and_readback; [tests/test_output_controls.py:105](../tests/test_output_controls.py#L105) · test_cancellation_during_output_probe_prevents_dispatch. Coverage signals inferred from test names: Invalid, Ambiguity, Denial, Cancellation, Failure, Workflow. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize endpoint unavailable, bounds, multiple monitors, brightness floor.
 
@@ -1115,7 +1115,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Windows endpoint audio and supported monitor controls. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Targets default playback or a selected compatible display. Settings affect the current user/device and may be limited by hardware. May change local state or save an artifact as described above.
 
-**Existing documentation.** [README exact mention](../README.md#L610).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L610).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_intent_router.py:217](../tests/test_intent_router.py#L217) · test_credible_close_scores_use_bounded_group_union; [tests/test_output_controls.py:82](../tests/test_output_controls.py#L82) · test_volume_boundaries_relative_defaults_and_readback; [tests/test_output_controls.py:127](../tests/test_output_controls.py#L127) · test_spoken_volume_variants_execute_the_default_decrease; [tests/test_output_controls.py:148](../tests/test_output_controls.py#L148) · test_spoken_volume_variants_still_require_direct_matching_evidence. Coverage signals inferred from test names: Ambiguity, Cancellation, Repeat, Voice, Workflow. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize endpoint unavailable, bounds, multiple monitors, brightness floor.
 
@@ -1147,7 +1147,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Windows endpoint audio and supported monitor controls. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Targets default playback or a selected compatible display. Settings affect the current user/device and may be limited by hardware. Local observation; results can contain private metadata.
 
-**Existing documentation.** [README exact mention](../README.md#L608).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L608).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_output_controls.py:90](../tests/test_output_controls.py#L90) · test_mute_unmute_operate_on_playback_without_adjusting_volume; [tests/test_system_tools.py:79](../tests/test_system_tools.py#L79) · test_agent_executes_three_system_tools_from_one_response. Coverage signals inferred from test names: none found. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize endpoint unavailable, bounds, multiple monitors, brightness floor.
 
@@ -1179,7 +1179,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Windows endpoint audio and supported monitor controls. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Targets default playback or a selected compatible display. Settings affect the current user/device and may be limited by hardware. May change local state or save an artifact as described above.
 
-**Existing documentation.** [README exact mention](../README.md#L608).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L608).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_output_controls.py:90](../tests/test_output_controls.py#L90) · test_mute_unmute_operate_on_playback_without_adjusting_volume; [tests/test_output_controls.py:105](../tests/test_output_controls.py#L105) · test_cancellation_during_output_probe_prevents_dispatch; [tests/test_output_controls.py:164](../tests/test_output_controls.py#L164) · test_permission_rejects_unauthorized_actions_or_parameters; [tests/test_output_controls.py:190](../tests/test_output_controls.py#L190) · test_missing_output_hardware_returns_structured_unsupported. Coverage signals inferred from test names: Success, Invalid, Missing, Denial, Cancellation, Failure, Voice. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize endpoint unavailable, bounds, multiple monitors, brightness floor.
 
@@ -1211,7 +1211,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Windows endpoint audio and supported monitor controls. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Targets default playback or a selected compatible display. Settings affect the current user/device and may be limited by hardware. May change local state or save an artifact as described above.
 
-**Existing documentation.** [README exact mention](../README.md#L608).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L608).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_output_controls.py:90](../tests/test_output_controls.py#L90) · test_mute_unmute_operate_on_playback_without_adjusting_volume; [tests/test_output_controls.py:308](../tests/test_output_controls.py#L308) · test_semantic_multi_action_output_plan_is_sequential_and_verified; [tests/test_system_tools.py:79](../tests/test_system_tools.py#L79) · test_agent_executes_three_system_tools_from_one_response. Coverage signals inferred from test names: Workflow. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize endpoint unavailable, bounds, multiple monitors, brightness floor.
 
@@ -1243,7 +1243,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Windows endpoint audio and supported monitor controls. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Targets default playback or a selected compatible display. Settings affect the current user/device and may be limited by hardware. Local observation; results can contain private metadata.
 
-**Existing documentation.** [README exact mention](../README.md#L611).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L611).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_output_controls.py:190](../tests/test_output_controls.py#L190) · test_missing_output_hardware_returns_structured_unsupported; [tests/test_output_controls.py:209](../tests/test_output_controls.py#L209) · test_display_choices_and_unsupported_monitor_are_reported_without_guessing; [tests/test_output_controls.py:227](../tests/test_output_controls.py#L227) · test_numbered_display_reordering_rejects_old_advertised_selection; [tests/test_output_controls.py:452](../tests/test_output_controls.py#L452) · test_capabilities_report_observed_output_support. Coverage signals inferred from test names: Success, Invalid, Missing, Denial, Failure. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize endpoint unavailable, bounds, multiple monitors, brightness floor.
 
@@ -1276,7 +1276,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Windows endpoint audio and supported monitor controls. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Targets default playback or a selected compatible display. Settings affect the current user/device and may be limited by hardware. May change local state or save an artifact as described above.
 
-**Existing documentation.** [README exact mention](../README.md#L612).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L612).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_intent_router.py:87](../tests/test_intent_router.py#L87) · test_multi_intent_combines_capabilities_and_limits_plan_action_enum; [tests/test_output_controls.py:105](../tests/test_output_controls.py#L105) · test_cancellation_during_output_probe_prevents_dispatch; [tests/test_output_controls.py:164](../tests/test_output_controls.py#L164) · test_permission_rejects_unauthorized_actions_or_parameters; [tests/test_output_controls.py:199](../tests/test_output_controls.py#L199) · test_brightness_floor_and_adjustment_clamp. Coverage signals inferred from test names: Invalid, Ambiguity, Denial, Cancellation, Failure, Voice, Workflow. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize endpoint unavailable, bounds, multiple monitors, brightness floor.
 
@@ -1312,7 +1312,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Windows endpoint audio and supported monitor controls. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Targets default playback or a selected compatible display. Settings affect the current user/device and may be limited by hardware. May change local state or save an artifact as described above.
 
-**Existing documentation.** [README exact mention](../README.md#L613).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L613).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_intent_router.py:217](../tests/test_intent_router.py#L217) · test_credible_close_scores_use_bounded_group_union; [tests/test_output_controls.py:199](../tests/test_output_controls.py#L199) · test_brightness_floor_and_adjustment_clamp; [tests/test_output_controls.py:271](../tests/test_output_controls.py#L271) · test_typed_and_voice_controls_use_one_request_with_local_feedback; [tests/test_output_controls.py:292](../tests/test_output_controls.py#L292) · test_semantic_output_paraphrases_use_same_local_tool_path. Coverage signals inferred from test names: Voice. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize endpoint unavailable, bounds, multiple monitors, brightness floor.
 
@@ -1359,7 +1359,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Bounded local paths and recent result context. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Search can be partial. Windows permissions, protected paths and unsupported formats can prevent traversal/opening. Open delegates to Windows. Local observation; results can contain private metadata.
 
-**Existing documentation.** [README exact mention](../README.md#L668).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L668).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_file_discovery.py:23](../tests/test_file_discovery.py#L23) · test_semantic_discovery_stays_local; [tests/test_file_discovery.py:41](../tests/test_file_discovery.py#L41) · test_rank_filters_size_dates_and_extension; [tests/test_file_discovery.py:61](../tests/test_file_discovery.py#L61) · test_pagination_and_bounded_inaccessible_scope; [tests/test_file_discovery.py:83](../tests/test_file_discovery.py#L83) · test_duplicate_names_clarify_then_select_second_locally. Coverage signals inferred from test names: Success, Invalid, Missing, Ambiguity, Denial, Approval, Cancellation, Failure, Repeat, Voice, Workflow. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize pagination, missing result, restricted path, unsupported extensions.
 
@@ -1400,7 +1400,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Bounded local paths and recent result context. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Search can be partial. Windows permissions, protected paths and unsupported formats can prevent traversal/opening. Open delegates to Windows. Local observation; results can contain private metadata.
 
-**Existing documentation.** [README exact mention](../README.md#L669).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L669).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_file_discovery.py:23](../tests/test_file_discovery.py#L23) · test_semantic_discovery_stays_local; [tests/test_file_discovery.py:397](../tests/test_file_discovery.py#L397) · test_polite_named_enclosing_folder_is_scoped_locally; [tests/test_file_discovery.py:423](../tests/test_file_discovery.py#L423) · test_legacy_can_you_open_it_binds_previous_folder; [tests/test_file_discovery.py:470](../tests/test_file_discovery.py#L470) · test_bad_enclosing_folder_scope_does_not_broaden_search. Coverage signals inferred from test names: none found. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize pagination, missing result, restricted path, unsupported extensions.
 
@@ -1437,7 +1437,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Bounded local paths and recent result context. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Search can be partial. Windows permissions, protected paths and unsupported formats can prevent traversal/opening. Open delegates to Windows. Local observation; results can contain private metadata.
 
-**Existing documentation.** [README exact mention](../README.md#L670).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L670).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_file_discovery.py:123](../tests/test_file_discovery.py#L123) · test_open_downloads_and_list_results_in_one_plan; [tests/test_file_discovery.py:154](../tests/test_file_discovery.py#L154) · test_unsafe_locations_fail_preflight; [tests/test_file_discovery.py:163](../tests/test_file_discovery.py#L163) · test_unmentioned_custom_directory_denied_even_without_request; [tests/test_file_discovery.py:290](../tests/test_file_discovery.py#L290) · test_lists_local_drives_without_scanning_them. Coverage signals inferred from test names: Invalid, Denial, Failure, Workflow. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize pagination, missing result, restricted path, unsupported extensions.
 
@@ -1469,7 +1469,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Bounded local paths and recent result context. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Search can be partial. Windows permissions, protected paths and unsupported formats can prevent traversal/opening. Open delegates to Windows. Local observation; results can contain private metadata.
 
-**Existing documentation.** [README exact mention](../README.md#L671).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L671).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_file_discovery.py:83](../tests/test_file_discovery.py#L83) · test_duplicate_names_clarify_then_select_second_locally; [tests/test_file_discovery.py:433](../tests/test_file_discovery.py#L433) · test_spoken_filename_location_and_metadata_followup_stay_local; [tests/test_system_tools.py:79](../tests/test_system_tools.py#L79) · test_agent_executes_three_system_tools_from_one_response. Coverage signals inferred from test names: Repeat, Voice. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize pagination, missing result, restricted path, unsupported extensions.
 
@@ -1514,7 +1514,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Bounded local paths and recent result context. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Search can be partial. Windows permissions, protected paths and unsupported formats can prevent traversal/opening. Open delegates to Windows. Local observation; results can contain private metadata.
 
-**Existing documentation.** [README exact mention](../README.md#L672).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L672).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_file_discovery.py:269](../tests/test_file_discovery.py#L269) · test_recent_files_and_followup_next_page_reuse_local_filters; [tests/test_file_discovery.py:373](../tests/test_file_discovery.py#L373) · test_latest_named_file_cannot_open_without_a_grounded_search_target; [tests/test_file_discovery.py:385](../tests/test_file_discovery.py#L385) · test_named_latest_request_does_not_reuse_unrelated_previous_page; [tests/test_system_tools.py:79](../tests/test_system_tools.py#L79) · test_agent_executes_three_system_tools_from_one_response. Coverage signals inferred from test names: none found. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize pagination, missing result, restricted path, unsupported extensions.
 
@@ -1546,7 +1546,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Bounded local paths and recent result context. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Search can be partial. Windows permissions, protected paths and unsupported formats can prevent traversal/opening. Open delegates to Windows. May change local state or save an artifact as described above.
 
-**Existing documentation.** [README exact mention](../README.md#L673).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L673).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_file_discovery.py:83](../tests/test_file_discovery.py#L83) · test_duplicate_names_clarify_then_select_second_locally; [tests/test_file_discovery.py:110](../tests/test_file_discovery.py#L110) · test_newest_file_resolves_locally_in_one_model_request; [tests/test_file_discovery.py:140](../tests/test_file_discovery.py#L140) · test_never_shell_opens_executable_scripts_or_disguised_binary; [tests/test_file_discovery.py:215](../tests/test_file_discovery.py#L215) · test_scope_and_current_selection_are_required. Coverage signals inferred from test names: Success, Invalid, Missing, Ambiguity, Denial, Cancellation, Repeat, Voice, Workflow. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize pagination, missing result, restricted path, unsupported extensions.
 
@@ -1579,7 +1579,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Bounded local paths and recent result context. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Search can be partial. Windows permissions, protected paths and unsupported formats can prevent traversal/opening. Open delegates to Windows. May change local state or save an artifact as described above.
 
-**Existing documentation.** [README exact mention](../README.md#L674).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L674).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_file_discovery.py:123](../tests/test_file_discovery.py#L123) · test_open_downloads_and_list_results_in_one_plan; [tests/test_file_discovery.py:299](../tests/test_file_discovery.py#L299) · test_open_folder_allows_a_quoted_literal_path; [tests/test_file_discovery.py:308](../tests/test_file_discovery.py#L308) · test_open_folder_deduplicates_known_folder_and_explicit_path; [tests/test_file_discovery.py:361](../tests/test_file_discovery.py#L361) · test_multiaction_preflight_rejects_search_scope_mismatch. Coverage signals inferred from test names: Invalid, Denial, Repeat, Workflow. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize pagination, missing result, restricted path, unsupported extensions.
 
@@ -1613,7 +1613,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Recent result selection, local destination and filesystem access. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Mutates local files and folders. Only explicitly authorized replacement is eligible. Moves are same-volume and deletion uses the Recycle Bin. May change local state or save an artifact as described above.
 
-**Existing documentation.** [README exact mention](../README.md#L720).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L720).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_file_management.py:58](../tests/test_file_management.py#L58) · test_create_in_currently_named_location; [tests/test_file_management.py:268](../tests/test_file_management.py#L268) · test_mutation_schema_hides_local_results_and_requires_semantic_grant; [tests/test_file_management.py:469](../tests/test_file_management.py#L469) · test_can_clarify_an_extension_without_guessing_or_duplicating_file; [tests/test_system_tools.py:79](../tests/test_system_tools.py#L79) · test_agent_executes_three_system_tools_from_one_response. Coverage signals inferred from test names: none found. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize stale target, existing destination, cross-volume move, deny and cancel in fixtures.
 
@@ -1647,7 +1647,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Recent result selection, local destination and filesystem access. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Mutates local files and folders. Only explicitly authorized replacement is eligible. Moves are same-volume and deletion uses the Recycle Bin. May change local state or save an artifact as described above.
 
-**Existing documentation.** [README exact mention](../README.md#L721).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L721).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_file_management.py:58](../tests/test_file_management.py#L58) · test_create_in_currently_named_location; [tests/test_file_management.py:83](../tests/test_file_management.py#L83) · test_invalid_or_unrequested_creation_is_denied; [tests/test_file_management.py:107](../tests/test_file_management.py#L107) · test_create_then_rename_uses_verified_result_and_clear_preview; [tests/test_file_management.py:255](../tests/test_file_management.py#L255) · test_denied_plan_does_not_dispatch_independent_later_mutation. Coverage signals inferred from test names: Invalid, Denial, Cancellation, Workflow. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize stale target, existing destination, cross-volume move, deny and cancel in fixtures.
 
@@ -1684,7 +1684,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Recent result selection, local destination and filesystem access. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Mutates local files and folders. Only explicitly authorized replacement is eligible. Moves are same-volume and deletion uses the Recycle Bin. May change local state or save an artifact as described above.
 
-**Existing documentation.** [README exact mention](../README.md#L722).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L722).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_file_management.py:92](../tests/test_file_management.py#L92) · test_discovery_then_copy_uses_one_model_request_and_no_confirmation; [tests/test_file_management.py:181](../tests/test_file_management.py#L181) · test_copy_collision_requires_explicit_overwrite_and_preserves_old_file; [tests/test_file_management.py:201](../tests/test_file_management.py#L201) · test_protected_descendants_block_folder_copy; [tests/test_file_management.py:214](../tests/test_file_management.py#L214) · test_folder_copy_preserves_tree_and_stops_at_existing_folder. Coverage signals inferred from test names: Denial, Approval, Cancellation, Failure, Workflow. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize stale target, existing destination, cross-volume move, deny and cancel in fixtures.
 
@@ -1724,7 +1724,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Recent result selection, local destination and filesystem access. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Mutates local files and folders. Only explicitly authorized replacement is eligible. Moves are same-volume and deletion uses the Recycle Bin. May change local state or save an artifact as described above.
 
-**Existing documentation.** [README exact mention](../README.md#L723).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L723).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_file_management.py:127](../tests/test_file_management.py#L127) · test_named_destination_moves_explicit_pdf_group; [tests/test_system_tools.py:79](../tests/test_system_tools.py#L79) · test_agent_executes_three_system_tools_from_one_response. Coverage signals inferred from test names: none found. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize stale target, existing destination, cross-volume move, deny and cancel in fixtures.
 
@@ -1763,7 +1763,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Recent result selection, local destination and filesystem access. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Mutates local files and folders. Only explicitly authorized replacement is eligible. Moves are same-volume and deletion uses the Recycle Bin. May change local state or save an artifact as described above.
 
-**Existing documentation.** [README exact mention](../README.md#L724).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L724).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_file_management.py:107](../tests/test_file_management.py#L107) · test_create_then_rename_uses_verified_result_and_clear_preview; [tests/test_file_management.py:229](../tests/test_file_management.py#L229) · test_cancel_after_confirmation_leaves_source_intact; [tests/test_file_management.py:350](../tests/test_file_management.py#L350) · test_result_type_must_match_the_requested_folder; [tests/test_system_tools.py:79](../tests/test_system_tools.py#L79) · test_agent_executes_three_system_tools_from_one_response. Coverage signals inferred from test names: Approval, Cancellation. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize stale target, existing destination, cross-volume move, deny and cancel in fixtures.
 
@@ -1801,7 +1801,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Recent result selection, local destination and filesystem access. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Mutates local files and folders. Only explicitly authorized replacement is eligible. Moves are same-volume and deletion uses the Recycle Bin. May change local state or save an artifact as described above.
 
-**Existing documentation.** [README exact mention](../README.md#L725).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L725).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_file_management.py:146](../tests/test_file_management.py#L146) · test_recycle_requires_confirmation_and_never_unlinks_directly; [tests/test_file_management.py:163](../tests/test_file_management.py#L163) · test_voice_defers_sensitive_mutation_with_local_preview; [tests/test_file_management.py:255](../tests/test_file_management.py#L255) · test_denied_plan_does_not_dispatch_independent_later_mutation; [tests/test_file_management.py:268](../tests/test_file_management.py#L268) · test_mutation_schema_hides_local_results_and_requires_semantic_grant. Coverage signals inferred from test names: Denial, Approval, Voice, Workflow. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize stale target, existing destination, cross-volume move, deny and cancel in fixtures.
 
@@ -2314,7 +2314,7 @@ Additional properties `false`.
 
 **Failures, limitations and side effects.** Windows platform and native feature probes. Invalid schema, unavailable targets or prerequisites, and rejected permissions may stop execution. Availability is host-specific and reflects current prerequisites. Local observation; results can contain private metadata.
 
-**Existing documentation.** [README exact mention](../README.md#L426).
+**Existing documentation.** [README exact mention](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L426).
 
 **Tests.** Shared mocked dispatch contract covers valid dispatch, unexpected arguments and pre-dispatch cancellation for this registration. It checks missing evidence for guarded tools, typed approval and voice deferral for static confirm tools, and duplicate attempts for registered mutable levels. Domain cases follow. [tests/test_application_tools.py:195](../tests/test_application_tools.py#L195) · test_capabilities_reflect_discovery_and_observed_launch; [tests/test_conversation_context.py:155](../tests/test_conversation_context.py#L155) · test_large_tool_projection_keeps_all_statuses_and_reasons_and_leaves_original_intact; [tests/test_file_discovery.py:61](../tests/test_file_discovery.py#L61) · test_pagination_and_bounded_inaccessible_scope; [tests/test_output_controls.py:452](../tests/test_output_controls.py#L452) · test_capabilities_report_observed_output_support. Coverage signals inferred from test names: none found. These signals do not establish individual assertions. Missing required fields, ambiguity, rejected confirmation, handler failure and workflow-specific behavior remain UNVERIFIED unless asserted by the cited domain cases. Prioritize missing dependencies or interactive desktop.
 
@@ -2643,14 +2643,14 @@ Confirmed scope constraints include network dependence for conversation and STT,
 | DOC-13 | P2 | README provider descriptions | Model availability and free eligibility are account dependent | [neon/llm/router.py:1](../neon/llm/router.py#L1) | Label runtime settings and account evidence explicitly | USER_MANUAL.md |
 | DOC-14 | P2 | Release documentation | Current release scope and historical acceptance are interleaved | [tests/test_credential_normalization.py:1](../tests/test_credential_normalization.py#L1) | Record tagged baselines and acceptance limits | CHANGELOG.md |
 | DOC-17 | P2 | Root project guidance | No tracked security reporting policy | [neon/security/permissions.py:1](../neon/security/permissions.py#L1) | Document maintainer-approved reporting and handling | SECURITY.md |
-| DOC-15 | P3 | README layout | Setup, manual verification and troubleshooting are repeated | [README.md:1](../README.md#L1) | Consolidate future guidance in standalone manual | USER_MANUAL.md |
+| DOC-15 | P3 | README layout | Setup, manual verification and troubleshooting are repeated | [README.md:1](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L1) | Consolidate future guidance in standalone manual | USER_MANUAL.md |
 | DOC-16 | P3 | README naming | Users need both goals and exact registered names | [neon/tools/registry.py:1](../neon/tools/registry.py#L1) | Add task index and exact identifiers in reference | COMMAND_REFERENCE.md |
 
 ## Source evidence ledger
 
 References link to definitions, registrations, configuration fields and test functions. Repeated references are consolidated here.
 
-- [README.md:1](../README.md#L1)
+- [README.md:1](https://github.com/Ajay-Kote/Neon-Ai/blob/6eee766728e63a017585e16746a5bd1a6d8ea053/README.md#L1)
 - [main.py:93](../main.py#L93)
 - [neon/core/agent.py:1](../neon/core/agent.py#L1)
 - [neon/core/agent.py:162](../neon/core/agent.py#L162)
