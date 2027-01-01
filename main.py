@@ -20,6 +20,8 @@ from neon.desktop.windows.feedback import format_window_outcomes
 from neon.llm.base import FALLBACK_ERRORS, ProviderError
 from neon.llm.router import LLMRouter, RoutedProvider
 from neon.llm.voice_budget import voice_request_budget
+from neon.memory.cli import handle_memory_command
+from neon.memory.store import default_store
 from neon.security.permissions import PermissionPolicy
 from neon.tools.builtin import create_tool_registry
 from neon.tools.execution import JsonlToolAudit, ToolExecutor
@@ -41,6 +43,7 @@ HELP = """\
 /auto off         Disable automatic fallback for this session
 /status           Show the model and fallback configuration
 /tools            List local tools and their permissions
+/memory help      Manage explicit opt-in local memory
 /voice status     Show microphone configuration and activation state
 /voice devices    List input devices
 /voice start      Start voice mode and listen for the first question
@@ -294,6 +297,7 @@ def main(argv: list[str] | None = None) -> int:
             console.print("NEON is ready. Type /help for commands.", style="bold cyan")
             if args.voice:
                 voice.handle("start")
+            memory = default_store()
             while True:
                 text = voice.read_input()
                 if not text:
@@ -334,6 +338,8 @@ def main(argv: list[str] | None = None) -> int:
                             if capacity.reasons:
                                 wait = f" · estimated recovery {ceil(capacity.recovery_seconds)} s" if capacity.recovery_seconds else ""
                                 console.print(f"  Local limits · {', '.join(capacity.reasons)}{wait}", markup=False)
+                elif text == "/memory" or text.startswith("/memory "):
+                    console.print(handle_memory_command(text, memory), markup=False, highlight=False)
                 elif text == "/tools":
                     for tool in registry.discover():
                         state = "" if tool.enabled else " (disabled)"

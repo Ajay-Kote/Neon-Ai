@@ -34,7 +34,7 @@ Passing mocks alone do not establish a Windows hardware or live-provider result.
 | 4C–D | Vision — guarded interaction and recovery | Implement single-app UI fixture using verified identity, preview and existing permission gate; independently verify outcomes and fail closed on focus drift. | Planned; do not enable arbitrary coordinate clicks. |
 | 5 | Communication & Applications | Start with one read-only official connector and explicit account scope; draft preview then exact recipient-bound typed approval, idempotency and reconciliation. Test fixtures with expired credentials, wrong account and duplicate requests. Add calendar/media independently. | Planned; real account setup not available in this environment. |
 | 6 | Browser & Internet Agent | Isolated read-only browser research with source provenance; hostile content cannot grant authority. Preview forms, enforce origin and destination, protect submissions and downloads with approval. | Planned. |
-| 7 | Personal Memory | Consent-scoped local SQLite preferences first; separate retrieval/data provenance, explicit export/correction/deletion and retention; optional document/RAG ingestion after privacy tests. | Planned. |
+| 7 | Personal Memory | Consent-scoped local SQLite preferences first; separate retrieval/data provenance, explicit export/correction/deletion and retention; optional document/RAG ingestion after privacy tests. | Explicit consent-scoped store and typed administration implemented (Phase 7A preview); AI retrieval and document ingestion planned. |
 | 8 | Coding & Autonomous Agents | Read-only selected workspace review; isolated patch/test workflow, command allowlists, cancellation and Git diff; bound external writes and delegation. | Planned. |
 | 9 | Proactive Intelligence | Durable dry-run scheduled jobs with timezone, restart and duplicate safeguards; add opted-in notifications then safe read-only integrations. | Planned. |
 | 10 | UI, Security & Deployment | Accessible Windows shell/tray, visible approvals and emergency stop; packaging/installer, secure credential storage, upgrades/rollback and release qualification. Android companion is optional, separate scope. | Planned. |
@@ -105,6 +105,37 @@ topologies, elevated apps, real Windows OCR installation, DPI and protected
 content need interactive qualification. General visual interpretation and
 cloud vision are deliberately not enabled in this slice.
 
+### Phase 7A preview: local memory administration
+
+This independent slice makes no changes to the provider request, conversation
+history, tool registry or speech pipeline. It does not learn automatically,
+search documents, retrieve memories for chat, or infer facts about the user.
+
+- Type `/memory help` to inspect all local administrative commands.
+- `/memory enable` explicitly opts in. Nothing is created before enabling.
+- `/memory set project neon Building a Windows assistant` adds one entry.
+  Allowed categories are preference, project and routine. Reusing a key
+  replaces the entry and renews its 90-day retention.
+- `/memory list` and `/memory export` display local text/JSON only. No provider
+  or TTS receives the entries.
+- `/memory forget neon` deletes one entry. `/memory clear confirm` deletes all
+  entries. `/memory disable` stops additions and replacements without deleting
+  existing entries; inspection and deletion remain available.
+- The SQLite database lives at `~/.neon/memory.sqlite3` (the signed-in OS
+  user's home directory). It is plain text, **not encrypted**. Never store
+  passwords, API keys or sensitive data. The secret-label filter is only a
+  precaution and does not detect all secret values. There is no backup
+  management or promise of secure physical erasure.
+- The store rejects linked locations, validates private POSIX mode/ownership
+  and uses parameterized SQL with a 256-entry limit. Windows permissions
+  depend on the user's inherited home-directory ACL; real device validation
+  and encryption remain open. Expired rows are removed on access, not by a
+  background service.
+
+This slice intentionally precedes the remaining browser and communication
+work to permit offline progress without user credentials or device access.
+Full memory retrieval, per-source consent and RAG remain unimplemented.
+
 ## Evidence and blockers
 
 - Base offline suite after fitting the Python 3.12 environment's SOCKS proxy
@@ -113,14 +144,19 @@ cloud vision are deliberately not enabled in this slice.
   the real shared agent and executor, synthetic Windows capture adapters, and
   a real local Tesseract process against a disposable bitmap. They do not
   send live provider requests.
-- Final local regression: **1,375 passed, 4 skipped, 0 failed** (Python 3.12, Linux). Three skipped tests require native Windows drive-letter paths and one requires optional pinned intent model assets. Tool inventory: **65 tools, 4 workflows**, matches snapshot. Dependency check and Git diff checks passed. Windows CI is intended to run
-  the Windows-specific path tests without requiring the maintainer's laptop.
+- Initial vision/stabilization regression: **1,375 passed, 4 skipped, 0 failed** (Python 3.12, Linux). Three skipped tests require native Windows drive-letter paths and one requires optional pinned intent model assets. Tool inventory: **65 tools, 4 workflows**, matches snapshot. Dependency check and Git diff checks passed. The first branch revision passed both Windows and Linux GitHub Actions
+  jobs (run 53179893405).
+- Phase 7A adds 20 memory tests, including consent, retention, limits,
+  deletion, literal SQL-like input, link/permission rejection and a mocked
+  CLI provider-isolation test. Latest local suite: **1,395 passed, 4 skipped,
+  0 failed**. The only warning is a dependency pytest alias deprecation.
+  Re-run GitHub CI against this revision before release.
 - No user laptop, microphone, display, live chat credentials or external
   app accounts are available here. Do not describe live acceptance as passed.
 
 ### Release gate
 
-- [ ] Windows CI full suite passes.
+- [x] Windows CI full suite passes for the initial observation/stabilization revision; rerun after each new commit.
 - [ ] Interactive Windows Phase 3/4 capture, DPI, window and voice acceptance recorded.
 - [ ] Live provider natural-language regression evidence recorded.
 - [ ] Remaining Phase 4 grounding, verified interaction and recovery implemented.
