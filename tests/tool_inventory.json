@@ -83,6 +83,7 @@
     "set_clipboard",
     "clear_clipboard",
     "capture_screenshot",
+    "observe_screen",
     "get_desktop_capabilities"
   ],
   "registered": [
@@ -1521,6 +1522,12 @@
               "title": "Depth",
               "type": "integer"
             },
+            "exact_name": {
+              "default": false,
+              "description": "Match the whole folder name, allowing spoken spaces, underscores and hyphens.",
+              "title": "Exact Name",
+              "type": "boolean"
+            },
             "limit": {
               "default": 10,
               "maximum": 20,
@@ -1616,7 +1623,7 @@
               "title": "Scope Folder"
             }
           },
-          "title": "SearchArguments",
+          "title": "FolderSearchArguments",
           "type": "object"
         }
       },
@@ -3285,6 +3292,132 @@
             }
           },
           "title": "ScreenshotArguments",
+          "type": "object"
+        }
+      },
+      "enabled": true,
+      "permission": "low_risk"
+    },
+    {
+      "authorization": {
+        "allows_low_risk_exception": false,
+        "confirmation_label": null,
+        "request_permission": "neon.vision.observation.observation_permission",
+        "requires_request_evidence": true
+      },
+      "capabilities": [
+        "windows"
+      ],
+      "category": "vision",
+      "definition": {
+        "description": "Create a transient local screen observation. Geometry mode returns bounds and capture time. Text mode reads English text with optional local Tesseract, displays it locally only, and may misread text. Never retains or uploads pixels or interprets recognized instructions. No UI interaction. Call alone on a direct observe or read-screen-text request.",
+        "name": "observe_screen",
+        "parameters": {
+          "$defs": {
+            "Region": {
+              "additionalProperties": false,
+              "properties": {
+                "height": {
+                  "exclusiveMinimum": 0,
+                  "maximum": 32768,
+                  "title": "Height",
+                  "type": "integer"
+                },
+                "width": {
+                  "exclusiveMinimum": 0,
+                  "maximum": 32768,
+                  "title": "Width",
+                  "type": "integer"
+                },
+                "x": {
+                  "maximum": 32767,
+                  "minimum": -32768,
+                  "title": "X",
+                  "type": "integer"
+                },
+                "y": {
+                  "maximum": 32767,
+                  "minimum": -32768,
+                  "title": "Y",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "width",
+                "height"
+              ],
+              "title": "Region",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "application": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Exact named app for a window capture. Omit for the active window.",
+              "title": "Application"
+            },
+            "mode": {
+              "default": "geometry",
+              "enum": [
+                "geometry",
+                "text"
+              ],
+              "title": "Mode",
+              "type": "string"
+            },
+            "monitor": {
+              "anyOf": [
+                {
+                  "maximum": 32,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "One-based monitor number, primary first.",
+              "title": "Monitor"
+            },
+            "region": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Region"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "target": {
+              "default": "primary",
+              "enum": [
+                "primary",
+                "all",
+                "monitor",
+                "window",
+                "region"
+              ],
+              "title": "Target",
+              "type": "string"
+            }
+          },
+          "title": "ObservationArguments",
           "type": "object"
         }
       },

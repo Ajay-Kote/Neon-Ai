@@ -58,7 +58,7 @@ def test_rank_filters_size_dates_and_extension(host):
     assert "Java helper.java" in reply.user_text
 
 
-def test_pagination_and_bounded_inaccessible_scope(host):
+def test_pagination_and_bounded_inaccessible_scope(host, monkeypatch):
     folders, _, inaccessible, visits = host
     put(folders["downloads"], "a.txt")
     put(folders["downloads"], "b.txt")
@@ -76,6 +76,11 @@ def test_pagination_and_bounded_inaccessible_scope(host):
     limited.respond("Search Downloads files")
     bounded = limited.last_tool_results[0].value
     assert bounded["incomplete"] and len(bounded["items"]) <= 1
+    from neon.desktop import capabilities, platform
+    ready = platform.Probe("available", "fixture")
+    monkeypatch.setattr(capabilities, "detect_platform", lambda: platform.PlatformReport(
+        "win32", True, 26100, ready, ready, {}, {},
+    ))
     capability = executor.execute(ToolCall(name="get_desktop_capabilities")).value
     assert capability["capabilities"]["file_discovery"]["status"] == "implemented_available"
 
@@ -160,6 +165,7 @@ def test_unsafe_locations_fail_preflight(host, path):
     assert audit.call_args_list[-1].args[1] == "denied"
 
 
+@pytest.mark.skipif(os.name != "nt", reason="Fixture requires a real Windows drive-letter path.")
 def test_unmentioned_custom_directory_denied_even_without_request(host):
     folders, _, _, visits = host
     location = str(folders["desktop"])
@@ -296,6 +302,7 @@ def test_lists_local_drives_without_scanning_them(host):
     assert visits == [root]
 
 
+@pytest.mark.skipif(os.name != "nt", reason="Fixture requires a real Windows drive-letter path.")
 def test_open_folder_allows_a_quoted_literal_path(host):
     folders, shell, _, _ = host
     destination = folders["downloads"] / "two words"
@@ -305,6 +312,7 @@ def test_open_folder_allows_a_quoted_literal_path(host):
     shell.assert_called_once_with(destination, True)
 
 
+@pytest.mark.skipif(os.name != "nt", reason="Fixture requires a real Windows drive-letter path.")
 def test_open_folder_deduplicates_known_folder_and_explicit_path(host):
     folders, shell, _, _ = host
     destination = folders["downloads"]

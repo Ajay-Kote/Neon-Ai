@@ -30,6 +30,7 @@ from neon.desktop.applications.feedback import (
     format_application_resolution,
 )
 from neon.desktop.filesystem.workflow import FilePage, bind_file_target, validate_file_plan
+from neon.desktop.filesystem.resolution import expand_named_folder_plan
 from neon.desktop.filesystem.discovery import CREATES, FILE_CHANGES, FILE_OPENS, FILE_SEARCHES, FILE_TOOLS, RESULT_LIFETIME, folder_scope_authorized, location_authorized
 from neon.desktop.output.controls import BRIGHTNESS_TOOLS, OUTPUT_TOOLS, OUTPUT_WRITES, VOLUME_TOOLS, requested_output
 from neon.desktop.output.feedback import output_preview
@@ -64,6 +65,7 @@ from neon.tools.reading_intent import READING_TOOLS, reading_intent
 from neon.tools.readings import format_readings, format_spoken_readings, reading_language
 from neon.utils.timing import active_trace, measure, note
 from neon.voice.tts.language import query_language
+from neon.vision.observation import OBSERVE_SCREEN, format_observation, requested_observation
 
 MAX_TOOL_ROUNDS = 4
 MAX_TOOL_CALLS = 8
@@ -222,6 +224,18 @@ class NeonAgent:
                     action_feedback=action_feedback, expected_id=choice.app_id,
                 )
                 response = LLMResponse(text=reply)
+            elif (text_stream is None and self._executor is not None
+                  and (observation := requested_observation(text)) is not None
+                  and (tool := self._executor.registry.get(OBSERVE_SCREEN)) is not None
+                  and tool.enabled and tool.permission is not PermissionLevel.BLOCKED):
+                result = self._execute(
+                    ToolCall(name=OBSERVE_SCREEN, arguments=observation.model_dump(mode="json")),
+                    ToolAuditContext(turn_id, None, None, None, "local_observation"),
+                    current_results, attempted_actions=set(), check_cancelled=check_cancelled,
+                    request_text=text, voice_turn=voice_turn,
+                )
+                displayed, spoken = format_observation(result, text)
+                response = LLMResponse(text=spoken, presentation=displayed, spoken_presentation=spoken)
             else:
                 response = self._generate(
                     (*history, message), current_results, turn_id, required, instruction,
@@ -273,7 +287,11 @@ class NeonAgent:
 
     def _record_turn_results(self, current_results: list[ToolResult]) -> dict[str, ToolResult]:
         if current_results:
-            self._last_tool_results = tuple(current_results)
+            self._last_tool_results = tuple(
+                result.model_copy(update={"value": {k: v for k, v in result.value.items() if k != "ocr_text"}})
+                if result.name == OBSERVE_SCREEN and isinstance(result.value, dict) else result
+                for result in current_results
+            )
         completed_outputs = [result for result in current_results
                              if result.ok and result.name in {"set_volume", "adjust_volume", "set_brightness", "adjust_brightness"}]
         mutations = [result for result in current_results if result.name in _MUTATING]
@@ -543,8 +561,19 @@ class NeonAgent:
                         call = call.model_copy(update={
                             "arguments": {**args, "location": "personal", "scope_folder": scope},
                         })
+                if (call.name in {"open_folder", "list_directory"} and isinstance(scope, str)
+                        and scope != scope.casefold()
+                        and scope.casefold() in {"desktop", "downloads", "documents", "pictures", "videos", "music", "drives"}
+                        and location_authorized(scope.casefold(), user_text, single=True,
+                                                allow_drives=call.name == "list_directory")):
+                    call = call.model_copy(update={"arguments": {**args, "location": scope.casefold()}})
                 normalized_calls.append(call)
-            response = response.model_copy(update={"tool_calls": tuple(normalized_calls)})
+            normalized_calls = tuple(normalized_calls)
+            if round_index == 0:
+                resolved = expand_named_folder_plan(normalized_calls, user_text, advertised)
+                if len(resolved) <= calls_remaining:
+                    normalized_calls = resolved
+            response = response.model_copy(update={"tool_calls": normalized_calls})
             tool_names = {call.name for call in response.tool_calls}
             if file_clarification is not None and monotonic() >= file_clarification[0]:
                 file_clarification = None
@@ -620,6 +649,22 @@ class NeonAgent:
                 OPEN_APPLICATION.name: OpenApplicationIntent, MANAGE_WINDOW.name: ManageWindowIntent,
                 RESTORE_PREVIOUS.name: RestorePreviousIntent,
             }, contextual_output=contextual_output, contextual_window=contextual_window)
+            if OBSERVE_SCREEN in tool_names:
+                # Never feed observation metadata or pixels back to a model.
+                # A direct single-call observation is all that Phase 4A allows.
+                calls = response.tool_calls
+                if round_index != 0 or structured or len(calls) != 1 or OBSERVE_SCREEN not in advertised:
+                    executor.audit_rejected_plan(calls, context=context)
+                    result = ToolResult(name=OBSERVE_SCREEN, ok=False, status="permission_denied")
+                else:
+                    result = self._execute(
+                        calls[0], context, current_results, attempted_actions=attempted_actions,
+                        check_cancelled=check_cancelled, request_text=user_text, voice_turn=voice_turn,
+                    )
+                    if result.status == "cancelled" and check_cancelled is not None:
+                        check_cancelled()
+                displayed, spoken = format_observation(result, user_text)
+                return LLMResponse(text=spoken, presentation=displayed, spoken_presentation=spoken)
             if SCREENSHOT_TOOL in tool_names:
                 calls = response.tool_calls
                 app = screenshot_launch_target(user_text)
@@ -733,7 +778,7 @@ class NeonAgent:
                     })
                 if file_calls:
                     self._file_page = file_page
-                    return LLMResponse(text="What would you like help with?")
+                    return LLMResponse(text="Please specify the file or folder name and the action you want me to take.")
                 return response.model_copy(update={
                     "text": reading_language(user_text)(
                         ("I couldn't identify the requested window action and target."

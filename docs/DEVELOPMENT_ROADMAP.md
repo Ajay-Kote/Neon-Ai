@@ -2,6 +2,11 @@
 
 Baseline v0.3.0 · main · 6eee766728e63a017585e16746a5bd1a6d8ea053
 
+For work after this historical baseline, see the
+[development continuation and acceptance ledger](AUTONOMOUS_DEVELOPMENT.md).
+It tracks implementation and qualification separately without rewriting the
+original roadmap or release evidence.
+
 ## Contents
 
 1. [Vision and status](#vision-and-status)

@@ -95,6 +95,21 @@ class SearchArguments(PageArguments):
         return self
 
 
+def spoken_folder_key(name: str) -> str:
+    """Compare a spoken folder name without changing its real filesystem spelling."""
+    return re.sub(r"[ _-]+", "", unicodedata.normalize("NFKC", name).casefold())
+
+
+class FolderSearchArguments(SearchArguments):
+    exact_name: bool = Field(default=False, description="Match the whole folder name, allowing spoken spaces, underscores and hyphens.")
+
+    @model_validator(mode="after")
+    def exact_requires_query(self):
+        if self.exact_name and (not self.query or not spoken_folder_key(self.query)):
+            raise ValueError("A whole folder name is required.")
+        return self
+
+
 class FileSearchArguments(SearchArguments):
     extensions: list[str] = Field(default_factory=list, max_length=8, description="File suffixes such as pdf or java, without a dot.")
     file_type: Literal["document", "spreadsheet", "presentation", "image", "audio", "video", "code", "archive"] | None = None
@@ -303,6 +318,13 @@ class FileDiscovery:
             raise ToolActionError("That result changed or is no longer available. Search again.", status="invalid_parameters")
 
     @staticmethod
+    def _modified_timestamp(metadata: os.stat_result) -> str | None:
+        try:
+            return datetime.fromtimestamp(metadata.st_mtime).isoformat(timespec="seconds")
+        except (OverflowError, OSError, ValueError):
+            return None
+
+    @staticmethod
     def _public(item: FileItem, identifier: str | None = None) -> dict:
         return {
             "item_id": identifier,
@@ -311,7 +333,7 @@ class FileDiscovery:
             "relative_path": _safe_label(str(item.path.relative_to(item.scope))),
             "kind": "folder" if item.folder else "file",
             "size_bytes": None if item.folder else item.metadata.st_size,
-            "modified": datetime.fromtimestamp(item.metadata.st_mtime).isoformat(timespec="seconds"),
+            "modified": FileDiscovery._modified_timestamp(item.metadata),
         }
 
     def _walk(self, roots: list[tuple[str, Path]], depth: int, state: dict) -> Iterator[FileItem]:
@@ -360,7 +382,7 @@ class FileDiscovery:
 
     def _page(self, roots: list[tuple[str, Path]], *, limit: int, offset: int, depth: int, order: str,
               query: str | None = None, folders: bool | None = None, extensions=(), file_type=None,
-              min_bytes=None, max_bytes=None, modified_after=None, modified_before=None, exact_folder_name=False) -> dict:
+              min_bytes=None, max_bytes=None, modified_after=None, modified_before=None, exact_folder_name=False, exact_name=False) -> dict:
         after = date.fromisoformat(modified_after) if modified_after else None
         before = date.fromisoformat(modified_before) if modified_before else None
         suffixes = {suffix.casefold().lstrip(".") for suffix in extensions}
@@ -380,7 +402,10 @@ class FileDiscovery:
                 stem = unicodedata.normalize("NFKC", item.path.stem).casefold()
                 if exact_folder_name and name != unicodedata.normalize("NFKC", query or "").casefold():
                     continue
-                if not all(term in name for term in terms):
+                if exact_name:
+                    if spoken_folder_key(name) != spoken_folder_key(query or ""):
+                        continue
+                elif not all(term in name for term in terms):
                     continue
                 suffix = item.path.suffix.casefold().lstrip(".")
                 if (suffixes and suffix not in suffixes) or (file_type and suffix not in FILE_TYPES[file_type]):
@@ -388,7 +413,13 @@ class FileDiscovery:
                 metadata = item.metadata
                 if (min_bytes is not None and metadata.st_size < min_bytes) or (max_bytes is not None and metadata.st_size > max_bytes):
                     continue
-                modified = datetime.fromtimestamp(metadata.st_mtime).date()
+                try:
+                    modified = datetime.fromtimestamp(metadata.st_mtime).date()
+                except (OverflowError, OSError, ValueError):
+                    modified = None
+                if modified is None and (after is not None or before is not None):
+                    state["skipped"] += 1
+                    continue
                 if (after is not None and modified < after) or (before is not None and modified >= before):
                     continue
                 matched_paths.add(item.path)
@@ -547,6 +578,8 @@ class FileDiscovery:
     def permission(self, name: str, args: BaseModel, text: str, semantic: bool):
         location = getattr(args, "location", None)
         item_id = getattr(args, "item_id", None)
+        if getattr(args, "exact_name", False) and not folder_scope_authorized(getattr(args, "query", None), text):
+            return PermissionLevel.BLOCKED, None
         if not folder_scope_authorized(getattr(args, "scope_folder", None), text):
             return PermissionLevel.BLOCKED, None
         if location is not None and item_id is not None:
@@ -567,7 +600,7 @@ def register_file_tools(registry, entries: int, seconds: float) -> FileDiscovery
     service = FileDiscovery(entries, seconds)
     for name, schema, handler, description in (
         ("search_files", FileSearchArguments, partial(service.search, "search_files"), "Search file names and metadata in bounded local folders."),
-        ("search_folders", SearchArguments, partial(service.search, "search_folders"), "Search folder names in bounded local folders."),
+        ("search_folders", FolderSearchArguments, partial(service.search, "search_folders"), "Search folder names in bounded local folders."),
         ("list_directory", ListArguments, service.list_directory, "List one known or user-named local directory, or select a recent folder result."),
         ("get_file_info", ItemArguments, service.info, "Read metadata for a result selected by the user from a recent local search."),
         ("get_recent_files", FileSearchArguments, partial(service.search, "get_recent_files"), "Find recently modified local files, newest first."),

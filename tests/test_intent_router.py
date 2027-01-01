@@ -52,9 +52,9 @@ def test_observe_keeps_full_registry_and_logs_only_scores_and_counts():
     router = intent(scores(conversation=.94), mode="observe", observer=report)
     agent, provider, _ = agent_for(router)
     agent.respond("My private greeting.")
-    assert len(offered(provider)) == 67
+    assert len(offered(provider)) == 68
     record = report.call_args.args[0]
-    assert record["selected_tool_count"] == 0 and record["offered_tool_count"] == 67
+    assert record["selected_tool_count"] == 0 and record["offered_tool_count"] == 68
     assert "private greeting" not in json.dumps(record)
 
 
@@ -111,7 +111,7 @@ def test_uncertain_request_and_model_unavailability_preserve_full_tools(tmp_path
                    IntentRouter(tmp_path / "missing", mode="active")):
         agent, provider, _ = agent_for(router)
         agent.respond("Can you do that thing again?")
-        assert len(offered(provider)) == 67
+        assert len(offered(provider)) == 68
 
 
 def test_inference_failure_broadens_without_reloading_exemplar_cache():

@@ -185,7 +185,7 @@ def test_groq_typed_turn_limits_only_unambiguous_payloads(monkeypatch, prompt, n
             with pytest.raises(ProviderError, match="configured Groq route cannot accept"):
                 agent.respond(prompt)
             assert len(requests) == 1
-            assert len(requests[0]["tools"]) == 67
+            assert len(requests[0]["tools"]) == 68
             offered = {tool["function"]["name"] for tool in requests[0]["tools"]}
             assert {"get_battery_status", "launch_application", "desktop_plan"} <= offered
         else:
@@ -240,7 +240,7 @@ def test_groq_tool_narrowing_and_full_requests_preserve_permissions(monkeypatch)
         confirm.assert_not_called()
         agent.respond("Change the test value and tell me what happened.")
         assert "change_test_value" in {tool["function"]["name"] for tool in sent[1]["tools"]}
-        assert len(sent[1]["tools"]) == 68
+        assert len(sent[1]["tools"]) == 69
         assert sent[-1]["messages"][-1]["tool_call_id"] == "change"
         assert "error" in json.loads(sent[-1]["messages"][-1]["content"])
         confirm.assert_called_once()

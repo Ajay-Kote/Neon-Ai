@@ -6,6 +6,7 @@ import re
 import struct
 from ctypes import wintypes as w
 from datetime import datetime, timezone
+from dataclasses import dataclass, field
 from itertools import pairwise
 from pathlib import Path, PureWindowsPath
 from typing import Literal
@@ -206,6 +207,16 @@ def _capture_pixels(gui, rect, monitors):
         gui.ReleaseDC(0, screen)
 
 
+@dataclass(frozen=True)
+class CapturedFrame:
+    """A transient local frame; never serialize pixels or private window identity."""
+    captured_at: datetime
+    bounds: tuple[int, int, int, int]
+    monitor_layout: tuple
+    window_identity: tuple | None = field(repr=False)
+    pixels: bytes = field(repr=False)
+
+
 class ScreenshotService:
     def __init__(self, windows, directory):
         self.windows = windows
@@ -238,9 +249,17 @@ class ScreenshotService:
         raise ToolUnsupported("Windows could not verify that the window is unobstructed.")
 
     def capture(self, target="primary", monitor=None, application=None, region=None):
+        frame = self.capture_frame(target, monitor, application, region)
+        width, height = frame.bounds[2] - frame.bounds[0], frame.bounds[3] - frame.bounds[1]
+        path = self._save(frame.captured_at, width, height, frame.pixels)
+        return {"status": "saved", "width": width, "height": height, "captured_at": frame.captured_at.isoformat(),
+                "path": str(path)}
+
+    def capture_frame(self, target="primary", monitor=None, application=None, region=None, *, max_pixels=MAX_PIXELS):
+        """Capture once with the existing target, cancellation and DPI checks."""
         try:
             backend = NativeInput()
-        except (WindowUnavailable, OSError, AttributeError):
+        except (WindowUnavailable, OSError, AttributeError, ImportError):
             raise ToolUnsupported("Windows screenshot APIs are unavailable.") from None
         try:
             with backend.physical_pixels():
@@ -283,7 +302,7 @@ class ScreenshotService:
                         window = backend.windows.active()
                     rect = self._window_bounds(backend, window)
                 width, height = rect[2] - rect[0], rect[3] - rect[1]
-                if min(width, height) <= 0 or width * height > MAX_PIXELS or (
+                if min(width, height) <= 0 or width * height > min(MAX_PIXELS, max_pixels) or (
                     target != "all" and not _covered(rect, monitors)
                 ):
                     raise ToolActionError("The capture rectangle is outside the connected displays or is too large.",
@@ -300,9 +319,9 @@ class ScreenshotService:
                 check_tool_cancellation()
         except (OSError, AttributeError, backend.windows.error):
             raise ToolUnsupported("Windows could not capture the requested target.") from None
-        path = self._save(captured, width, height, data)
-        return {"status": "saved", "width": width, "height": height, "captured_at": captured.isoformat(),
-                "path": str(path)}
+        if len(data) != width * height * 4:
+            raise ToolActionError("Windows returned an incomplete screenshot.", status="unverified")
+        return CapturedFrame(captured, rect, tuple(displays), window.identity if window is not None else None, data)
 
     def _save(self, captured, width, height, pixels):
         header = _bitmap_info(width, height)

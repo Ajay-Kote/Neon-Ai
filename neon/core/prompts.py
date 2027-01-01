@@ -5,6 +5,7 @@ from neon.desktop.input.controls import INPUT_TOOLS
 from neon.desktop.output.controls import BRIGHTNESS_TOOLS, VOLUME_TOOLS
 from neon.desktop.power import UTILITY_TOOLS
 from neon.desktop.screenshots import SCREENSHOT_TOOL
+from neon.vision.observation import OBSERVE_SCREEN
 from neon.desktop.windows.service import WINDOW_TOOLS
 from neon.tools.monitoring import MONITORING_TOOLS
 from neon.tools.reading_intent import READING_TOOLS
@@ -59,7 +60,7 @@ Use select_all, copy and paste for the corresponding shortcuts. A small scroll d
 
 _FILES = """
 Use file tools for filesystem requests and prior file results. Default to personal known folders unless a narrower scope is named. Preserve stated search terms, extensions, size, local date range and literal absolute path. Use scope_folder for a named enclosing folder with an unknown path. Keep quote delimiters out of arguments.
-To find and open a named file, use one desktop_plan with search followed by open_file and selection only. Use list_directory for immediate entries, get_file_info for details and open_folder for a requested Explorer handoff. Never use app launch for files or folders.
+To find and open a named file, use one desktop_plan with search followed by open_file and selection only. For a named folder with unknown path, search_folders with exact_name=true and the literal name, then use open_folder or list_directory with selection only. Use list_directory for immediate entries, get_file_info for details and open_folder for a requested Explorer handoff. Never use app launch for files or folders.
 Use selection only for a unique match, newest only when expressly requested, or the explicit one-based result number. Use selections for multiple specified numbers. Use all only for an explicitly requested complete group. Never invent paths, IDs, names or selectors.
 Use create_file for an empty file or create_folder with the exact requested name and destination. If either is missing, put one create step in desktop_plan with the supplied fields. Ask for a missing extension when format is unclear.
 Use copy_item, move_item, rename_item or delete_item on local results. Use folder_name for a named destination folder and include a named location. Set overwrite only for explicit replacement. Delete sends items to Recycle Bin. Defer required voice confirmations to the terminal. Plan search or creation before dependent actions. NEON displays filesystem results locally."""
@@ -77,6 +78,7 @@ _TOOL_INSTRUCTIONS = (
     (READING_TOOLS, _READINGS),
     (MONITORING_TOOLS, _MONITORING),
     ({SCREENSHOT_TOOL}, _SCREENSHOTS),
+    ({OBSERVE_SCREEN}, "\nFor a direct local observation request (e.g. Observe my screen or Inspect my current window), call observe_screen alone. Use mode text only for a direct request to read screen text (e.g. Read text on my screen), with target primary; for Read text in my current window use target window. OCR is optional and local, can misread, and results never go to the provider. Do not claim general visual understanding."),
     (UTILITY_TOOLS, _UTILITIES),
     ({"get_desktop_capabilities"}, _DESKTOP_SUPPORT),
     ({"open_application", "find_application", "list_installed_apps"}, _APPLICATIONS),
