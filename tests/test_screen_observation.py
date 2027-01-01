@@ -185,3 +185,84 @@ def test_actual_tesseract_recognizes_disposable_bitmap():
     text, truncated = LocalOcr(Path(executable).resolve()).read(frame)
     assert "NEON LOCAL OCR" in text
     assert not truncated
+    words, truncated = LocalOcr(Path(executable).resolve()).locate(frame)
+    assert [word.text for word in words] == ["NEON", "LOCAL", "OCR"]
+    assert all(0 <= word.bounds[0] < word.bounds[2] <= 720
+               and 0 <= word.bounds[1] < word.bounds[3] <= 160 for word in words)
+    assert not truncated
+
+
+def test_word_boxes_translate_negative_desktop_origin_and_discard_invalid_geometry():
+    from neon.vision.ocr import _TSV_HEADER, parse_words
+    lines = [
+        "5\t1\t1\t1\t1\t1\t2\t3\t5\t7\t98.25\tNEON",
+        "5\t1\t1\t1\t1\t2\t-1\t3\t5\t7\t99\toutside",
+        "5\t1\t1\t1\t1\t3\t19\t3\t5\t7\t99\tpartial",
+        "5\t1\t1\t1\t1\t4\t0\t0\t0\t3\t99\tempty",
+        "5\t1\t1\t1\t1\t5\t0\t0\t2\t3\tnan\tbad",
+        "4\t1\t1\t1\t1\t0\t0\t0\t20\t20\t-1\tline",
+        "5\t1\t1\t1\t1\t6\t0\t0\t1\t1\t99\tA\x1bB\u202e",
+    ]
+    words, truncated = parse_words("\n".join([_TSV_HEADER, *lines]), (-100, -20, -80, 0))
+    assert [word.text for word in words] == ["NEON", "AB"]
+    assert words[0].bounds == (-98, -17, -93, -10)
+    assert words[0].confidence == 98.25
+    assert not truncated
+
+
+def test_malformed_tsv_is_unverified():
+    from neon.vision.ocr import parse_words
+    with pytest.raises(ToolActionError, match="unsupported"):
+        parse_words("text instead of TSV", (0, 0, 10, 10))
+
+
+def test_locations_bounded(monkeypatch):
+    from neon.vision import ocr
+    monkeypatch.setattr(ocr, "MAX_OCR_WORDS", 2)
+    line = "5\t1\t1\t1\t1\t1\t0\t0\t2\t3\t99\tword"
+    words, truncated = ocr.parse_words("\n".join([ocr._TSV_HEADER] + [line]*3), (0, 0, 20, 20))
+    assert len(words) == 2 and truncated
+    monkeypatch.setattr(ocr, "MAX_OCR_TEXT", 70)
+    text, truncated = ocr.present_words(words, False)
+    assert truncated and len(text.splitlines()) == 1
+
+
+@pytest.mark.parametrize("prompt,arguments", [
+    ("Locate text on my screen.", {"mode": "text_locations", "target": "all"}),
+    ("Read text on my screen.", {"mode": "text_locations"}),
+    ("Locate text in my current window.", {"mode": "text_locations"}),
+    ("Locate text on my screen and click it.", {"mode": "text_locations"}),
+    ("Don't locate text on my screen.", {"mode": "text_locations"}),
+])
+def test_word_locations_require_exact_read_only_scope(capture, prompt, arguments):
+    _, pixels, executor, _, _ = capture
+    response = executor.execute(ToolCall(name=OBSERVE_SCREEN, arguments=arguments), request_text=prompt)
+    assert response.status == "permission_denied"
+    pixels.assert_not_called()
+
+
+def test_word_locations_remain_local(capture, monkeypatch, tmp_path):
+    from types import SimpleNamespace
+    from neon.vision import ocr
+    _, pixels, executor, directory, _ = capture
+    executable = tmp_path / "tesseract.exe"
+    executable.touch()
+    monkeypatch.setattr(ocr, "default_executable", lambda: executable)
+    line = "5\t1\t1\t1\t1\t1\t1\t0\t2\t2\t95\tprivateword"
+    run = Mock(return_value=SimpleNamespace(returncode=0, stdout=(ocr._TSV_HEADER + "\n" + line).encode()))
+    monkeypatch.setattr(ocr.subprocess, "run", run)
+    provider = Mock()
+    provider.generate.return_value = LLMResponse(text="Hello.")
+    agent = NeonAgent(provider, executor=executor)
+    result = agent.respond("Locate text on my screen.", voice_turn=True)
+    provider.generate.assert_not_called()
+    pixels.assert_called_once()
+    assert "privateword" in result.user_text and "(1, 0)–(3, 2)" in result.user_text
+    assert "not verified UI elements or click targets" in result.user_text
+    assert "privateword" not in result.spoken_presentation
+    assert "ocr_text" not in agent.last_tool_results[0].value
+    assert run.call_args.args[0][-1] == "tsv"
+    assert not directory.exists()
+    agent.respond("Hello.")
+    assert "privateword" not in provider.generate.call_args.args[0].model_dump_json()
+    assert "privateword" not in (directory.parent / "audit.jsonl").read_text()

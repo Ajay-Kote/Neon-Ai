@@ -1,6 +1,8 @@
 """An optional local Tesseract adapter; no cloud, shell or temporary image files."""
 from __future__ import annotations
 
+from dataclasses import dataclass
+import math
 import os
 from pathlib import Path
 import struct
@@ -13,6 +15,7 @@ from neon.tools.execution import ToolActionError, ToolUnsupported, check_tool_ca
 
 MAX_OCR_PIXELS = 8_500_000
 MAX_OCR_TEXT = 4_000
+MAX_OCR_WORDS = 100
 OCR_TIMEOUT_SECONDS = 10
 
 
@@ -48,13 +51,16 @@ class LocalOcr:
             )
         return path
 
-    def read(self, frame: CapturedFrame) -> tuple[str, bool]:
+    def _run(self, frame: CapturedFrame, *, locations: bool = False) -> str:
         path = self.resolve()
         image = bitmap(frame)
         check_tool_cancellation()
+        args = [str(path), "stdin", "stdout", "-l", "eng", "--psm", "6"]
+        if locations:
+            args.append("tsv")
         try:
             result = subprocess.run(
-                [str(path), "stdin", "stdout", "-l", "eng", "--psm", "6"],
+                args,
                 input=image, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                 timeout=OCR_TIMEOUT_SECONDS, check=False, shell=False,
                 cwd=str(path.parent),
@@ -68,8 +74,77 @@ class LocalOcr:
         if result.returncode != 0:
             raise ToolActionError("Local OCR failed. Check the Tesseract installation and English language data.",
                                   status="failed")
-        text = result.stdout.decode("utf-8", errors="replace")
-        # OCR output is untrusted content. Remove terminal controls, preserve
-        # ordinary line breaks and never interpret any recognized instruction.
-        text = "".join(ch for ch in text if ch in "\n\t" or not unicodedata.category(ch).startswith("C")).strip()
+        return result.stdout.decode("utf-8", errors="replace")
+
+    def read(self, frame: CapturedFrame) -> tuple[str, bool]:
+        # OCR output is untrusted content. Never interpret recognized instructions.
+        text = "".join(ch for ch in self._run(frame) if ch in "\n\t" or not unicodedata.category(ch).startswith("C")).strip()
         return text[:MAX_OCR_TEXT], len(text) > MAX_OCR_TEXT
+
+    def locate(self, frame: CapturedFrame) -> tuple[tuple[OcrWord, ...], bool]:
+        return parse_words(self._run(frame, locations=True), frame.bounds)
+
+
+@dataclass(frozen=True)
+class OcrWord:
+    text: str
+    bounds: tuple[int, int, int, int]
+    confidence: float
+
+
+_TSV_HEADER = "level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext"
+
+
+def parse_words(tsv: str, bounds: tuple[int, int, int, int]) -> tuple[tuple[OcrWord, ...], bool]:
+    """Translate validated OCR-relative word bounds into physical desktop pixels.
+
+    Boxes are reference information only, not identities or click targets.
+    A malformed geometry row is never clipped, approximated, or guessed.
+    """
+    left, top, right, bottom = bounds
+    width, height = right - left, bottom - top
+    lines = iter(tsv.splitlines())
+    if next(lines, None) != _TSV_HEADER:
+        raise ToolActionError("Local OCR returned an unsupported word-location format.", status="unverified")
+    words = []
+    truncated = False
+    for index, line in enumerate(lines):
+        if index >= 3000:
+            truncated = True
+            break
+        parts = line.split("\t", 11)
+        if len(parts) != 12 or parts[0] != "5":
+            continue
+        try:
+            x, y, w, h = map(int, parts[6:10])
+            confidence = float(parts[10])
+        except ValueError:
+            continue
+        if not (0 <= x < x+w <= width and 0 <= y < y+h <= height
+                and math.isfinite(confidence) and 0 <= confidence <= 100):
+            continue
+        text = "".join(c for c in parts[11] if not unicodedata.category(c).startswith("C")).strip()
+        if not text:
+            continue
+        if len(words) >= MAX_OCR_WORDS:
+            truncated = True
+            break
+        if len(text) > 120:
+            text = text[:120]
+            truncated = True
+        words.append(OcrWord(text, (left+x, top+y, left+x+w, top+y+h), confidence))
+    return tuple(words), truncated
+
+
+def present_words(words: tuple[OcrWord, ...], truncated: bool) -> tuple[str, bool]:
+    lines = [f"{word.text} · ({word.bounds[0]}, {word.bounds[1]})–({word.bounds[2]}, {word.bounds[3]}) · OCR confidence {word.confidence:.0f}/100"
+             for word in words]
+    accepted = []
+    remaining = MAX_OCR_TEXT
+    for line in lines:
+        if len(line) + 1 > remaining:
+            truncated = True
+            break
+        accepted.append(line)
+        remaining -= len(line) + 1
+    return "\n".join(accepted), truncated

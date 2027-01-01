@@ -64,7 +64,8 @@ enabling recording and authorizing transcription.
 ## Development preview
 
 The development branch adds tested named-folder resolution and optional local
-screen observation/OCR and explicit opt-in local memory administration. These
+screen observation/OCR (including read-only word locations) and explicit
+opt-in local memory administration. These
 are not part of the tagged v0.3.0 release. Type `/memory help` to learn about
 local storage; memory is off by default and is not automatically supplied to AI.
 See the [continuation and acceptance ledger](docs/AUTONOMOUS_DEVELOPMENT.md)

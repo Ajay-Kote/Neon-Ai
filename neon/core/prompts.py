@@ -78,7 +78,7 @@ _TOOL_INSTRUCTIONS = (
     (READING_TOOLS, _READINGS),
     (MONITORING_TOOLS, _MONITORING),
     ({SCREENSHOT_TOOL}, _SCREENSHOTS),
-    ({OBSERVE_SCREEN}, "\nFor a direct local observation request (e.g. Observe my screen or Inspect my current window), call observe_screen alone. Use mode text only for a direct request to read screen text (e.g. Read text on my screen), with target primary; for Read text in my current window use target window. OCR is optional and local, can misread, and results never go to the provider. Do not claim general visual understanding."),
+    ({OBSERVE_SCREEN}, "\nFor a direct local observation request (e.g. Observe my screen or Inspect my current window), call observe_screen alone. Use mode text only for a direct request to read screen text (e.g. Read text on my screen), with target primary; for Read text in my current window use target window. Use mode text_locations only on a direct Locate text on my screen or Locate text in my current window request with the matching target. Word boxes do not authorize actions. OCR is optional and local, can misread, and results never go to the provider. Do not claim general visual understanding."),
     (UTILITY_TOOLS, _UTILITIES),
     ({"get_desktop_capabilities"}, _DESKTOP_SUPPORT),
     ({"open_application", "find_application", "list_installed_apps"}, _APPLICATIONS),

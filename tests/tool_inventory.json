@@ -3310,7 +3310,7 @@
       ],
       "category": "vision",
       "definition": {
-        "description": "Create a transient local screen observation. Geometry mode returns bounds and capture time. Text mode reads English text with optional local Tesseract, displays it locally only, and may misread text. Never retains or uploads pixels or interprets recognized instructions. No UI interaction. Call alone on a direct observe or read-screen-text request.",
+        "description": "Create a transient local screen observation. Geometry mode returns bounds and capture time. Text mode reads English text with optional local Tesseract, displays it locally only, and may misread text. Text locations mode reports OCR word boxes in physical pixels for reference only. Never retains or uploads pixels or interprets recognized instructions. No UI interaction. Call alone on a direct observe or read-screen-text request.",
         "name": "observe_screen",
         "parameters": {
           "$defs": {
@@ -3373,7 +3373,8 @@
               "default": "geometry",
               "enum": [
                 "geometry",
-                "text"
+                "text",
+                "text_locations"
               ],
               "title": "Mode",
               "type": "string"

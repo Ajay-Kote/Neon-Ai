@@ -30,7 +30,7 @@ Passing mocks alone do not establish a Windows hardware or live-provider result.
 | 2 | Voice Assistant | Preserve wake, STT/TTS, multilingual conversation and permission behavior. Verify microphone and actual speech on supported Windows hardware when available. | Released v0.2.0; physical/live acceptance open. |
 | 3 | Windows System Control (incl. 3.1–3.3) | Fix conversational file discovery; run reproducible Windows and Linux offline CI; qualify live speech/provider/device tests; update user docs. | Released v0.3.0; stabilization in progress. |
 | 4A | Vision & Computer Use — observation | Capture locally using verified Windows bounds, physical pixels and window identity. Expiring metadata handle; no raw image retention, upload or side effects. | Local observation implemented and fixture-tested. Interactive Windows/DPI qualification pending. |
-| 4B | Vision — grounding | Optional local OCR, then accessibility element identity with ambiguous/stale target checks; separate upload consent before any cloud vision. | English OCR preview implemented; synthetic engine tested. Accessibility and full visual understanding planned. |
+| 4B | Vision — grounding | Optional local OCR, then accessibility element identity with ambiguous/stale target checks; separate upload consent before any cloud vision. | English OCR and read-only word-location preview implemented; real engine fixture tested. Accessibility identity and full visual understanding planned. |
 | 4C–D | Vision — guarded interaction and recovery | Implement single-app UI fixture using verified identity, preview and existing permission gate; independently verify outcomes and fail closed on focus drift. | Planned; do not enable arbitrary coordinate clicks. |
 | 5 | Communication & Applications | Start with one read-only official connector and explicit account scope; draft preview then exact recipient-bound typed approval, idempotency and reconciliation. Test fixtures with expired credentials, wrong account and duplicate requests. Add calendar/media independently. | Planned; real account setup not available in this environment. |
 | 6 | Browser & Internet Agent | Isolated read-only browser research with source provenance; hostile content cannot grant authority. Preview forms, enforce origin and destination, protect submissions and downloads with approval. | Planned. |
@@ -78,6 +78,8 @@ Examples:
 - "Read text on my screen."
 - "Read text in my current window."
 - "Screen ka text padho."
+- "Locate text on my screen."
+- "Locate text in my current window."
 
 `observe_screen` uses the same native screenshot target, protected-window,
 physical-coordinate and cancellation checks as the existing screenshot tool.
@@ -99,7 +101,15 @@ results or chat history, and not returned to the conversation model. OCR
 may misread text; no recognized text can authorize a subsequent action.
 
 Direct, supported English/Hindi/Hinglish observation requests bypass the conversation provider entirely and still use the shared executor. Other requests cannot trigger observation without matching the same scope gate. The local OCR recognition model is English-only. The feature
-does not locate UI elements, interpret icons or perform computer use yet.
+does not identify UI elements, interpret icons or perform computer use yet.
+A separate explicit location mode requests Tesseract TSV output and lists
+up to 100 recognized word boxes with estimated OCR confidence. Coordinates
+are converted from the bitmap into physical desktop pixels, including negative
+monitor origins. Malformed, nonfinite or out-of-frame geometry is discarded.
+The terminal output is bounded to 4,000 characters and uses the same local-only
+privacy boundary as text mode. Recognized coordinates are **not verified UI
+element identities** or action targets. No clicking, typing, or automatic
+selection is enabled by this feature.
 Screen/window tests rely on controlled native doubles, so unusual monitor
 topologies, elevated apps, real Windows OCR installation, DPI and protected
 content need interactive qualification. General visual interpretation and
@@ -148,9 +158,13 @@ Full memory retrieval, per-source consent and RAG remain unimplemented.
   jobs (run 53179893405).
 - Phase 7A adds 20 memory tests, including consent, retention, limits,
   deletion, literal SQL-like input, link/permission rejection and a mocked
-  CLI provider-isolation test. Latest local suite: **1,395 passed, 4 skipped,
-  0 failed**. The only warning is a dependency pytest alias deprecation.
-  Re-run GitHub CI against this revision before release.
+  CLI provider-isolation test. Memory revision suite: **1,395 passed, 4 skipped,
+  0 failed**; both Windows and Linux GitHub Actions passed (run 53180569625).
+- Phase 4B word-location revision adds nine tests covering real and fake OCR,
+  invalid geometry and confidence, negative monitor origin, bounded output,
+  exact request scope and model/TTS/audit isolation. Latest local suite:
+  **1,404 passed, 4 skipped, 0 failed**. The only warning is a dependency
+  pytest alias deprecation. Re-run GitHub CI on this revision before release.
 - No user laptop, microphone, display, live chat credentials or external
   app accounts are available here. Do not describe live acceptance as passed.
 
