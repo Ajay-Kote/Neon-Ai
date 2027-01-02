@@ -11,7 +11,7 @@ claim. Working changes should stay in a feature branch until reviewed.
 | 3 · Windows desktop | Existing implementation (v0.3.0); full manual gate open | Revalidate Windows and existing permission matrix |
 | 4 · Vision/computer use | **4A–4D development previews implemented; release gate open** | Qualify physical Windows fixture and earlier desktop gates; second-app extension deferred |
 | 5 · Communication/applications | **5A–5C development previews implemented** | Live OAuth/send/calendar and media qualification; Phase 6 read-only research |
-| 6 · Browser/internet | **6A–6B development previews implemented** | 6C controlled download preview and path binding |
+| 6 · Browser/internet | **6A–6C development previews implemented; live gate open** | Real browser/download qualification; Phase 7A consent-scoped memory |
 | 7 · Personal memory | Planned | Opt-in SQLite preferences with inspect/edit/delete |
 | 8 · Coding/autonomous agents | Planned | Scoped read-only code diagnostics, then previewed patches/tests |
 | 9 · Proactive intelligence | Planned | Durable local scheduler with cancellation and de-duplication |
@@ -100,9 +100,19 @@ exact origin/destination, method, encoding, value and document revision
 preview. One-time typed approval, atomic fixture reinspection, duplicate
 prevention, cancellation and receipt-only reconciliation. 123 new offline
 tests passed, 236 targeted passed, full Linux suite 2,136 passed, identical
+13 baseline failures, 3 skipped. [Windows 6B CI](https://github.com/Ajay-Kote/Neon-Ai/actions/runs/53312374297)
+passed (2,151 passed, 1 skipped). No live submissions, sensitive fields,
+browser control or network access.
+
+[Phase 6C](PHASE_6C.md): exact synthetic text/CSV source and destination
+preview, bounded local staging and no-overwrite publication, SHA-256 and
+file identity verification, one-time typed approval, receipt-only
+reconciliation and separate inert-text opening approval. 112 new offline
+tests passed; 348 targeted passed; full Linux suite 2,248 passed, identical
 13 baseline failures, 3 skipped. Windows CI evidence is in the feature PR.
-No live submissions, sensitive fields, browser control or network access.
-Next: Phase 6C controlled download preview.
+No real download, executable/app launch or hardened live browser sandbox.
+Phase 6 development previews are complete; next Phase 7A consent-scoped
+local preference memory.
 
 ## Delivery approach
 
