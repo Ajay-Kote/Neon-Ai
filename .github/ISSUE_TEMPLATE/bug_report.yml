@@ -1,0 +1,86 @@
+name: Bug report
+description: Report a bug or unexpected behavior in NEON.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug!
+        Please provide enough information to help us reproduce and investigate the issue.
+
+        **Security reminder:** Never include API keys, passwords, access tokens, credentials, private logs, personal transcripts, or screenshots containing sensitive information.
+
+  - type: textarea
+    id: bug-description
+    attributes:
+      label: Bug description
+      description: Clearly describe the problem you encountered.
+      placeholder: What happened?
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction-steps
+    attributes:
+      label: Steps to reproduce
+      description: Provide clear, numbered steps to reproduce the issue.
+      placeholder: |
+        1. Start NEON...
+        2. Select or run...
+        3. Observe the issue...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: Expected behavior
+      description: Describe what you expected to happen.
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual-behavior
+    attributes:
+      label: Actual behavior
+      description: Describe what actually happened.
+    validations:
+      required: true
+
+  - type: input
+    id: operating-system
+    attributes:
+      label: Operating system
+      description: Include your Windows version if applicable.
+      placeholder: Windows 11
+    validations:
+      required: true
+
+  - type: input
+    id: python-version
+    attributes:
+      label: Python version
+      placeholder: "3.12"
+    validations:
+      required: false
+
+  - type: textarea
+    id: error-message
+    attributes:
+      label: Sanitized error message
+      description: Include only the relevant error text. Remove credentials, personal information, file paths, and other sensitive details.
+      render: text
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I have checked whether a similar issue already exists.
+          required: true
+        - label: I have removed API keys, credentials, personal information, and other sensitive data.
+          required: true

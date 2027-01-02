@@ -1,0 +1,56 @@
+name: Feature request
+description: Suggest an improvement or a new feature for NEON.
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for suggesting an improvement to NEON!
+
+        **Security reminder:** Do not include API keys, passwords, access tokens, credentials, private logs, personal transcripts, or other sensitive information.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Is your feature request related to a problem?
+      description: Clearly describe the problem or limitation you are experiencing.
+      placeholder: What problem would this feature solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposed-solution
+    attributes:
+      label: Proposed solution
+      description: Describe the feature or improvement you would like.
+      placeholder: Explain how you think this feature should work.
+    validations:
+      required: true
+
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use case
+      description: Explain who would benefit from this feature and when it would be useful.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Describe any alternative solutions or approaches you have considered.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I have checked whether a similar feature request already exists.
+          required: true
+        - label: I have removed credentials and other sensitive information.
+          required: true
