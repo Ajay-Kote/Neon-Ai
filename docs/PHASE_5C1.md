@@ -65,10 +65,12 @@ out-of-order or out-of-range events fail closed. Trim untrusted titles and
 display them without terminal markup. Recurring occurrences are expanded by
 Google (`singleEvents=true`); moved instances may retain a different original
 start. Timed endpoints are explicitly offset-bearing and converted to the
-calendar's IANA timezone, including DST. All-day end dates are exclusive;
+calendar's IANA timezone, including DST, using the pinned tzdata package
+on both Windows and Linux (rather than host-dependent timezone rules). All-day end dates are exclusive;
 ambiguous/nonexistent midnight, offsetless timestamps, and zero-length or
 unsupported events are rejected rather than guessed. This is a conservative
-preview, not a complete Calendar client.
+preview, not a complete Calendar client. Future civil-time rule changes
+require a refreshed tzdata dependency; real provider parity remains a live gate.
 
 ## Windows media status
 
@@ -90,14 +92,14 @@ No external media API or music is accessed.
 
 | Check | Result |
 | --- | --- |
-| New Phase 5C1 tests | 125 passed, 1 Windows-only skip |
-| Targeted communication and CLI regression | 283 passed, 1 skipped |
-| Full Linux regression | 1,794 passed, 13 failed, 3 skipped |
+| New Phase 5C1 tests | 127 passed, 1 Windows-only skip |
+| Targeted communication and CLI regression | 285 passed, 1 skipped |
+| Full Linux regression | 1,796 passed, 13 failed, 3 skipped |
 | Exact Phase 5B Linux baseline | 1,669 passed, 13 failed, 2 skipped |
 | Failure identity comparison | Same 13 existing Windows-sensitive failures |
 | Inventory and dependency checks | Passed |
 
-See the feature PR for Windows CI evidence.
+Initial Windows CI: 1,808 passed, 1 failed, 1 skipped. The future Havana DST rule differed between the system and pinned timezone data. The follow-up uses the pinned package consistently across OSes and historical midnight gap/overlap fixtures. See the feature PR for the corrected Windows CI evidence.
 
 The tests use mocked HTTP/WinRT responses, plus the real Google OAuth
 library with simulated callback/token exchange. Windows CI includes a

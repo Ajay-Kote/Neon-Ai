@@ -452,7 +452,24 @@ def test_revoke_discards_both_google_sessions(scenario, direction):
         gmail.revoke.assert_called_once()
 
 
-@pytest.mark.parametrize("zone,day", [("Pacific/Apia", "2011-12-30"), ("America/Havana", "2027-03-14")])
-def test_all_day_midnight_transition_rejects_nonexistent_boundary(zone, day):
+@pytest.mark.parametrize("zone,day", [
+    ("Pacific/Apia", "2011-12-30"), ("America/Havana", "2024-03-10"),
+    ("America/Havana", "2024-11-03"),
+])
+def test_all_day_midnight_transition_rejects_nonexistent_or_ambiguous_boundary(zone, day):
     with pytest.raises(ConnectorError):
         c._parse_moment({"date": day}, c.calendar_zone(zone))
+
+
+def test_calendar_zone_uses_packaged_rules_not_host_database(monkeypatch):
+    from importlib.resources import files
+    from zoneinfo import ZoneInfo
+    with files("tzdata.zoneinfo").joinpath("America", "Havana").open("rb") as stream:
+        expected = ZoneInfo.from_file(stream, key="America/Havana")
+    load = Mock(wraps=c.files)
+    monkeypatch.setattr(c, "files", load)
+    actual = c.calendar_zone("America/Havana")
+    load.assert_called_once_with("tzdata.zoneinfo")
+    for month in (1, 3, 5, 11):
+        instant = datetime(2027, month, 15, 0, tzinfo=timezone.utc)
+        assert instant.astimezone(actual).isoformat() == instant.astimezone(expected).isoformat()

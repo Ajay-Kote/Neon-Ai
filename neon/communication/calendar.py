@@ -2,8 +2,9 @@
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta, timezone
 import re
+from importlib.resources import files
 from time import monotonic
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+from zoneinfo import ZoneInfo
 
 from neon.communication.contracts import (
     AccessToken, CALENDAR_SCOPES, ConnectorError, canonical_email, safe_header,
@@ -34,9 +35,15 @@ def calendar_zone(value):
     # No filesystem paths, offset guesses, or unknown timezone fallback.
     if not isinstance(value, str) or len(value) > 100 or not _ZONE.fullmatch(value):
         raise _invalid()
+    # Use the pinned optional tzdata package on both Windows and Linux;
+    # host databases can disagree on future rule changes.
     try:
-        return ZoneInfo(value)
-    except (ZoneInfoNotFoundError, ValueError, OSError):
+        source = files("tzdata.zoneinfo").joinpath(*value.split("/"))
+        with source.open("rb") as stream:
+            return ZoneInfo.from_file(stream, key=value)
+    except ModuleNotFoundError:
+        raise ConnectorError("unavailable") from None
+    except (ValueError, OSError):
         raise _invalid() from None
 
 
@@ -137,9 +144,9 @@ class CalendarReadAPI(GoogleReadTransport):
             raise ConnectorError("calendar_identity")
         try:
             email = canonical_email(result["id"])
-            calendar_zone(result["timeZone"])
         except ConnectorError:
             raise _invalid() from None
+        calendar_zone(result["timeZone"])
         return email, result["timeZone"]
 
     def events(self, token, deadline, *, start, end, zone_name, still_authorized):

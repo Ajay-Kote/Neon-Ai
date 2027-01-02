@@ -100,7 +100,7 @@ def test_reader_denial_or_non_windows_never_launches(platform, approved):
 
 @pytest.mark.parametrize("payload,code", [(b"{}", 3), (b"{}", 4), (b"{}", 0), (b"[]", 0),
     (b"x" * (m.MAX_MEDIA_BYTES + 1), 0), (b'{"state":"playing","source":"a","source":"b"}', 0),
-    (b'{"state":"playing","source":"\u001b"}', 0), (b'{"state":"unknown","source":"a"}', 0),
+    (br'{"state":"playing","source":"\u001b"}', 0), (b'{"state":"unknown","source":"a"}', 0),
     (b'{"state":"no_session","source":"a"}', 0), (b'{"state":"playing","source":""}', 0),
     (b'{"state":"playing","source":"a","title":"private"}', 0),
     (b'{"state":"playing","source":1}', 0)])

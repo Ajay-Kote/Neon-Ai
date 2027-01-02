@@ -71,8 +71,8 @@ There is no live mail send, real file upload or additional OAuth scope.
 verified primary-calendar identity/timezone, an approved seven-day event
 preview, recurrence and DST handling, and one local Windows media status
 reader. No attendees, links, media content, playback control or external
-mutations. 125 new Linux tests passed (one Windows binding smoke skipped); full Linux
-suite 1,794 passed, identical 13 baseline failures, 3 skipped. See the feature
+mutations. 127 new Linux tests passed (one Windows binding smoke skipped); full Linux
+suite 1,796 passed, identical 13 baseline failures, 3 skipped. See the feature
 PR for Windows evidence. Phase 5C2 will cover isolated invitation/edit
 practice; all live-account and physical Windows release gates remain open.
 
