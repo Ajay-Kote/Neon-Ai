@@ -98,6 +98,13 @@ sample attachment, explicitly confirm its unique operation, and simulate a
 single fixture acceptance. No real recipients, network send, file upload or
 new OAuth grant. See [Phase 5B practice and release gates](docs/PHASE_5B.md).
 
+Phase 5C1 adds a separately authorized Google Calendar read-only preview
+(`/comm calendar connect`, `/comm calendar upcoming`, and related
+status/disconnect/revoke commands) and local Windows media status (`/comm media status`). The
+Calendar read is limited to the primary owned calendar and one approved
+seven-day page; the media status worker reads only the current source and
+playback state, not audio or titles. See [Phase 5C1 setup and release gates](docs/PHASE_5C1.md).
+
 ## Documentation
 
 | Document | What it covers |

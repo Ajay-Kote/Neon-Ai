@@ -6,6 +6,11 @@ import re
 import unicodedata
 
 GMAIL_METADATA_SCOPE = "https://www.googleapis.com/auth/gmail.metadata"
+GMAIL_SCOPES = frozenset({GMAIL_METADATA_SCOPE})
+CALENDAR_SCOPES = frozenset({
+    "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+    "https://www.googleapis.com/auth/calendar.events.owned.readonly",
+})
 INBOX_LIMIT = 5
 MAX_ACCESS_SECONDS = 3600
 _EMAIL = re.compile(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")
@@ -18,14 +23,22 @@ ERROR_MESSAGES = {
     "unavailable": "The optional communication adapter is unavailable. Check its installation.",
     "auth": "Google authorization was denied, expired, cancelled, or could not be verified.",
     "scope": "The authorization did not grant exactly Gmail metadata-only access.",
+    "calendar_scope": "The authorization did not grant exactly the two read-only Calendar scopes.",
+    "calendar_missing": "No active Calendar session. Connect explicitly first.",
+    "calendar_plan": "The Calendar preview expired, changed, or was already used. Start a new read.",
+    "calendar_identity": "Calendar account, ownership or timezone did not match. Local access was discarded.",
+    "calendar_response": "The Calendar response could not be verified. No partial events retained.",
+    "media_unavailable": "Windows media status is unavailable. Check Windows and optional WinRT dependencies.",
+    "media_timeout": "The local media reader timed out. No result retained.",
+    "media_response": "The local media session changed or could not be verified.",
     "expired": "The session expired or Google rejected its access token. Reconnect before reading.",
-    "permission": "Google denied the requested access. Check Gmail API eligibility and permissions.",
+    "permission": "Google denied the requested access. Check Google API eligibility and permissions.",
     "mismatch": "The authenticated account did not match the approved address. Local access was discarded.",
     "already_connected": "Disconnect the existing account before connecting another.",
     "not_connected": "No active Gmail session. Connect explicitly first.",
     "network": "The Google request did not complete within the local network budget.",
     "rate_limit": "Google rate-limited the request. No automatic retry.",
-    "invalid_response": "The Google response could not be verified. No partial inbox results retained.",
+    "invalid_response": "The Google response could not be verified. No partial results retained.",
     "revoke_uncertain": "Google revocation was not verified. Local access was discarded; check Google Account permissions.",
 }
 
@@ -73,9 +86,9 @@ class AccessToken:
     scopes: frozenset[str]
     expires_in: float
 
-    def validate(self):
-        if self.scopes != frozenset({GMAIL_METADATA_SCOPE}):
-            raise ConnectorError("scope")
+    def validate(self, *, expected_scopes=GMAIL_SCOPES):
+        if expected_scopes not in (GMAIL_SCOPES, CALENDAR_SCOPES) or self.scopes != expected_scopes:
+            raise ConnectorError("calendar_scope" if expected_scopes == CALENDAR_SCOPES else "scope")
         if not isinstance(self.value, str) or not _TOKEN.fullmatch(self.value):
             raise ConnectorError("auth")
         if (type(self.expires_in) not in (int, float) or not isfinite(self.expires_in)

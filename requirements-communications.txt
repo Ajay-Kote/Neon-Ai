@@ -1,2 +1,6 @@
 # Optional: official Google desktop OAuth client. No new model tools.
 google-auth-oauthlib==1.6.0
+# Calendar IANA timezones, including Windows hosts without a system tz database.
+tzdata==2026.6
+# Local current Windows media playback status; no media/account API.
+winrt-Windows.Media.Control==4!10.0.28000.3231; sys_platform == "win32"

@@ -93,5 +93,5 @@ failure paths, including a real upload failure and uncertain provider
 acceptance, in a deliberately authorized disposable test account. None of
 those real-mail or physical Windows checks were performed here.
 
-Next development milestone: Phase 5C read-only calendar and media contracts;
+Next development milestone: [Phase 5C1 read-only calendar and media contracts](PHASE_5C1.md);
 live Phase 5A/5B and physical Windows qualification remain release gates.

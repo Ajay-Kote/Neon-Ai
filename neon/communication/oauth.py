@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 from time import monotonic
 
-from neon.communication.contracts import AccessToken, ConnectorError, GMAIL_METADATA_SCOPE, unique_object
+from neon.communication.contracts import AccessToken, ConnectorError, GMAIL_METADATA_SCOPE, GMAIL_SCOPES, CALENDAR_SCOPES, unique_object
 
 AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKEN_URL = "https://oauth2.googleapis.com/token"
@@ -74,23 +74,33 @@ def load_client_config(path: str) -> dict:
         raise ConnectorError("invalid_config") from None
 
 
-def parse_grant(payload) -> AccessToken:
+def parse_grant(payload, *, expected_scopes=GMAIL_SCOPES) -> AccessToken:
     if not isinstance(payload, dict) or not isinstance(payload.get("scope"), str):
-        raise ConnectorError("scope")
+        raise ConnectorError("calendar_scope" if expected_scopes == CALENDAR_SCOPES else "scope")
     if not isinstance(payload.get("token_type"), str) or payload["token_type"].casefold() != "bearer":
         raise ConnectorError("auth")
     grant = AccessToken(payload.get("access_token"), frozenset(payload["scope"].split()),
                         payload.get("expires_in"))
-    grant.validate()
+    grant.validate(expected_scopes=expected_scopes)
     return grant
 
 
 def authorize(config_path: str) -> AccessToken:
+    return _authorize(config_path, GMAIL_SCOPES)
+
+
+def authorize_calendar(config_path: str) -> AccessToken:
+    return _authorize(config_path, CALENDAR_SCOPES)
+
+
+def _authorize(config_path: str, expected_scopes) -> AccessToken:
     """Use Google's installed-app flow with PKCE and a loopback-only callback.
 
     No Google refresh token is retained, no token is pasted into chat, no
     credentials file is created, and no browser cookie is inspected.
     """
+    if expected_scopes not in (GMAIL_SCOPES, CALENDAR_SCOPES):
+        raise ConnectorError("scope")
     config = load_client_config(config_path)
     try:
         from google_auth_oauthlib.flow import InstalledAppFlow
@@ -104,7 +114,7 @@ def authorize(config_path: str) -> AccessToken:
     try:
         with quiet_library_logs("google_auth_oauthlib", "requests_oauthlib", "oauthlib", "urllib3"):
             flow = InstalledAppFlow.from_client_config(
-                config, scopes=[GMAIL_METADATA_SCOPE], autogenerate_code_verifier=True,
+                config, scopes=sorted(expected_scopes), autogenerate_code_verifier=True,
             )
             session = flow.oauth2session
             session.trust_env = False  # no proxy environment or netrc credentials
@@ -129,7 +139,7 @@ def authorize(config_path: str) -> AccessToken:
                             raise ConnectorError("auth")
                     if monotonic() >= deadline:
                         raise ConnectorError("auth")
-                    raw_grant = parse_grant(json.loads(chunks, object_pairs_hook=unique_object))
+                    raw_grant = parse_grant(json.loads(chunks, object_pairs_hook=unique_object), expected_scopes=expected_scopes)
                     received_at = monotonic()
                     # The OAuth library still validates the token response.
                     # Populate the already-buffered body without another read.
@@ -150,7 +160,7 @@ def authorize(config_path: str) -> AccessToken:
             # The browser and token exchange do not extend the access lifetime.
             remaining = raw_grant.expires_in - (monotonic() - received_at)
             grant = AccessToken(raw_grant.value, raw_grant.scopes, remaining)
-            grant.validate()
+            grant.validate(expected_scopes=expected_scopes)
             return grant
     except ConnectorError:
         raise

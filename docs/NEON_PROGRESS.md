@@ -10,7 +10,7 @@ claim. Working changes should stay in a feature branch until reviewed.
 | 2 · Voice | Existing implementation | Physical microphone and speaker parity |
 | 3 · Windows desktop | Existing implementation (v0.3.0); full manual gate open | Revalidate Windows and existing permission matrix |
 | 4 · Vision/computer use | **4A–4D development previews implemented; release gate open** | Qualify physical Windows fixture and earlier desktop gates; second-app extension deferred |
-| 5 · Communication/applications | **5A–5B development previews implemented** | Live OAuth/send qualification; 5C read-only calendar and media |
+| 5 · Communication/applications | **5A–5B and 5C1 development previews implemented** | 5C2 invitation/edit practice; live OAuth/send and media qualification |
 | 6 · Browser/internet | Planned | Isolated read-only browser research and provenance |
 | 7 · Personal memory | Planned | Opt-in SQLite preferences with inspect/edit/delete |
 | 8 · Coding/autonomous agents | Planned | Scoped read-only code diagnostics, then previewed patches/tests |
@@ -65,10 +65,16 @@ uses exact fixture recipients, a generated sample attachment, a bounded
 immutable MIME preview, one-time typed approval, duplicate prevention, and
 receipt-only reconciliation if acceptance is uncertain. 79 new tests passed;
 158 targeted tests passed; full Linux suite 1,669 passed, the exact same
-13 baseline failures, 2 skipped. Windows CI evidence is in the feature PR.
+13 baseline failures, 2 skipped. [Windows 5B CI](https://github.com/Ajay-Kote/Neon-Ai/actions/runs/53250182623) passed (1,683 passed, 1 skipped).
 There is no live mail send, real file upload or additional OAuth scope.
-Phase 5C read-only calendar and media can follow without waiving physical
-Windows, live account or external-effect qualification.
+[Phase 5C1](PHASE_5C1.md) adds separate exact Calendar read-only scopes,
+verified primary-calendar identity/timezone, an approved seven-day event
+preview, recurrence and DST handling, and one local Windows media status
+reader. No attendees, links, media content, playback control or external
+mutations. 125 new Linux tests passed (one Windows binding smoke skipped); full Linux
+suite 1,794 passed, identical 13 baseline failures, 3 skipped. See the feature
+PR for Windows evidence. Phase 5C2 will cover isolated invitation/edit
+practice; all live-account and physical Windows release gates remain open.
 
 ## Delivery approach
 
