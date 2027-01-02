@@ -4,6 +4,7 @@ import ctypes
 import os
 import re
 import struct
+from dataclasses import dataclass, field
 from ctypes import wintypes as w
 from datetime import datetime, timezone
 from itertools import pairwise
@@ -206,6 +207,37 @@ def _capture_pixels(gui, rect, monitors):
         gui.ReleaseDC(0, screen)
 
 
+@dataclass(frozen=True)
+class CapturedFrame:
+    """Local capture data. Never serialize or put pixels into a tool result."""
+
+    bounds: tuple[int, int, int, int]
+    displays: tuple[tuple[tuple[int, int, int, int], bool], ...]
+    captured_at: datetime
+    window_identity: tuple[int, int, int, float, str] | None
+    window_dpi: int | None
+    pixels: bytes = field(repr=False)
+    coordinate_space: str = "physical_pixels"
+    dpi_context: str = "per_monitor_v2"
+
+    @property
+    def width(self) -> int:
+        return self.bounds[2] - self.bounds[0]
+
+    @property
+    def height(self) -> int:
+        return self.bounds[3] - self.bounds[1]
+
+
+def _window_dpi(backend, window):
+    read = backend.user.GetDpiForWindow
+    read.argtypes, read.restype = (w.HWND,), w.UINT
+    dpi = read(window.hwnd)
+    if not isinstance(dpi, int) or dpi <= 0:
+        raise ToolUnsupported("Windows could not verify the window's effective DPI.")
+    return dpi
+
+
 class ScreenshotService:
     def __init__(self, windows, directory):
         self.windows = windows
@@ -238,9 +270,24 @@ class ScreenshotService:
         raise ToolUnsupported("Windows could not verify that the window is unobstructed.")
 
     def capture(self, target="primary", monitor=None, application=None, region=None):
+        frame = self.capture_frame(target, monitor, application, region)
+        path = self._save(frame.captured_at, frame.width, frame.height, frame.pixels)
+        return {"status": "saved", "width": frame.width, "height": frame.height,
+                "captured_at": frame.captured_at.isoformat(), "path": str(path)}
+
+    def capture_frame(self, target="primary", monitor=None, application=None, region=None, *,
+                      max_pixels=MAX_PIXELS, measure_window_dpi=False) -> CapturedFrame:
+        """Capture once using existing native safety checks, without saving or uploading."""
+        if target not in {"primary", "all", "monitor", "region", "window"}:
+            raise ToolActionError("Unknown capture target.", status="invalid_parameters")
+        if (target == "monitor" and (type(monitor) is not int or not 1 <= monitor <= 32)
+                or target == "region" and region is None):
+            raise ToolActionError("Missing or invalid capture selector.", status="invalid_parameters")
+        if type(max_pixels) is not int or not 1 <= max_pixels <= MAX_PIXELS:
+            raise ToolActionError("Invalid capture size limit.", status="invalid_parameters")
         try:
             backend = NativeInput()
-        except (WindowUnavailable, OSError, AttributeError):
+        except (WindowUnavailable, OSError, AttributeError, ImportError):
             raise ToolUnsupported("Windows screenshot APIs are unavailable.") from None
         try:
             with backend.physical_pixels():
@@ -252,6 +299,7 @@ class ScreenshotService:
                     raise ToolUnsupported("No connected monitor could be verified.")
                 monitors = tuple(rect for rect, _ in ordered)
                 window = None
+                window_dpi = None
                 if target == "primary":
                     if not ordered[0][1]:
                         raise ToolUnsupported("The primary monitor could not be verified.")
@@ -282,8 +330,10 @@ class ScreenshotService:
                     else:
                         window = backend.windows.active()
                     rect = self._window_bounds(backend, window)
+                    if measure_window_dpi:
+                        window_dpi = _window_dpi(backend, window)
                 width, height = rect[2] - rect[0], rect[3] - rect[1]
-                if min(width, height) <= 0 or width * height > MAX_PIXELS or (
+                if min(width, height) <= 0 or width * height > max_pixels or (
                     target != "all" and not _covered(rect, monitors)
                 ):
                     raise ToolActionError("The capture rectangle is outside the connected displays or is too large.",
@@ -291,18 +341,21 @@ class ScreenshotService:
                 check_tool_cancellation()
                 data = _capture_pixels(backend.gui, rect, monitors)
                 captured = datetime.now(timezone.utc)
+                if not isinstance(data, bytes) or len(data) != width * height * 4:
+                    raise ToolActionError("Windows returned an incomplete screenshot.", status="unverified")
                 if not backend.available() or backend.monitors() != displays:
                     raise ToolUnsupported("Desktop access or monitor layout changed during capture.")
                 if window is not None:
                     current = backend.windows.inspect(window.hwnd)
                     if current is None or current.identity != window.identity or self._window_bounds(backend, current) != rect:
                         raise ToolUnsupported("The window changed during capture.")
+                    if measure_window_dpi and _window_dpi(backend, current) != window_dpi:
+                        raise ToolUnsupported("The window DPI changed during capture.")
                 check_tool_cancellation()
         except (OSError, AttributeError, backend.windows.error):
             raise ToolUnsupported("Windows could not capture the requested target.") from None
-        path = self._save(captured, width, height, data)
-        return {"status": "saved", "width": width, "height": height, "captured_at": captured.isoformat(),
-                "path": str(path)}
+        return CapturedFrame(rect, tuple(ordered), captured, window.identity if window else None,
+                             window_dpi, data)
 
     def _save(self, captured, width, height, pixels):
         header = _bitmap_info(width, height)
