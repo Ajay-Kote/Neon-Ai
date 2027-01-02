@@ -111,6 +111,12 @@ Practise exact event and whole recurring-series changes with synthetic
 guests, local/UTC preview, conflict detection and one-time confirmation.
 No real invitation, calendar edit or sharing. See [Phase 5C2 practice and release gates](docs/PHASE_5C2.md).
 
+Phase 6A adds typed `/web plan`, `/web confirm`, `/web sources`, and
+`/web report`: anonymous read-only static HTTPS research with exact URL
+approval, source timestamps and hashes, bounded local excerpts, and no
+model access, scripts, forms, downloads or authenticated browser profile.
+See [Phase 6A scope and release gates](docs/PHASE_6A.md).
+
 ## Documentation
 
 | Document | What it covers |
