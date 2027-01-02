@@ -12,7 +12,7 @@ claim. Working changes should stay in a feature branch until reviewed.
 | 4 · Vision/computer use | **4A–4D development previews implemented; release gate open** | Qualify physical Windows fixture and earlier desktop gates; second-app extension deferred |
 | 5 · Communication/applications | **5A–5C development previews implemented** | Live OAuth/send/calendar and media qualification; Phase 6 read-only research |
 | 6 · Browser/internet | **6A–6C development previews implemented; live gate open** | Real browser/download qualification; Phase 7A consent-scoped memory |
-| 7 · Personal memory | Planned | Opt-in SQLite preferences with inspect/edit/delete |
+| 7 · Personal memory | **7A consent-scoped local store implemented** | 7B scoped local document retrieval and provenance |
 | 8 · Coding/autonomous agents | Planned | Scoped read-only code diagnostics, then previewed patches/tests |
 | 9 · Proactive intelligence | Planned | Durable local scheduler with cancellation and de-duplication |
 | 10 · UI/security/deployment | Planned | Desktop preview, packaging, and Windows release validation |
@@ -109,10 +109,19 @@ preview, bounded local staging and no-overwrite publication, SHA-256 and
 file identity verification, one-time typed approval, receipt-only
 reconciliation and separate inert-text opening approval. 112 new offline
 tests passed; 348 targeted passed; full Linux suite 2,248 passed, identical
+13 baseline failures, 3 skipped. [Windows 6C CI](https://github.com/Ajay-Kote/Neon-Ai/actions/runs/53313972168)
+passed (2,263 passed, 1 skipped). No real download, executable/app launch
+or hardened live browser sandbox. Phase 6 development previews complete.
+
+[Phase 7A](PHASE_7A.md): typed opt-in session consent, separate per-profile
+SQLite stores, bounded structured preferences/project status/routine
+frequency, exact one-shot create/edit/delete approvals, provenance,
+retention expiry, stale revision checks and cancellation. 140 new offline
+tests passed; 488 targeted passed; full Linux suite 2,388 passed, identical
 13 baseline failures, 3 skipped. Windows CI evidence is in the feature PR.
-No real download, executable/app launch or hardened live browser sandbox.
-Phase 6 development previews are complete; next Phase 7A consent-scoped
-local preference memory.
+Plaintext, POSIX owner permissions, Windows inherited ACL qualification
+open; no automatic collection, provider sharing, arbitrary text or
+production secret storage. Next: Phase 7B scoped document retrieval.
 
 ## Delivery approach
 
