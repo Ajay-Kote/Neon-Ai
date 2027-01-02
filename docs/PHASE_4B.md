@@ -2,7 +2,8 @@
 
 **Status:** both local readers implemented; offline fixtures and synthetic
 OCR validated. Windows CI is the automated gate; real interactive Windows
-desktop validation remains required before Phase 4C effects.
+desktop validation remains required before general application effects. The maintainer deferred
+physical verification for the restricted [4C fixture development](PHASE_4C.md).
 
 ## Try the commands
 
@@ -132,6 +133,7 @@ fixtures do not certify physical Windows capture or all application UI trees.
 
 ## Next: Phase 4C
 
-A tightly scoped, explicitly approved mutation in a known harmless UI fixture,
+See the [implemented Phase 4C fixture preview](PHASE_4C.md). It uses a tightly
+scoped, explicitly approved mutation in NEON’s own harmless UI fixture,
 using fresh verified target identity and independent postcondition checks.
 No automatic clicking based on OCR alone; no unrestricted computer use.

@@ -61,7 +61,8 @@ class ObservationSession:
         observation = self.latest()
         return max(0.0, observation.expires_at - self._clock()) if observation else 0.0
 
-    def observe(self, target: Target, monitor: int | None = None, *, approved: bool = False) -> ScreenObservation:
+    def observe(self, target: Target, monitor: int | None = None, *, approved: bool = False,
+                expected_window_identity=None) -> ScreenObservation:
         # A new attempt must not reuse previous evidence, even on failure.
         self.clear()
         if approved is not True:
@@ -71,16 +72,21 @@ class ObservationSession:
             or target != "monitor" and monitor is not None
         ):
             raise ToolActionError("Invalid screen observation target.", status="invalid_parameters")
+        if expected_window_identity is not None and target != "window":
+            raise ToolActionError("An expected identity requires a window target.", status="invalid_parameters")
+        expected = ({"expected_window_identity": expected_window_identity}
+                    if expected_window_identity is not None else {})
         frame = self._capture.capture_frame(
             target, monitor, max_pixels=MAX_OBSERVATION_PIXELS,
-            measure_window_dpi=target == "window",
+            measure_window_dpi=target == "window", **expected,
         )
         if (frame.width <= 0 or frame.height <= 0
                 or frame.width * frame.height > MAX_OBSERVATION_PIXELS
                 or len(frame.pixels) != frame.width * frame.height * 4
                 or frame.coordinate_space != "physical_pixels"
                 or frame.dpi_context != "per_monitor_v2"
-                or target == "window" and (frame.window_identity is None or not frame.window_dpi)):
+                or target == "window" and (frame.window_identity is None or not frame.window_dpi)
+                or expected_window_identity is not None and frame.window_identity != expected_window_identity):
             raise ToolActionError("The capture metadata could not be verified.", status="unverified")
         # Black output can indicate a protected or unreadable capture. Do not
         # claim visibility or retry automatically; a truly black screen is also
