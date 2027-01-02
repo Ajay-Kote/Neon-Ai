@@ -99,7 +99,7 @@ No external media API or music is accessed.
 | Failure identity comparison | Same 13 existing Windows-sensitive failures |
 | Inventory and dependency checks | Passed |
 
-Initial Windows CI: 1,808 passed, 1 failed, 1 skipped. The future Havana DST rule differed between the system and pinned timezone data. The follow-up uses the pinned package consistently across OSes and historical midnight gap/overlap fixtures. See the feature PR for the corrected Windows CI evidence.
+Initial Windows CI: 1,808 passed, 1 failed, 1 skipped. The future Havana DST rule differed between the system and pinned timezone data. The follow-up uses the pinned package consistently across OSes and historical midnight gap/overlap fixtures. [Corrected Windows CI](https://github.com/Ajay-Kote/Neon-Ai/actions/runs/53285822550) passed: 1,811 passed, 1 skipped, 0 failed.
 
 The tests use mocked HTTP/WinRT responses, plus the real Google OAuth
 library with simulated callback/token exchange. Windows CI includes a
@@ -117,7 +117,7 @@ authorized test account. Physical Windows interactive media status must be
 qualified in the user's desktop session with supported media apps. No
 successful real account read or playback operation is claimed.
 
-Phase 5C2: isolated preview of a synthetic invitation/event edit, including
+[Phase 5C2](PHASE_5C2.md): isolated preview of a synthetic invitation/event edit, including
 exact participant identity, timezone/recurrence conflicts and one-shot
 confirmation. No live calendar mutations or media playback controls until
 separately qualified. Phase 5A/5B live acceptance and the earlier physical

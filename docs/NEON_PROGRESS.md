@@ -10,7 +10,7 @@ claim. Working changes should stay in a feature branch until reviewed.
 | 2 · Voice | Existing implementation | Physical microphone and speaker parity |
 | 3 · Windows desktop | Existing implementation (v0.3.0); full manual gate open | Revalidate Windows and existing permission matrix |
 | 4 · Vision/computer use | **4A–4D development previews implemented; release gate open** | Qualify physical Windows fixture and earlier desktop gates; second-app extension deferred |
-| 5 · Communication/applications | **5A–5B and 5C1 development previews implemented** | 5C2 invitation/edit practice; live OAuth/send and media qualification |
+| 5 · Communication/applications | **5A–5C development previews implemented** | Live OAuth/send/calendar and media qualification; Phase 6 read-only research |
 | 6 · Browser/internet | Planned | Isolated read-only browser research and provenance |
 | 7 · Personal memory | Planned | Opt-in SQLite preferences with inspect/edit/delete |
 | 8 · Coding/autonomous agents | Planned | Scoped read-only code diagnostics, then previewed patches/tests |
@@ -72,9 +72,18 @@ verified primary-calendar identity/timezone, an approved seven-day event
 preview, recurrence and DST handling, and one local Windows media status
 reader. No attendees, links, media content, playback control or external
 mutations. 127 new Linux tests passed (one Windows binding smoke skipped); full Linux
-suite 1,796 passed, identical 13 baseline failures, 3 skipped. See the feature
-PR for Windows evidence. Phase 5C2 will cover isolated invitation/edit
-practice; all live-account and physical Windows release gates remain open.
+suite 1,796 passed, identical 13 baseline failures, 3 skipped. [Corrected Windows CI](https://github.com/Ajay-Kote/Neon-Ai/actions/runs/53285822550)
+passed (1,811 passed, 1 skipped), including the WinRT binding smoke.
+
+[Phase 5C2](PHASE_5C2.md): synthetic local calendar invitation and exact
+single-event/whole-series edit previews bind owner, participant, all expanded
+local/UTC occurrences, snapshot/event revisions, and one-shot confirmation.
+Conflicts, invalid DST boundaries, altered previews, duplicate changes and
+ambiguous receipts are handled without real invitations or calendar writes.
+106 new tests passed; 391 targeted tests passed (one Windows-only skip),
+full Linux suite 1,902 passed, the same 13 baseline failures, 3 skipped.
+Windows CI evidence is in the feature PR. Phase 6 can begin with read-only browser research;
+all live-account and physical Windows release gates remain open.
 
 ## Delivery approach
 
