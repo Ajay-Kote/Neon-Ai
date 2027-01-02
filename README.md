@@ -80,6 +80,17 @@ No general UI automation is enabled. See the
 [Phase 4D recovery guide](docs/PHASE_4D.md), and
 [development tracker](docs/NEON_PROGRESS.md).
 
+## Development preview: Gmail metadata-only communication
+
+The Phase 5A preview introduces `/comm help`, `/comm connect gmail`,
+`/comm status`, `/comm inbox`, `/comm disconnect` and `/comm revoke`.
+Optional `requirements-communications.txt` supplies Google desktop OAuth.
+An explicitly approved session verifies the exact account and reads up to
+five sender/subject/date header sets only. No message body, attachment,
+mailbox write or model-callable tool. Credentials are session-only; live
+Google OAuth eligibility and qualification are not yet verified.
+See [Phase 5A setup and security](docs/PHASE_5A.md).
+
 ## Documentation
 
 | Document | What it covers |
