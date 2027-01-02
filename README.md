@@ -123,6 +123,12 @@ revision binding, duplicate prevention and receipt-only reconciliation.
 No real website submission or sensitive inputs. See [Phase 6B practice and
 release gates](docs/PHASE_6B.md).
 
+Phase 6C adds `/web download list`, `/web download stage`,
+`/web download save`, and a separate `/web download open/read` approval.
+Only synthetic text/CSV files, saved to a private temporary practice folder
+without overwrite, then verified before inert-text display. No live
+downloads or external app launch. See [Phase 6C scope and release gates](docs/PHASE_6C.md).
+
 ## Documentation
 
 | Document | What it covers |
