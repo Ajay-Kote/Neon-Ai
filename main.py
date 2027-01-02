@@ -29,6 +29,7 @@ from neon.utils.provider_audit import ProviderAudit
 from neon.vision.cli import VisionCommands
 from neon.communication.cli import CommunicationCommands
 from neon.research.cli import ResearchCommands
+from neon.memory.cli import MemoryCommands
 from neon.voice.cli import VoiceCommands
 from neon.voice.errors import RecordingCancelled
 from neon.voice.tts.language import TerminalLanguage, query_language
@@ -36,7 +37,7 @@ from neon.voice.pipeline import VoiceAnswer, strip_terminal_controls
 
 HELP = """\
 /help             Show available commands
-/clear            Reset conversation history
+/clear            Reset conversation history and revoke local memory consent
 /providers        List registered providers and their status
 /model            Show the active provider and model
 /switch PROVIDER  Select gemini, groq, or openrouter
@@ -47,6 +48,7 @@ HELP = """\
 /vision help      Local vision and controlled practice commands
 /comm help        Typed Gmail, Calendar, media and local practice previews
 /web help         Anonymous research, local form and download practice
+/memory help      Explicit opt-in local persistent preferences
 /voice status     Show microphone configuration and activation state
 /voice devices    List input devices
 /voice start      Start voice mode and listen for the first question
@@ -150,6 +152,7 @@ def main(argv: list[str] | None = None) -> int:
         vision = VisionCommands(console)
         communication = CommunicationCommands(console)
         research = ResearchCommands(console)
+        memory = MemoryCommands(console)
         logging.getLogger("neon").setLevel(settings.LOG_LEVEL)
         logs = Path(__file__).resolve().parent / "logs"
         provider_audit = ProviderAudit(logs / "provider-requests.jsonl")
@@ -318,6 +321,7 @@ def main(argv: list[str] | None = None) -> int:
                     vision.clear()
                     communication.clear()
                     research.clear()
+                    memory.clear()
                     voice.pipeline.last_transcript = None
                     console.print("Conversation cleared.")
                 elif text in {"/model", "/status"}:
@@ -378,6 +382,8 @@ def main(argv: list[str] | None = None) -> int:
                     communication.handle(text.removeprefix("/comm").strip())
                 elif text == "/web" or text.startswith("/web "):
                     research.handle(text.removeprefix("/web").strip())
+                elif text == "/memory" or text.startswith("/memory "):
+                    memory.handle(text.removeprefix("/memory").strip())
                 elif text == "/voice" or text.startswith("/voice "):
                     voice.handle(text.removeprefix("/voice").strip())
                 elif text.startswith("/"):
@@ -389,6 +395,7 @@ def main(argv: list[str] | None = None) -> int:
                 vision.clear()
                 communication.clear()
                 research.clear()
+                memory.clear()
                 voice.close()
             finally:
                 provider.close()

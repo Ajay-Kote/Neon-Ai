@@ -129,6 +129,12 @@ Only synthetic text/CSV files, saved to a private temporary practice folder
 without overwrite, then verified before inert-text display. No live
 downloads or external app launch. See [Phase 6C scope and release gates](docs/PHASE_6C.md).
 
+Phase 7A adds `/memory enable`, `/memory profile`, `/memory set`,
+`/memory list` and exact approved `/memory delete`. Explicit local
+preferences/project status/routine frequency, profile-specific plaintext
+SQLite, no automatic ingestion or model access; consent off by default.
+See [Phase 7A scope and release gates](docs/PHASE_7A.md).
+
 ## Documentation
 
 | Document | What it covers |
