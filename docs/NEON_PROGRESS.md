@@ -11,7 +11,7 @@ claim. Working changes should stay in a feature branch until reviewed.
 | 3 · Windows desktop | Existing implementation (v0.3.0); full manual gate open | Revalidate Windows and existing permission matrix |
 | 4 · Vision/computer use | **4A–4D development previews implemented; release gate open** | Qualify physical Windows fixture and earlier desktop gates; second-app extension deferred |
 | 5 · Communication/applications | **5A–5C development previews implemented** | Live OAuth/send/calendar and media qualification; Phase 6 read-only research |
-| 6 · Browser/internet | Planned | Isolated read-only browser research and provenance |
+| 6 · Browser/internet | **6A read-only research development preview implemented** | 6B local form preview and origin binding |
 | 7 · Personal memory | Planned | Opt-in SQLite preferences with inspect/edit/delete |
 | 8 · Coding/autonomous agents | Planned | Scoped read-only code diagnostics, then previewed patches/tests |
 | 9 · Proactive intelligence | Planned | Durable local scheduler with cancellation and de-duplication |
@@ -82,8 +82,18 @@ Conflicts, invalid DST boundaries, altered previews, duplicate changes and
 ambiguous receipts are handled without real invitations or calendar writes.
 106 new tests passed; 391 targeted tests passed (one Windows-only skip),
 full Linux suite 1,902 passed, the same 13 baseline failures, 3 skipped.
-Windows CI evidence is in the feature PR. Phase 6 can begin with read-only browser research;
-all live-account and physical Windows release gates remain open.
+[Windows 5C2 CI](https://github.com/Ajay-Kote/Neon-Ai/actions/runs/53290117968)
+passed (1,917 passed, 1 skipped). All live-account and physical Windows release
+gates remain open.
+
+[Phase 6A](PHASE_6A.md): anonymous static HTTPS reader in a disposable
+worker, exact one-shot URL approval, validated public IPv4 pinning, bounded
+untrusted text and local source-bound extractive reports. No scripts,
+redirects, authenticated browser, search API, model tool or external writes.
+111 new offline tests passed; 113 targeted tests passed; full Linux suite
+2,013 passed, identical 13 baseline failures, 3 skipped. Windows CI evidence
+is recorded in the feature PR. Live public site and physical validation are
+not qualified. Next: Phase 6B local form preview.
 
 ## Delivery approach
 

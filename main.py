@@ -28,6 +28,7 @@ from neon.tools.readings import format_readings
 from neon.utils.provider_audit import ProviderAudit
 from neon.vision.cli import VisionCommands
 from neon.communication.cli import CommunicationCommands
+from neon.research.cli import ResearchCommands
 from neon.voice.cli import VoiceCommands
 from neon.voice.errors import RecordingCancelled
 from neon.voice.tts.language import TerminalLanguage, query_language
@@ -45,6 +46,7 @@ HELP = """\
 /tools            List local tools and their permissions
 /vision help      Local vision and controlled practice commands
 /comm help        Typed Gmail, Calendar, media and local practice previews
+/web help         Anonymous read-only research and source evidence
 /voice status     Show microphone configuration and activation state
 /voice devices    List input devices
 /voice start      Start voice mode and listen for the first question
@@ -147,6 +149,7 @@ def main(argv: list[str] | None = None) -> int:
         voice = VoiceCommands(settings, console)
         vision = VisionCommands(console)
         communication = CommunicationCommands(console)
+        research = ResearchCommands(console)
         logging.getLogger("neon").setLevel(settings.LOG_LEVEL)
         logs = Path(__file__).resolve().parent / "logs"
         provider_audit = ProviderAudit(logs / "provider-requests.jsonl")
@@ -314,6 +317,7 @@ def main(argv: list[str] | None = None) -> int:
                     agent.clear()
                     vision.clear()
                     communication.clear()
+                    research.clear()
                     voice.pipeline.last_transcript = None
                     console.print("Conversation cleared.")
                 elif text in {"/model", "/status"}:
@@ -372,6 +376,8 @@ def main(argv: list[str] | None = None) -> int:
                     vision.handle(text.removeprefix("/vision").strip())
                 elif text == "/comm" or text.startswith("/comm "):
                     communication.handle(text.removeprefix("/comm").strip())
+                elif text == "/web" or text.startswith("/web "):
+                    research.handle(text.removeprefix("/web").strip())
                 elif text == "/voice" or text.startswith("/voice "):
                     voice.handle(text.removeprefix("/voice").strip())
                 elif text.startswith("/"):
@@ -382,6 +388,7 @@ def main(argv: list[str] | None = None) -> int:
             try:
                 vision.clear()
                 communication.clear()
+                research.clear()
                 voice.close()
             finally:
                 provider.close()
