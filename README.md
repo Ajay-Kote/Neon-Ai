@@ -91,6 +91,13 @@ mailbox write or model-callable tool. Credentials are session-only; live
 Google OAuth eligibility and qualification are not yet verified.
 See [Phase 5A setup and security](docs/PHASE_5A.md).
 
+The separate Phase 5B local practice preview provides `/comm practice draft`,
+`preview`, `send`, `status`, `reconcile` and `discard` (with the
+`/comm practice` prefix). Inspect an exact synthetic message and generated
+sample attachment, explicitly confirm its unique operation, and simulate a
+single fixture acceptance. No real recipients, network send, file upload or
+new OAuth grant. See [Phase 5B practice and release gates](docs/PHASE_5B.md).
+
 ## Documentation
 
 | Document | What it covers |

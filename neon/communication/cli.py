@@ -5,6 +5,9 @@ from time import monotonic
 
 from neon.communication.contracts import ConnectorError, canonical_email
 from neon.communication.session import CommunicationSession
+from neon.communication.drafts import (
+    DraftError, DraftPractice, MAX_BODY_BYTES, MAX_BODY_LINES, PRACTICE_RECIPIENTS, SampleAttachment,
+)
 from neon.tools.execution import ToolExecutionCancelled
 
 COMM_HELP = """\
@@ -13,20 +16,29 @@ COMM_HELP = """\
 /comm inbox           Read up to five inbox header sets after explicit approval
 /comm disconnect      Discard local access (does not revoke Google authorization)
 /comm revoke          Request Google OAuth revocation, then discard local access
+/comm practice draft  Create a local synthetic email draft; no account access
+/comm practice preview Show the exact staged practice message
+/comm practice send   Preview, confirm and simulate one delivery (no real email)
+/comm practice status Show the local practice outcome
+/comm practice reconcile Check a simulated receipt after uncertain delivery
+/comm practice discard Discard an unsent practice draft
 /comm help            Show communication preview commands
 Only From, Subject and Date are displayed. Header content is untrusted.
-No body, attachment, send, deletion, refresh token, or model-callable tool.
+Real Gmail connection has no body, attachment, send, deletion, refresh token, or model-callable tool.
+Practice is separately local-only; synthetic recipients and generated attachment only.
 Content may remain visible in terminal scrollback. NEON does not save/upload it."""
 
 
 class CommunicationCommands:
-    def __init__(self, console, *, session=None, clock=monotonic):
+    def __init__(self, console, *, session=None, practice=None, clock=monotonic):
         self.console = console
         self.session = session if session is not None else CommunicationSession(clock=clock)
         self._clock = clock
+        self.practice = practice if practice is not None else DraftPractice(clock=clock)
 
     def clear(self):
         self.session.clear()
+        self.practice.clear()
 
     def _print(self, text):
         self.console.print(text, markup=False, highlight=False)
@@ -37,11 +49,93 @@ class CommunicationCommands:
             raise ConnectorError("not_connected")
         return account
 
+    def _show_draft(self, draft):
+        binding = draft.binding
+        self._print("LOCAL PRACTICE ONLY — no real email will be sent.")
+        self._print(f"Operation: {binding.operation_id}")
+        self._print(f"From: {binding.account.address}")
+        self._print(f"To: {binding.recipient.address}")
+        self._print(f"Subject: {draft.subject}")
+        self._print("Body (exact plain-text content):")
+        self._print(draft.body)
+        if draft.attachment is None:
+            self._print("Attachment: none.")
+        else:
+            self._print(f"Attachment: {draft.attachment.name} · {draft.attachment.size} bytes · SHA-256 {draft.attachment.digest} (generated sample).")
+        self._print(f"MIME SHA-256: {binding.wire_digest}")
+        self._print(f"Preview expires in {max(0, ceil(draft.expires_at - self._clock()))}s. No upload or network request.")
+
+    def _practice_outcome(self, outcome):
+        if outcome is None:
+            self._print("No active practice operation.")
+            return
+        labels = {
+            "staged": "Draft staged; no simulated delivery attempted.",
+            "approved": "Preview approved; no simulated delivery attempted.",
+            "discarded": "Unsent practice draft discarded.",
+            "expired": "Practice preview expired; create a fresh draft.",
+            "not_attempted": "Preflight failed or was cancelled before delivery; no effect attempted.",
+            "uncertain": "Simulated receipt uncertain. No second delivery; use practice reconcile.",
+            "simulated_accepted": "Local fixture accepted the practice message. No real email was sent.",
+        }
+        self._print(f"Practice {outcome.operation_id[:12]}: {labels[outcome.state]}")
+
+    def _practice(self, action):
+        if action == "draft":
+            if self.practice.preview() is not None:
+                raise DraftError("busy")
+            self._print("Create a synthetic local draft. Only these practice recipients are accepted:")
+            for contact in PRACTICE_RECIPIENTS:
+                self._print(contact.address)
+            recipient = self.console.input("Exact practice recipient: ").strip()
+            if recipient not in [item.address for item in PRACTICE_RECIPIENTS]:
+                raise DraftError("recipient")
+            subject = self.console.input("Subject: ")
+            self._print("Enter plain-text body, ending with a line containing only a dot (.).")
+            lines = []
+            size = 0
+            while True:
+                line = self.console.input("Body> ")
+                if line == ".":
+                    break
+                # Enforce the cap while composing, not just at serialization.
+                try:
+                    size += len(line.encode("utf-8")) + 1
+                except UnicodeError:
+                    raise DraftError("content") from None
+                if size > MAX_BODY_BYTES or len(lines) >= MAX_BODY_LINES - 1:
+                    raise DraftError("content")
+                lines.append(line)
+            choice = self.console.input("Include generated sample attachment? [y/N] ").strip().casefold()
+            if choice not in {"", "n", "y"}:
+                raise DraftError("attachment")
+            draft = self.practice.stage(recipient, subject, "\n".join(lines), attachment=SampleAttachment() if choice == "y" else None)
+            self._show_draft(draft)
+        elif action in {"preview", "send"}:
+            draft = self.practice.preview()
+            if draft is None:
+                raise DraftError("missing")
+            self._show_draft(draft)
+            if action == "send":
+                answer = self.console.input(f"To simulate this exact preview once, type {draft.confirmation}: ")
+                approval = self.practice.approve(draft, answer)
+                self._practice_outcome(self.practice.deliver(draft, approval))
+        elif action == "status":
+            self._practice_outcome(self.practice.status())
+        elif action == "reconcile":
+            self._practice_outcome(self.practice.reconcile())
+        elif action == "discard":
+            self._practice_outcome(self.practice.discard())
+        else:
+            self._print(COMM_HELP)
+
     def handle(self, command):
         parts = command.casefold().split()
         try:
             if parts in ([], ["help"]):
                 self._print(COMM_HELP)
+            elif len(parts) == 2 and parts[0] == "practice":
+                self._practice(parts[1])
             elif parts == ["connect", "gmail"]:
                 if self.session.status() is not None:
                     raise ConnectorError("already_connected")
@@ -104,6 +198,6 @@ class CommunicationCommands:
             else:
                 self._print(COMM_HELP)
         except (KeyboardInterrupt, EOFError, ToolExecutionCancelled):
-            self._print("Communication operation cancelled. No partial content displayed.")
-        except ConnectorError as exc:
+            self._print("Communication operation cancelled. No new delivery will be attempted.")
+        except (ConnectorError, DraftError) as exc:
             self._print(str(exc))
