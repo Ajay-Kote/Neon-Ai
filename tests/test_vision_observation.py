@@ -228,3 +228,41 @@ def test_main_vision_commands_do_not_enter_provider_or_audit(monkeypatch, observ
     assert session.latest() is None
     assert any("No current screen observation" in call.args[0] for call in console.print.call_args_list)
     assert not (tmp_path / "logs" / "tool-executions.jsonl").exists()
+
+
+@pytest.mark.parametrize("deadline", [99, 100, float("inf"), float("nan"), "115", True])
+def test_recovery_deadline_invalid_or_expired_never_captures(observer, deadline):
+    source, session, _ = observer
+    with pytest.raises(ToolActionError):
+        session.observe("window", approved=True, expected_window_identity=CHROME.identity,
+                        expires_no_later_than=deadline)
+    source.capture_frame.assert_not_called()
+    assert session.latest() is None
+
+
+def test_recovery_deadline_requires_specific_window(observer):
+    source, session, _ = observer
+    for target in ("window", "primary"):
+        with pytest.raises(ToolActionError):
+            session.observe(target, approved=True, expires_no_later_than=115)
+    source.capture_frame.assert_not_called()
+
+
+def test_recovery_deadline_discard_capture_that_finishes_late(observer):
+    source, session, times = observer
+    def late(*args, **kwargs):
+        times[0] = 115
+        return synthetic_frame(window_identity=CHROME.identity, window_dpi=96)
+    source.capture_frame.side_effect = late
+    with pytest.raises(ToolActionError, match="expired"):
+        session.observe("window", approved=True, expected_window_identity=CHROME.identity,
+                        expires_no_later_than=115)
+    assert session.latest() is None
+
+
+def test_recovery_never_extends_regular_ttl(observer):
+    source, session, _ = observer
+    source.capture_frame.return_value = synthetic_frame(window_identity=CHROME.identity, window_dpi=96)
+    result = session.observe("window", approved=True, expected_window_identity=CHROME.identity,
+                             expires_no_later_than=1000)
+    assert result.expires_at == 100 + OBSERVATION_TTL

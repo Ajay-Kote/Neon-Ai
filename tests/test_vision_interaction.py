@@ -16,6 +16,7 @@ from neon.vision import interaction as i
 from neon.vision.cli import VisionCommands
 from neon.vision.grounding import GroundedControl, InspectionResult, WindowScope
 from neon.vision.observation import ObservationSession
+from neon.vision.recovery import PracticeStep, ReadingTimeout
 from neon.vision.practice_fixture import CLASS_NAME, BUTTON_LABEL, SAMPLE_TEXT
 
 IDENTITY = (11, 22, 33, 12345.0, CLASS_NAME)
@@ -74,7 +75,11 @@ def test_one_approved_action_and_independent_postcondition(scenario, action, aft
     s = scenario
     s.native.snapshot.side_effect = [INITIAL, after]
     result = s.service.run(action, approved=True)
-    assert result == i.PracticeResult(action, True)
+    assert result.action == action and result.verified
+    assert result.outcome == "verified"
+    assert result.steps == (*tuple(PracticeStep(step, "ok") for step in (
+        "launch", "foreground", "observe", "ground", "precheck", "deliver", "verify",
+    )), PracticeStep("cleanup", "requested"), PracticeStep("discard", "ok"))
     s.launch.assert_called_once()
     s.close.assert_called_once()
     s.capture.capture_frame.assert_called_once_with("window", None, max_pixels=16_000_000,
@@ -121,8 +126,8 @@ def test_rejects_uncertain_or_changed_grounding(scenario, change):
     else:
         s.capture.capture_frame.return_value = replace(s.capture.capture_frame.return_value,
                                                        window_identity=(99, 22, 33, 12345., CLASS_NAME))
-    with pytest.raises(ToolActionError):
-        s.service.run("click", approved=True)
+    result = s.service.run("click", approved=True)
+    assert result.outcome == "not_delivered" and not result.verified
     s.native.perform.assert_not_called()
     s.close.assert_called_once()
     assert s.session.latest() is None
@@ -131,8 +136,9 @@ def test_rejects_uncertain_or_changed_grounding(scenario, change):
 def test_focus_wait_is_bounded_and_does_not_capture_another_window(scenario):
     s = scenario
     s.native.locate.return_value = None
-    with pytest.raises(ToolActionError):
-        s.service.run("click", approved=True)
+    result = s.service.run("click", approved=True)
+    assert result.outcome == "not_delivered"
+    assert PracticeStep("foreground", "blocked") in result.steps
     assert s.time[0] >= 110 and s.native.locate.call_count <= 102
     s.capture.capture_frame.assert_not_called()
     s.native.perform.assert_not_called()
@@ -146,7 +152,9 @@ def test_focus_wait_is_bounded_and_does_not_capture_another_window(scenario):
 ])
 def test_no_retry_and_no_success_claim_if_postcondition_not_proven(scenario, after):
     scenario.native.snapshot.side_effect = [INITIAL, after]
-    assert scenario.service.run("click", approved=True) == i.PracticeResult("click", False)
+    result = scenario.service.run("click", approved=True)
+    assert result.outcome == "uncertain" and not result.verified
+    assert PracticeStep("verify", "uncertain") in result.steps
     scenario.native.perform.assert_called_once()
     scenario.close.assert_called_once()
     assert scenario.session.latest() is None
@@ -156,9 +164,10 @@ def test_no_retry_and_no_success_claim_if_postcondition_not_proven(scenario, aft
                                   RuntimeError("private platform exception")])
 def test_delivery_failure_never_retries_or_leaks_platform_exception(scenario, error):
     scenario.native.perform.side_effect = error
-    with pytest.raises((ToolActionError, ToolExecutionCancelled)) as exc:
-        scenario.service.run("type", approved=True)
-    assert "private" not in str(exc.value)
+    result = scenario.service.run("type", approved=True)
+    assert result.outcome == "uncertain" and not result.verified
+    assert PracticeStep("deliver", "uncertain") in result.steps
+    assert "private" not in repr(result)
     scenario.native.perform.assert_called_once()
     scenario.native.snapshot.assert_called_once()
     scenario.close.assert_called_once()
@@ -297,7 +306,7 @@ def test_cli_invalid_action_does_not_start_practice():
 def test_cli_privacy_and_verified_presentation(monkeypatch):
     console, practice = Mock(), Mock()
     console.input.side_effect = ["/vision practice type", "y", "/exit"]
-    practice.run.return_value = i.PracticeResult("type", True)
+    practice.run.return_value = i.PracticeResult("type", "verified", (PracticeStep("verify", "ok"),))
     provider, router = Mock(model="test-model"), Mock()
     router.create.return_value = provider
     monkeypatch.setattr(main, "Console", lambda: console)
@@ -326,7 +335,7 @@ def test_expiry_after_delivery_is_not_verified(scenario):
         s.time[0] += 20
     s.native.perform.side_effect = deliver
     s.native.snapshot.side_effect = [INITIAL, replace(INITIAL, count="1")]
-    assert s.service.run("click", approved=True) == i.PracticeResult("click", False)
+    assert s.service.run("click", approved=True).outcome == "uncertain"
     s.native.perform.assert_called_once()
 
 
@@ -413,3 +422,221 @@ def test_native_checks_control_again_at_delivery_boundary(native_fixture):
     with pytest.raises(ToolActionError):
         n.native.perform(n.process, n.token, SCOPE, "type", INITIAL, lambda: True)
     assert not n.delivered
+
+
+@pytest.mark.parametrize("action,after", [
+    ("click", replace(INITIAL, count="1")),
+    ("type", replace(INITIAL, value=SAMPLE_TEXT)),
+])
+def test_4d_single_read_retry_has_fresh_same_scope_and_original_deadline(scenario, action, after):
+    s = scenario
+    inspected = []
+
+    def inspect(session, *, approved):
+        assert approved is True
+        observation = session.latest()
+        inspected.append(observation)
+        if len(inspected) == 1:
+            s.time[0] += 12
+            session.clear()  # actual worker drops a timed-out response
+            raise ReadingTimeout()
+        assert session.remaining() == 3
+        return grounded()
+
+    s.grounding.inspect.side_effect = inspect
+    s.native.snapshot.side_effect = [INITIAL, INITIAL, after]
+    progress = Mock()
+    result = s.service.run(action, approved=True, progress=progress)
+    assert result.verified
+    assert [step for step in result.steps if step.name in {"ground", "recover"}] == [
+        PracticeStep("ground", "retry"), PracticeStep("recover", "ok"), PracticeStep("ground", "ok"),
+    ]
+    assert inspected[0].id != inspected[1].id
+    assert inspected[0].window_identity == inspected[1].window_identity == IDENTITY
+    assert inspected[0].expires_at == inspected[1].expires_at == 115
+    assert s.capture.capture_frame.call_count == 2
+    assert all(call.kwargs["expected_window_identity"] == IDENTITY
+               for call in s.capture.capture_frame.call_args_list)
+    s.native.perform.assert_called_once()
+    s.launch.assert_called_once()
+    s.close.assert_called_once()
+    assert s.session.latest() is None
+    assert any("one bounded retry" in call.args[0] for call in progress.call_args_list)
+
+
+@pytest.mark.parametrize("change", ["expired", "changed_focus", "changed_initial_value", "changed_identity",
+                                    "changed_bounds", "changed_dpi", "changed_displays",
+                                    "blank_capture", "recapture_expired", "cancelled"])
+def test_4d_retry_scope_is_fail_closed(scenario, change):
+    s = scenario
+    frame = s.capture.capture_frame.return_value
+
+    def inspect(session, *, approved):
+        s.time[0] += 16 if change == "expired" else 12
+        session.clear()
+        if change == "changed_focus":
+            s.native.snapshot.side_effect = i.rejected()
+        elif change == "changed_initial_value":
+            s.native.snapshot.return_value = replace(INITIAL, value="other")
+        elif change == "changed_identity":
+            s.capture.capture_frame.return_value = replace(frame, window_identity=(99, 22, 33, 12345., CLASS_NAME))
+        elif change == "changed_bounds":
+            s.capture.capture_frame.return_value = replace(frame, bounds=(1, 1, 101, 101))
+        elif change == "changed_dpi":
+            s.capture.capture_frame.return_value = replace(frame, window_dpi=144)
+        elif change == "changed_displays":
+            s.capture.capture_frame.return_value = replace(frame, displays=(((0, 0, 200, 200), True),))
+        elif change == "blank_capture":
+            s.capture.capture_frame.return_value = replace(frame, pixels=b"\0" * 40000)
+        elif change == "recapture_expired":
+            def late(*args, **kwargs):
+                s.time[0] += 4
+                return frame
+            s.capture.capture_frame.side_effect = late
+        elif change == "cancelled":
+            s.native.snapshot.side_effect = ToolExecutionCancelled()
+        raise ReadingTimeout()
+
+    s.grounding.inspect.side_effect = inspect
+    result = s.service.run("click", approved=True)
+    assert result.outcome == ("cancelled" if change == "cancelled" else "not_delivered")
+    assert not result.verified
+    assert PracticeStep("ground", "retry") in result.steps
+    assert PracticeStep("recover", "cancelled" if change == "cancelled" else "blocked") in result.steps
+    assert s.grounding.inspect.call_count == 1
+    s.native.perform.assert_not_called()
+    s.close.assert_called_once()
+    assert s.session.latest() is None
+    if change in {"expired", "changed_focus", "changed_initial_value", "cancelled"}:
+        s.capture.capture_frame.assert_called_once()
+
+
+def test_4d_second_read_timeout_is_never_retried(scenario):
+    s = scenario
+    s.grounding.inspect.side_effect = ReadingTimeout()
+    result = s.service.run("click", approved=True)
+    assert result.outcome == "not_delivered"
+    assert result.steps.count(PracticeStep("ground", "retry")) == 1
+    assert PracticeStep("ground", "timeout") in result.steps
+    assert s.capture.capture_frame.call_count == 2
+    assert s.grounding.inspect.call_count == 2
+    s.native.perform.assert_not_called()
+    s.close.assert_called_once()
+
+
+@pytest.mark.parametrize("error", [i.rejected(), i.ToolUnsupported("private platform path"),
+                                  RuntimeError("private UI data"), ToolExecutionCancelled(), KeyboardInterrupt()])
+def test_4d_other_read_failures_are_not_recoverable(scenario, error):
+    s = scenario
+    s.grounding.inspect.side_effect = error
+    result = s.service.run("click", approved=True)
+    cancelled = isinstance(error, (KeyboardInterrupt, ToolExecutionCancelled))
+    assert result.outcome == ("cancelled" if cancelled else "not_delivered")
+    status = "cancelled" if cancelled else "unavailable" if isinstance(error, i.ToolUnsupported) else "blocked"
+    assert PracticeStep("ground", status) in result.steps
+    assert "private" not in repr(result)
+    s.capture.capture_frame.assert_called_once()
+    s.grounding.inspect.assert_called_once()
+    s.native.perform.assert_not_called()
+    s.close.assert_called_once()
+
+
+def test_4d_changed_native_control_after_recovery_is_blocked(scenario):
+    s = scenario
+    s.grounding.inspect.side_effect = [ReadingTimeout(), grounded()]
+    s.native.snapshot.side_effect = [INITIAL, replace(INITIAL, counter=i.Control(99, COUNTER.bounds))]
+    result = s.service.run("click", approved=True)
+    assert result.outcome == "not_delivered"
+    assert PracticeStep("precheck", "blocked") in result.steps
+    s.native.perform.assert_not_called()
+
+
+@pytest.mark.parametrize("error", [ReadingTimeout(), ToolExecutionCancelled(), KeyboardInterrupt()])
+def test_4d_no_retry_even_for_read_timeout_or_cancel_after_effect(scenario, error):
+    s = scenario
+    s.native.snapshot.side_effect = [INITIAL, error]
+    result = s.service.run("type", approved=True)
+    assert result.outcome == "uncertain"
+    assert PracticeStep("verify", "uncertain") in result.steps
+    assert not any(step.name == "recover" for step in result.steps)
+    s.native.perform.assert_called_once()
+    s.capture.capture_frame.assert_called_once()
+    s.close.assert_called_once()
+
+
+@pytest.mark.parametrize("outcome,expected", [
+    ("not_delivered", "No effect attempted"),
+    ("cancelled", "cancelled before delivery"),
+    ("uncertain", "may have occurred. No retry."),
+])
+def test_4d_cli_reports_partial_outcome_without_sensitive_content(outcome, expected):
+    console, practice = Mock(), Mock()
+    console.input.return_value = "y"
+    practice.run.return_value = i.PracticeResult("click", outcome, (
+        PracticeStep("ground", "retry"), PracticeStep("recover", "blocked"), PracticeStep("discard", "ok"),
+    ))
+    VisionCommands(console, practice=practice).handle("practice click")
+    printed = "\n".join(call.args[0] for call in console.print.call_args_list)
+    assert expected in printed and "Practice step report" in printed
+    assert "timeout, recovery considered" in printed and "Discard observation: completed" in printed
+    assert "Practice action verified" not in printed
+    assert "one same-window read-only retry" in console.input.call_args.args[0]
+    practice.run.assert_called_once()
+
+
+def test_4d_integration_real_reader_second_worker_has_remaining_budget(scenario, monkeypatch):
+    import sys
+    import subprocess
+    from neon.vision import grounding
+
+    s = scenario
+    monkeypatch.setattr(grounding, "sys", SimpleNamespace(platform="win32", executable=sys.executable))
+    calls = []
+    def worker(*args, **kwargs):
+        calls.append(kwargs)
+        assert s.session.latest() is not None
+        if len(calls) == 1:
+            s.time[0] += 12
+            raise subprocess.TimeoutExpired("worker", 12)
+        return SimpleNamespace(returncode=0, stdout=grounded().model_dump_json().encode())
+    s.service._grounding = lambda: grounding.GroundingService(run=worker)
+    s.native.snapshot.side_effect = [INITIAL, INITIAL, replace(INITIAL, count="1")]
+    result = s.service.run("click", approved=True)
+    assert result.verified and [call["timeout"] for call in calls] == [12, 3]
+    assert calls[0]["input"] == calls[1]["input"]
+    s.native.perform.assert_called_once()
+
+
+def test_4d_cancellation_before_launch_does_not_create_window(scenario, monkeypatch):
+    s = scenario
+    monkeypatch.setattr(i, "check_tool_cancellation", Mock(side_effect=ToolExecutionCancelled()))
+    result = s.service.run("click", approved=True)
+    assert result.outcome == "cancelled"
+    assert result.steps == (PracticeStep("launch", "cancelled"), PracticeStep("discard", "ok"))
+    s.launch.assert_not_called()
+    s.native.perform.assert_not_called()
+
+
+def test_4d_expiry_during_delivery_preview_does_not_attempt_effect(scenario):
+    s = scenario
+    def progress(message):
+        if "Delivering one" in message:
+            s.time[0] += 16
+    result = s.service.run("click", approved=True, progress=progress)
+    assert result.outcome == "not_delivered"
+    assert PracticeStep("deliver", "blocked") in result.steps
+    assert PracticeStep("cleanup", "requested") in result.steps
+    s.native.perform.assert_not_called()
+
+
+def test_4d_cleanup_failure_does_not_claim_complete_success(scenario):
+    s = scenario
+    s.close.side_effect = RuntimeError("private cleanup failure")
+    s.native.snapshot.side_effect = [INITIAL, replace(INITIAL, count="1")]
+    result = s.service.run("click", approved=True)
+    assert result.outcome == "uncertain"
+    assert PracticeStep("verify", "ok") in result.steps
+    assert PracticeStep("cleanup", "uncertain") in result.steps
+    assert PracticeStep("discard", "ok") in result.steps
+    assert "private" not in repr(result)
+    s.native.perform.assert_called_once()

@@ -24,7 +24,8 @@ Screen observation is local only. No pixels are saved or sent to a provider.
 Inspection reads accessibility labels, not editable values or document content.
 OCR reads visible pixels with separate approval; requires requirements-vision.txt.
 Observation/inspection never perform actions. Practice is an explicitly approved
-preview limited to NEON’s own disposable window; no external app actions."""
+preview limited to NEON’s own disposable window; no external app actions.
+One read-only timeout recovery may occur; effects are never retried."""
 
 
 class VisionCommands:
@@ -132,17 +133,36 @@ class VisionCommands:
         try:
             answer = self.console.input(
                 f"Open NEON's disposable practice window and {effect}? "
+                "If local inspection times out, one same-window read-only retry may occur. "
                 "No other app, file, or account will be changed. [y/N] "
             )
             if answer.strip().casefold() != "y":
                 self._print("Practice declined.")
                 return
             result = self.practice.run(action, approved=True, progress=self._print)
+            self._print("Practice step report (local, no screen content):")
+            labels = {
+                "launch": "Launch owned fixture", "foreground": "Confirm foreground",
+                "observe": "Observe window", "ground": "Inspect accessible controls",
+                "recover": "Recheck scope and refresh observation", "precheck": "Verify target and initial state",
+                "deliver": "One-shot delivery boundary", "verify": "Independent readback",
+                "cleanup": "Fixture cleanup", "discard": "Discard observation",
+            }
+            states = {"ok": "completed", "retry": "timeout, recovery considered",
+                      "blocked": "blocked", "unavailable": "adapter or window unavailable",
+                      "timeout": "timeout, no further retry", "cancelled": "cancelled", "uncertain": "unverified",
+                      "requested": "requested (termination not independently verified)"}
+            for step in result.steps:
+                self._print(f"  {labels[step.name]}: {states[step.status]}")
             if result.verified:
                 self._print("Practice action verified: " +
                             ("counter is 1." if action == "click" else "sample value matches."))
-            else:
+            elif result.outcome == "uncertain":
                 self._print("Practice action was not independently verified; it may have occurred. No retry.")
+            elif result.outcome == "cancelled":
+                self._print("Practice cancelled before delivery. No effect attempted.")
+            else:
+                self._print("Practice stopped before delivery. No effect attempted. Check the window and request a new preview if needed.")
         except (KeyboardInterrupt, EOFError, ToolExecutionCancelled):
             self._print("Practice cancelled. Any already-delivered effect is not assumed undone.")
         except ToolActionError as exc:
