@@ -9,7 +9,7 @@ claim. Working changes should stay in a feature branch until reviewed.
 | 1 · Foundation | Existing implementation | Preserve startup/provider behavior |
 | 2 · Voice | Existing implementation | Physical microphone and speaker parity |
 | 3 · Windows desktop | Existing implementation (v0.3.0); full manual gate open | Revalidate Windows and existing permission matrix |
-| 4 · Vision/computer use | **In progress: 4A offline preview implemented** | Physical Windows 4A gate, then 4B grounding |
+| 4 · Vision/computer use | **In progress: 4A + 4B read-only previews implemented** | Windows CI and physical Windows gates before 4C controlled interaction |
 | 5 · Communication/applications | Planned | Authorized read-only connector, then preview/approval for sends |
 | 6 · Browser/internet | Planned | Isolated read-only browser research and provenance |
 | 7 · Personal memory | Planned | Opt-in SQLite preferences with inspect/edit/delete |
@@ -19,9 +19,15 @@ claim. Working changes should stay in a feature branch until reviewed.
 
 ## Current milestone
 
-[Phase 4A implementation and validation record](PHASE_4A.md): 35 new
-observation tests passed; all existing 13 Linux baseline failures remained
-unchanged. Windows qualification is outstanding.
+[Phase 4A](PHASE_4A.md): 35 new observation tests passed; the
+[Windows CI run](https://github.com/Ajay-Kote/Neon-Ai/actions/runs/53236413479)
+reported 1,368 passed and 1 skipped. Physical Windows qualification is open.
+
+[Phase 4B](PHASE_4B.md): structured Windows UI Automation and optional
+bundled-model CPU OCR are implemented as separate, read-only local commands.
+64 new Linux tests passed, with one Windows COM smoke test skipped.
+The full Linux suite had 1,419 passes and the same 13 baseline failures.
+Windows CI and physical interactive validation are required before Phase 4C.
 
 ## Delivery approach
 

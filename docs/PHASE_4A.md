@@ -76,7 +76,8 @@ new change. The initial run also had environment-specific SOCKS proxy dependency
 errors, resolved by installing the local runner's missing `socksio` package;
 it is not a NEON dependency change. The full suite has not passed on this host.
 No physical display, real Windows capture, microphone, or live provider was
-tested here.
+tested here. The subsequent [Windows CI run](https://github.com/Ajay-Kote/Neon-Ai/actions/runs/53236413479)
+passed with 1,368 passes and 1 skip; the physical interactive gate remains open.
 
 ## Windows gate (not yet run)
 

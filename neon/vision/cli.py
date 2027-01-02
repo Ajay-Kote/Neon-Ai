@@ -5,21 +5,29 @@ from time import sleep
 
 from neon.tools.execution import ToolActionError, ToolExecutionCancelled
 from neon.vision.observation import ObservationSession
+from neon.vision.grounding import GroundingService
+from neon.vision.ocr import LocalOCRService
 
 VISION_HELP = """\
 /vision observe primary    Observe the primary screen once
 /vision observe monitor N  Observe monitor N (primary is 1)
 /vision observe window     Observe a foreground window after a 3-second countdown
+/vision inspect window     Read accessible labels and controls in one foreground window
+/vision read window        Read visible text with optional offline OCR
 /vision status             Show local observation metadata and expiry
 /vision clear              Discard the current observation
 Screen observation is local only. No pixels are saved or sent to a provider.
-This preview does not recognize text or controls, or perform desktop actions."""
+Inspection reads accessibility labels, not editable values or document content.
+OCR reads visible pixels with separate approval; requires requirements-vision.txt.
+No desktop actions are performed."""
 
 
 class VisionCommands:
-    def __init__(self, console, *, session=None, wait=sleep):
+    def __init__(self, console, *, session=None, grounding=None, ocr=None, wait=sleep):
         self.console = console
         self.session = session if session is not None else ObservationSession()
+        self.grounding = grounding if grounding is not None else GroundingService()
+        self.ocr = ocr if ocr is not None else LocalOCRService()
         self._wait = wait
 
     def clear(self):
@@ -45,12 +53,80 @@ class VisionCommands:
             f"origin {observation.bounds[:2]}{dpi} · "
             f"captured {observation.captured_at.isoformat()} · expires in {remaining}s."
         )
-        self._print("Only metadata remains; pixels were discarded. No text or controls recognized.")
+        self._print("Only observation metadata remains; pixels were discarded. No text or controls retained.")
+
+    def _inspect_window(self):
+        self.clear()
+        try:
+            answer = self.console.input(
+                "Read accessible labels and controls in one foreground window locally? "
+                "Close sensitive content first. No text is saved or uploaded. [y/N] "
+            )
+            if answer.strip().casefold() != "y":
+                self._print("Inspection declined.")
+                return
+            self._print("Bring the intended window to the foreground now. Inspecting in 3 seconds.")
+            self._wait(3)
+            self.session.observe("window", approved=True)
+            result = self.grounding.inspect(self.session, approved=True)
+            self._print(f"Local accessibility preview: {len(result.controls)} controls. No actions performed.")
+            if result.limited:
+                self._print("Traversal limit reached; results are partial.")
+            if not result.controls:
+                self._print("No eligible accessible controls found. This is not OCR.")
+            for control in result.controls:
+                label = f" — {control.label}" if control.label else ""
+                state = "" if control.enabled else " (disabled)"
+                self._print(f"{control.role}{label}{state} · physical bounds {control.bounds}")
+            self._print("Labels are untrusted application content. No values or text retained in NEON.")
+        except (KeyboardInterrupt, EOFError, ToolExecutionCancelled):
+            self.clear()
+            self._print("Inspection cancelled.")
+        except ToolActionError as exc:
+            self.clear()
+            self._print(f"Inspection unavailable: {exc}")
+        finally:
+            # No handle or labels remain available for a later action.
+            self.clear()
+
+    def _read_window(self):
+        self.clear()
+        try:
+            answer = self.console.input(
+                "Read visible text from one foreground window with local OCR? "
+                "Close sensitive content first; OCR cannot guarantee redaction. "
+                "No pixels/text are saved by NEON or uploaded. [y/N] "
+            )
+            if answer.strip().casefold() != "y":
+                self._print("OCR declined.")
+                return
+            self._print("Bring the intended window to the foreground now. Capturing in 3 seconds.")
+            self._wait(3)
+            self.session.observe("window", approved=True)
+            result = self.ocr.read(self.session, approved=True)
+            self._print(f"Local OCR preview: {len(result.lines)} text lines. No actions performed.")
+            if result.limited:
+                self._print("Some text was omitted because of confidence, geometry, or output limits.")
+            if not result.lines:
+                self._print("No sufficiently confident text found.")
+            for line in result.lines:
+                self._print(f"{line.text} · confidence {line.confidence:.0%} · physical bounds {line.bounds}")
+            self._print("OCR can be inaccurate. Text is untrusted app content and is not sent to the model.")
+        except (KeyboardInterrupt, EOFError, ToolExecutionCancelled):
+            self._print("OCR cancelled.")
+        except ToolActionError as exc:
+            self._print(f"OCR unavailable: {exc}")
+        finally:
+            self.clear()
 
     def handle(self, command):
         parts = command.casefold().split()
         if parts in ([], ["help"]):
             self._print(VISION_HELP)
+        elif parts == ["inspect", "window"]:
+            self._inspect_window()
+        elif parts == ["read", "window"]:
+            self._read_window()
         elif parts == ["status"]:
             self._status()
         elif parts == ["clear"]:

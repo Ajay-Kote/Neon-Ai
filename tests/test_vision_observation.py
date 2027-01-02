@@ -179,7 +179,7 @@ def test_window_command_prompts_before_countdown_and_capture(observer):
     assert events == ["confirm", "wait:3", "capture"]
     printed = " ".join(call.args[0] for call in console.print.call_args_list)
     assert "physical pixels" in printed and "window DPI 144" in printed
-    assert "pixels were discarded" in printed and "No text or controls recognized" in printed
+    assert "pixels were discarded" in printed and "No text or controls retained" in printed
     assert str(CHROME.identity) not in printed
     commands.handle("clear")
     assert session.latest() is None

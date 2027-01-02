@@ -276,8 +276,11 @@ class ScreenshotService:
                 "captured_at": frame.captured_at.isoformat(), "path": str(path)}
 
     def capture_frame(self, target="primary", monitor=None, application=None, region=None, *,
-                      max_pixels=MAX_PIXELS, measure_window_dpi=False) -> CapturedFrame:
+                      max_pixels=MAX_PIXELS, measure_window_dpi=False,
+                      expected_window_identity=None) -> CapturedFrame:
         """Capture once using existing native safety checks, without saving or uploading."""
+        if expected_window_identity is not None and target != "window":
+            raise ToolActionError("An expected window requires a window capture.", status="invalid_parameters")
         if target not in {"primary", "all", "monitor", "region", "window"}:
             raise ToolActionError("Unknown capture target.", status="invalid_parameters")
         if (target == "monitor" and (type(monitor) is not int or not 1 <= monitor <= 32)
@@ -329,6 +332,9 @@ class ScreenshotService:
                             raise ToolUnsupported("The requested window is no longer available.")
                     else:
                         window = backend.windows.active()
+                    if expected_window_identity is not None and (
+                            window is None or window.identity != expected_window_identity):
+                        raise ToolActionError("The expected foreground window changed.", status="unverified")
                     rect = self._window_bounds(backend, window)
                     if measure_window_dpi:
                         window_dpi = _window_dpi(backend, window)
