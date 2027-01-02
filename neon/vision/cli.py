@@ -7,6 +7,8 @@ from neon.tools.execution import ToolActionError, ToolExecutionCancelled
 from neon.vision.observation import ObservationSession
 from neon.vision.grounding import GroundingService
 from neon.vision.ocr import LocalOCRService
+from neon.vision.interaction import PracticeService
+from neon.vision.practice_fixture import SAMPLE_TEXT
 
 VISION_HELP = """\
 /vision observe primary    Observe the primary screen once
@@ -14,20 +16,24 @@ VISION_HELP = """\
 /vision observe window     Observe a foreground window after a 3-second countdown
 /vision inspect window     Read accessible labels and controls in one foreground window
 /vision read window        Read visible text with optional offline OCR
+/vision practice click     Activate the Increment button in a disposable practice window
+/vision practice type      Set a fixed, unsaved sample in that practice window
 /vision status             Show local observation metadata and expiry
 /vision clear              Discard the current observation
 Screen observation is local only. No pixels are saved or sent to a provider.
 Inspection reads accessibility labels, not editable values or document content.
 OCR reads visible pixels with separate approval; requires requirements-vision.txt.
-No desktop actions are performed."""
+Observation/inspection never perform actions. Practice is an explicitly approved
+preview limited to NEON’s own disposable window; no external app actions."""
 
 
 class VisionCommands:
-    def __init__(self, console, *, session=None, grounding=None, ocr=None, wait=sleep):
+    def __init__(self, console, *, session=None, grounding=None, ocr=None, practice=None, wait=sleep):
         self.console = console
         self.session = session if session is not None else ObservationSession()
         self.grounding = grounding if grounding is not None else GroundingService()
         self.ocr = ocr if ocr is not None else LocalOCRService()
+        self.practice = practice if practice is not None else PracticeService()
         self._wait = wait
 
     def clear(self):
@@ -119,6 +125,31 @@ class VisionCommands:
         finally:
             self.clear()
 
+    def _practice(self, action):
+        self.clear()
+        effect = ('activate Increment once, changing its counter from 0 to 1'
+                  if action == "click" else f'set the empty practice field to "{SAMPLE_TEXT}"')
+        try:
+            answer = self.console.input(
+                f"Open NEON's disposable practice window and {effect}? "
+                "No other app, file, or account will be changed. [y/N] "
+            )
+            if answer.strip().casefold() != "y":
+                self._print("Practice declined.")
+                return
+            result = self.practice.run(action, approved=True, progress=self._print)
+            if result.verified:
+                self._print("Practice action verified: " +
+                            ("counter is 1." if action == "click" else "sample value matches."))
+            else:
+                self._print("Practice action was not independently verified; it may have occurred. No retry.")
+        except (KeyboardInterrupt, EOFError, ToolExecutionCancelled):
+            self._print("Practice cancelled. Any already-delivered effect is not assumed undone.")
+        except ToolActionError as exc:
+            self._print(f"Practice unavailable: {exc}")
+        finally:
+            self.clear()
+
     def handle(self, command):
         parts = command.casefold().split()
         if parts in ([], ["help"]):
@@ -127,6 +158,8 @@ class VisionCommands:
             self._inspect_window()
         elif parts == ["read", "window"]:
             self._read_window()
+        elif parts in (["practice", "click"], ["practice", "type"]):
+            self._practice(parts[1])
         elif parts == ["status"]:
             self._status()
         elif parts == ["clear"]:

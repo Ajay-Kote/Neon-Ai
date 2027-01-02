@@ -9,7 +9,7 @@ claim. Working changes should stay in a feature branch until reviewed.
 | 1 · Foundation | Existing implementation | Preserve startup/provider behavior |
 | 2 · Voice | Existing implementation | Physical microphone and speaker parity |
 | 3 · Windows desktop | Existing implementation (v0.3.0); full manual gate open | Revalidate Windows and existing permission matrix |
-| 4 · Vision/computer use | **In progress: 4A + 4B read-only previews implemented** | Windows CI and physical Windows gates before 4C controlled interaction |
+| 4 · Vision/computer use | **In progress: 4A/4B read-only and 4C controlled fixture previews implemented** | 4D recovery/reporting development; physical release gates deferred, not waived |
 | 5 · Communication/applications | Planned | Authorized read-only connector, then preview/approval for sends |
 | 6 · Browser/internet | Planned | Isolated read-only browser research and provenance |
 | 7 · Personal memory | Planned | Opt-in SQLite preferences with inspect/edit/delete |
@@ -27,7 +27,17 @@ reported 1,368 passed and 1 skipped. Physical Windows qualification is open.
 bundled-model CPU OCR are implemented as separate, read-only local commands.
 64 new Linux tests passed, with one Windows COM smoke test skipped.
 The full Linux suite had 1,419 passes and the same 13 baseline failures.
-Windows CI and physical interactive validation are required before Phase 4C.
+[Windows CI for 4B passed](https://github.com/Ajay-Kote/Neon-Ai/actions/runs/53238164931).
+Physical Windows acceptance remains pending.
+
+[Phase 4C](PHASE_4C.md): the first explicitly approved local practice-window
+button activation and fixed-text edit operations are implemented, reusing the
+4A/4B capture and accessibility boundary. All 55 new tests passed. The full
+Linux suite: 1,474 passed, the same 13 baseline failures, 2 skipped. The exact
+4B baseline was rerun to confirm matching failure identities. Automated
+Windows CI is required for the branch; the maintainer requested deferring
+physical Windows qualification so development can continue without their
+laptop. External application actions remain disabled.
 
 ## Delivery approach
 
@@ -40,6 +50,6 @@ Windows CI and physical interactive validation are required before Phase 4C.
 - Each subphase records source changes, automated evidence, physical
   Windows checks, blockers, and the next milestone.
 - Estimates are milestone-based rather than a promised calendar date:
-  4B–4D each require a separate development/verification slice; phases 5–10
+  4D requires a separate development/verification slice; phases 5–10
   depend on provider/platform eligibility and Windows release gates.
-  Full completion cannot be estimated reliably until 4A/4B are qualified.
+  Full release completion cannot be estimated reliably until the physical gates are qualified.

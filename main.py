@@ -42,7 +42,7 @@ HELP = """\
 /auto off         Disable automatic fallback for this session
 /status           Show the model and fallback configuration
 /tools            List local tools and their permissions
-/vision help      Local, read-only screen observation preview
+/vision help      Local vision and controlled practice commands
 /voice status     Show microphone configuration and activation state
 /voice devices    List input devices
 /voice start      Start voice mode and listen for the first question
