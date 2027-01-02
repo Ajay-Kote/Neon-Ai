@@ -44,7 +44,7 @@ HELP = """\
 /status           Show the model and fallback configuration
 /tools            List local tools and their permissions
 /vision help      Local vision and controlled practice commands
-/comm help        Typed Gmail metadata-only communication preview
+/comm help        Typed Gmail, Calendar, media and local practice previews
 /voice status     Show microphone configuration and activation state
 /voice devices    List input devices
 /voice start      Start voice mode and listen for the first question

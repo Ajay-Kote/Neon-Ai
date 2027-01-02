@@ -4,6 +4,8 @@ from math import ceil
 from time import monotonic
 
 from neon.communication.contracts import ConnectorError, canonical_email
+from neon.communication.calendar import CalendarSession, calendar_zone, EVENT_LIMIT, WINDOW_DAYS
+from neon.communication.media import MediaReader
 from neon.communication.session import CommunicationSession
 from neon.communication.drafts import (
     DraftError, DraftPractice, MAX_BODY_BYTES, MAX_BODY_LINES, PRACTICE_RECIPIENTS, SampleAttachment,
@@ -22,23 +24,34 @@ COMM_HELP = """\
 /comm practice status Show the local practice outcome
 /comm practice reconcile Check a simulated receipt after uncertain delivery
 /comm practice discard Discard an unsent practice draft
+/comm calendar connect Authorize a separate read-only Google Calendar session
+/comm calendar status  Show the verified Calendar account and timezone
+/comm calendar upcoming Preview one bounded page of upcoming events after approval
+/comm calendar disconnect Discard local Calendar access
+/comm calendar revoke  Request Google Calendar OAuth revocation
+/comm media status     Read local Windows current media playback status after approval
 /comm help            Show communication preview commands
 Only From, Subject and Date are displayed. Header content is untrusted.
 Real Gmail connection has no body, attachment, send, deletion, refresh token, or model-callable tool.
 Practice is separately local-only; synthetic recipients and generated attachment only.
+Calendar reads only title, time, recurrence/status and bounded identity metadata.
+Media reads only current Windows source and playback status, not media content.
 Content may remain visible in terminal scrollback. NEON does not save/upload it."""
 
 
 class CommunicationCommands:
-    def __init__(self, console, *, session=None, practice=None, clock=monotonic):
+    def __init__(self, console, *, session=None, practice=None, calendar=None, media=None, clock=monotonic):
         self.console = console
         self.session = session if session is not None else CommunicationSession(clock=clock)
         self._clock = clock
         self.practice = practice if practice is not None else DraftPractice(clock=clock)
+        self.calendar = calendar if calendar is not None else CalendarSession(clock=clock)
+        self.media = media if media is not None else MediaReader()
 
     def clear(self):
         self.session.clear()
         self.practice.clear()
+        self.calendar.clear()
 
     def _print(self, text):
         self.console.print(text, markup=False, highlight=False)
@@ -129,6 +142,94 @@ class CommunicationCommands:
         else:
             self._print(COMM_HELP)
 
+    def _calendar(self, action):
+        if action == "connect":
+            if self.calendar.status() is not None:
+                raise ConnectorError("already_connected")
+            email = canonical_email(self.console.input("Exact intended Google Calendar address: ").strip())
+            path = self.console.input("Local Google Desktop OAuth client JSON path: ").strip().strip('"')
+            if self.console.input(
+                f"Open separate read-only Calendar authorization for {email}? "
+                "Verify the primary owned calendar; no invitations, edits or deletion. [y/N] "
+            ).strip().casefold() != "y":
+                self._print("Calendar connection declined.")
+                return
+            self._print("Complete Google authorization in the browser. Do not paste tokens or passwords into NEON.")
+            account = self.calendar.connect(email, path, approved=True)
+            self._print(f"Verified primary Calendar: {account.email} · {account.zone}. No events read.")
+        elif action == "status":
+            account = self.calendar.status()
+            if account is None:
+                self._print("No active Calendar session.")
+            else:
+                remaining = max(0, ceil(account.expires_at - self._clock()))
+                self._print(f"Verified Calendar: {account.email} · {account.zone} · expires in {remaining}s. Local status only.")
+        elif action == "upcoming":
+            account = self.calendar.status()
+            if account is None:
+                raise ConnectorError("calendar_missing")
+            plan = self.calendar.prepare(account)
+            zone = calendar_zone(account.zone)
+            try:
+                self._print(f"Calendar read range: {plan.start.astimezone(zone).isoformat()} to {plan.end.astimezone(zone).isoformat()} ({account.zone}; {WINDOW_DAYS * 24} hours).")
+                if self.console.input(
+                    f"Read up to {EVENT_LIMIT} events overlapping this exact range for {account.email}? "
+                    "Titles and times only; no descriptions, links, guests or edits. [y/N] "
+                ).strip().casefold() != "y":
+                    self._print("Calendar read declined.")
+                    return
+                preview = self.calendar.read(plan, approved=True)
+            finally:
+                self.calendar.discard_plan()
+            self._print(f"Verified primary Calendar preview: {len(preview.events)} events. Untrusted event titles; local display only.")
+            for event in preview.events:
+                labels = ", ".join(label for label, enabled in (
+                    ("all-day; end date exclusive", event.all_day),
+                    ("recurring occurrence", event.recurring), ("tentative", event.tentative),
+                ) if enabled)
+                self._print(f"  {event.start} → {event.end}" + (f" ({labels})" if labels else ""))
+                self._print(f"  Title: {event.title or '(no title)'}")
+            if preview.more_available:
+                self._print("More events may exist; no further page was read.")
+            self._print("No calendar changes made. Terminal scrollback may retain displayed titles.")
+        elif action == "disconnect":
+            self.calendar.clear()
+            self._print("Local Calendar access discarded. Google authorization may remain.")
+        elif action == "revoke":
+            account = self.calendar.status()
+            if account is None:
+                raise ConnectorError("calendar_missing")
+            if self.console.input(
+                f"Revoke Google OAuth access for {account.email}? This can affect other grants for the same client; "
+                "both local Google sessions will be discarded. [y/N] "
+            ).strip().casefold() != "y":
+                self._print("Calendar revocation declined.")
+                return
+            try:
+                self.calendar.revoke(account, approved=True)
+            except (KeyboardInterrupt, ToolExecutionCancelled):
+                self._print("Calendar revocation interrupted. Local Google access discarded; verify Google Account permissions.")
+                return
+            finally:
+                self.calendar.clear()
+                self.session.clear()
+            self._print("Google acknowledged revocation; local Google access discarded.")
+        else:
+            self._print(COMM_HELP)
+
+    def _media(self):
+        if self.console.input(
+            "Read Windows current media source and playback state locally? No audio, title, controls or account access. [y/N] "
+        ).strip().casefold() != "y":
+            self._print("Media status declined.")
+            return
+        result = self.media.read(approved=True)
+        if result.state == "no_session":
+            self._print("Windows reported no current media session.")
+        else:
+            self._print(f"Windows current media snapshot (untrusted source): {result.source} · {result.state}.")
+        self._print("No playback action performed.")
+
     def handle(self, command):
         parts = command.casefold().split()
         try:
@@ -136,6 +237,10 @@ class CommunicationCommands:
                 self._print(COMM_HELP)
             elif len(parts) == 2 and parts[0] == "practice":
                 self._practice(parts[1])
+            elif len(parts) == 2 and parts[0] == "calendar":
+                self._calendar(parts[1])
+            elif parts == ["media", "status"]:
+                self._media()
             elif parts == ["connect", "gmail"]:
                 if self.session.status() is not None:
                     raise ConnectorError("already_connected")
@@ -178,22 +283,25 @@ class CommunicationCommands:
                     self._print("More messages exist; no further page was read.")
                 self._print("No body, attachment or message content was sent to a model. Terminal scrollback may retain the headers.")
             elif parts == ["disconnect"]:
-                self.clear()
+                self.session.clear()
+                self.practice.clear()
                 self._print("Local Gmail access discarded. Google authorization may remain; manage it in Google Account settings.")
             elif parts == ["revoke"]:
                 account = self._account()
                 if self.console.input(
                     f"Revoke Google OAuth access for {account.email}? This can revoke other grants/tokens for "
-                    "the same OAuth client. Local access will be discarded. [y/N] "
+                    "the same OAuth client. Both local Google sessions will be discarded. [y/N] "
                 ).strip().casefold() != "y":
                     self._print("Revocation declined.")
                     return
                 try:
                     self.session.revoke(account, approved=True)
                 except (KeyboardInterrupt, ToolExecutionCancelled):
-                    self.clear()
+                    self.session.clear()
                     self._print("Revocation interrupted. Local access discarded; verify Google Account permissions.")
                     return
+                finally:
+                    self.calendar.clear()
                 self._print("Google acknowledged revocation; local access discarded.")
             else:
                 self._print(COMM_HELP)
