@@ -7,7 +7,6 @@ from itertools import product
 import json
 from pathlib import Path
 import platform
-from statistics import mean, median
 from time import perf_counter
 
 import httpx
@@ -23,6 +22,7 @@ from neon.intent.selection import select_tools
 from neon.llm.base import LLMRequest, Message
 from neon.llm.gemini import GeminiProvider
 from neon.tools.builtin import create_tool_registry
+from scripts.intent_metrics import metrics
 from scripts.gemini_diagnostic import mocked_response
 
 
@@ -67,39 +67,6 @@ def calibrate(router, cases, registry, tools):
         )]
         best = min(possibilities, key=evaluate)
     return best
-
-
-def metrics(rows):
-    concrete = [row for row in rows if not row["ambiguous"]]
-    multi = [row for row in concrete if len(row["groups"]) > 1]
-    actions = [row for row in concrete if "conversation" not in row["groups"]]
-    ambiguous = [row for row in rows if row["ambiguous"]]
-    total_required = sum(len(row["groups"]) for row in concrete)
-    contextual = [row for row in concrete if row["contextual"]]
-    return {
-        "samples": len(rows),
-        "top_group_accuracy": sum(row["correct_top"] for row in concrete) / len(concrete),
-        "required_group_recall": sum(row["required_matched"] for row in concrete) / total_required,
-        "action_capability_recall": sum(row["required_matched"] for row in actions)
-                                    / sum(len(row["groups"]) for row in actions) if actions else None,
-        "ambiguous_fallback_rate": sum(row["uncertain"] for row in ambiguous) / len(ambiguous) if ambiguous else None,
-        "multi_intent_coverage": sum(row["complete"] for row in multi) / len(multi) if multi else None,
-        "complete_multi_intents_without_fallback": sum(row["complete"] and not row["uncertain"] for row in multi)
-                                                 / len(multi) if multi else None,
-        "contextual_samples": len(contextual),
-        "contextual_coverage": sum(row["complete"] for row in contextual) / len(contextual) if contextual else None,
-        "contextual_without_fallback": sum(row["complete"] and not row["uncertain"] for row in contextual)
-                                       / len(contextual) if contextual else None,
-        "incorrect_routes": sum(not row["complete"] for row in concrete)
-                            + sum(not row["uncertain"] for row in rows if row["ambiguous"]),
-        "uncertainty_fallback_rate": sum(row["uncertain"] for row in rows) / len(rows),
-        "mean_selected_tools": round(mean(row["tools"] for row in rows), 2),
-        "mean_full_payload_bytes": round(mean(row["full_bytes"] for row in rows)),
-        "mean_selected_payload_bytes": round(mean(row["selected_bytes"] for row in rows)),
-        "payload_reduction": 1 - sum(row["selected_bytes"] for row in rows) / sum(row["full_bytes"] for row in rows),
-        "warm_inference_ms_median": round(median(row["duration_ms"] for row in rows), 2),
-        "warm_inference_ms_p95": round(sorted(row["duration_ms"] for row in rows)[(95 * len(rows) - 1) // 100], 2),
-    }
 
 
 def run(directory, cases, *, use_calibration=False, scorer="hybrid", action_head=True, legacy=False):
@@ -175,7 +142,7 @@ def run(directory, cases, *, use_calibration=False, scorer="hybrid", action_head
         "rss_after_benchmark_bytes": process.memory_info().rss,
         "incremental_rss_mib": round((rss_loaded - rss_before) / (1024 ** 2), 2),
         "peak_working_set_bytes": getattr(process.memory_info(), "peak_wset", None),
-        "mean_warm_cpu_ms": round(warm_cpu_ms / len(rows), 2),
+        "mean_warm_cpu_ms": round(warm_cpu_ms / len(rows), 2) if rows else None,
         "baseline_tool_count": len(tools),
         "exemplars": len(router._training),
         "descriptions": sum(map(len, CAPABILITY_DESCRIPTIONS.values())) if scorer != "exemplar" else 0,
