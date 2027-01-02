@@ -137,7 +137,7 @@ performed, and no restricted-scope verification is claimed.
 
 ## Next milestone
 
-Phase 5B: build an isolated draft-and-send **preview** and test the exact
+[Phase 5B](PHASE_5B.md): an isolated draft-and-send **preview** tests the exact
 account, recipient, content, explicit approval, idempotency and ambiguous
 delivery contracts. No actual sends until the separate send scope and live
 qualification are explicitly approved; do not broaden 5A metadata grants.
