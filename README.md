@@ -61,6 +61,18 @@ foreach ($wakeModelFile in 'hey_neon.onnx', 'embedding_model.onnx', 'melspectrog
 The model and feature extractors load locally. Use `/voice wake on` after
 enabling recording and authorizing transcription.
 
+## Development preview: local screen observation
+
+The Phase 4 preview adds typed `/vision` commands to observe an explicitly
+approved display or foreground window without saving or uploading pixels.
+`/vision inspect window` reads eligible accessibility labels and controls;
+`/vision read window` reads visible text using optional local CPU OCR
+(`python -m pip install -r requirements-vision.txt`). The reads never enter
+the LLM and do not perform desktop actions. See the
+[Phase 4A observation guide](docs/PHASE_4A.md),
+[Phase 4B grounding and OCR guide](docs/PHASE_4B.md), and
+[development tracker](docs/NEON_PROGRESS.md).
+
 ## Documentation
 
 | Document | What it covers |

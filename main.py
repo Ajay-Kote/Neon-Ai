@@ -26,6 +26,7 @@ from neon.tools.execution import JsonlToolAudit, ToolExecutor
 from neon.tools.registry import RegisteredTool
 from neon.tools.readings import format_readings
 from neon.utils.provider_audit import ProviderAudit
+from neon.vision.cli import VisionCommands
 from neon.voice.cli import VoiceCommands
 from neon.voice.errors import RecordingCancelled
 from neon.voice.tts.language import TerminalLanguage, query_language
@@ -41,6 +42,7 @@ HELP = """\
 /auto off         Disable automatic fallback for this session
 /status           Show the model and fallback configuration
 /tools            List local tools and their permissions
+/vision help      Local, read-only screen observation preview
 /voice status     Show microphone configuration and activation state
 /voice devices    List input devices
 /voice start      Start voice mode and listen for the first question
@@ -141,6 +143,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         settings = load_settings()
         voice = VoiceCommands(settings, console)
+        vision = VisionCommands(console)
         logging.getLogger("neon").setLevel(settings.LOG_LEVEL)
         logs = Path(__file__).resolve().parent / "logs"
         provider_audit = ProviderAudit(logs / "provider-requests.jsonl")
@@ -306,6 +309,7 @@ def main(argv: list[str] | None = None) -> int:
                     console.print(HELP)
                 elif text == "/clear":
                     agent.clear()
+                    vision.clear()
                     voice.pipeline.last_transcript = None
                     console.print("Conversation cleared.")
                 elif text in {"/model", "/status"}:
@@ -360,6 +364,8 @@ def main(argv: list[str] | None = None) -> int:
                         voice.conversation_route_changed()
                     provider.set_fallback(enabled)
                     console.print(f"Automatic fallback {'enabled' if enabled else 'disabled'} for this session.")
+                elif text == "/vision" or text.startswith("/vision "):
+                    vision.handle(text.removeprefix("/vision").strip())
                 elif text == "/voice" or text.startswith("/voice "):
                     voice.handle(text.removeprefix("/voice").strip())
                 elif text.startswith("/"):
@@ -368,6 +374,7 @@ def main(argv: list[str] | None = None) -> int:
                     respond(text)
         finally:
             try:
+                vision.clear()
                 voice.close()
             finally:
                 provider.close()

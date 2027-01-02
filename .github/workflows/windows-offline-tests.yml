@@ -1,0 +1,31 @@
+name: NEON Windows offline tests
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-tests:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-vision.txt
+      - name: Install base requirements
+        run: python -m pip install -r requirements.txt
+      - name: Install optional offline OCR requirements
+        run: python -m pip install -r requirements-vision.txt
+      - name: Check installed dependencies
+        run: python -m pip check
+      - name: Verify tool inventory
+        run: python -m scripts.update_tool_inventory
+      - name: Run automated tests
+        run: python -m pytest -q
