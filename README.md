@@ -105,6 +105,12 @@ Calendar read is limited to the primary owned calendar and one approved
 seven-day page; the media status worker reads only the current source and
 playback state, not audio or titles. See [Phase 5C1 setup and release gates](docs/PHASE_5C1.md).
 
+Phase 5C2 adds `/comm calendar practice list`, `/comm calendar practice invite`,
+`/comm calendar practice edit`, plus preview/apply/status/reconcile/discard.
+Practise exact event and whole recurring-series changes with synthetic
+guests, local/UTC preview, conflict detection and one-time confirmation.
+No real invitation, calendar edit or sharing. See [Phase 5C2 practice and release gates](docs/PHASE_5C2.md).
+
 ## Documentation
 
 | Document | What it covers |

@@ -6,6 +6,9 @@ from time import monotonic
 from neon.communication.contracts import ConnectorError, canonical_email
 from neon.communication.calendar import CalendarSession, calendar_zone, EVENT_LIMIT, WINDOW_DAYS
 from neon.communication.media import MediaReader
+from neon.communication.calendar_practice import (
+    CalendarPractice, CalendarPracticeError, GUESTS, MAX_WEEKS, make_spec, occurrences,
+)
 from neon.communication.session import CommunicationSession
 from neon.communication.drafts import (
     DraftError, DraftPractice, MAX_BODY_BYTES, MAX_BODY_LINES, PRACTICE_RECIPIENTS, SampleAttachment,
@@ -29,29 +32,40 @@ COMM_HELP = """\
 /comm calendar upcoming Preview one bounded page of upcoming events after approval
 /comm calendar disconnect Discard local Calendar access
 /comm calendar revoke  Request Google Calendar OAuth revocation
+/comm calendar practice list      List synthetic local fixture events
+/comm calendar practice invite    Stage a synthetic invitation (no sharing)
+/comm calendar practice edit      Stage an exact fixture event/series edit
+/comm calendar practice preview   Show before/after and each occurrence
+/comm calendar practice apply     Confirm and simulate one local change
+/comm calendar practice status    Show the local practice outcome
+/comm calendar practice reconcile Check uncertain local receipt only
+/comm calendar practice discard   Discard unsimulated change
 /comm media status     Read local Windows current media playback status after approval
 /comm help            Show communication preview commands
 Only From, Subject and Date are displayed. Header content is untrusted.
 Real Gmail connection has no body, attachment, send, deletion, refresh token, or model-callable tool.
 Practice is separately local-only; synthetic recipients and generated attachment only.
 Calendar reads only title, time, recurrence/status and bounded identity metadata.
+Calendar practice uses a separate synthetic local calendar; no real invitations, calendar edits or sharing.
 Media reads only current Windows source and playback status, not media content.
 Content may remain visible in terminal scrollback. NEON does not save/upload it."""
 
 
 class CommunicationCommands:
-    def __init__(self, console, *, session=None, practice=None, calendar=None, media=None, clock=monotonic):
+    def __init__(self, console, *, session=None, practice=None, calendar=None, media=None, calendar_practice=None, clock=monotonic):
         self.console = console
         self.session = session if session is not None else CommunicationSession(clock=clock)
         self._clock = clock
         self.practice = practice if practice is not None else DraftPractice(clock=clock)
         self.calendar = calendar if calendar is not None else CalendarSession(clock=clock)
         self.media = media if media is not None else MediaReader()
+        self.calendar_practice = calendar_practice if calendar_practice is not None else CalendarPractice(clock=clock)
 
     def clear(self):
         self.session.clear()
         self.practice.clear()
         self.calendar.clear()
+        self.calendar_practice.clear()
 
     def _print(self, text):
         self.console.print(text, markup=False, highlight=False)
@@ -139,6 +153,102 @@ class CommunicationCommands:
             self._practice_outcome(self.practice.reconcile())
         elif action == "discard":
             self._practice_outcome(self.practice.discard())
+        else:
+            self._print(COMM_HELP)
+
+    def _show_event_spec(self, label, spec):
+        self._print(f"{label}: {spec.title}")
+        self._print(f"  Exact synthetic guests: {', '.join(spec.guests)}")
+        self._print(f"  Timezone: {spec.zone}; " + ("single occurrence" if spec.weeks == 1 else f"weekly, {spec.weeks} occurrences"))
+        for i, slot in enumerate(occurrences(spec), 1):
+            self._print(f"  {i}. {slot.start_local} → {slot.end_local}")
+            self._print(f"     UTC: {slot.start_utc} → {slot.end_utc}")
+
+    def _show_calendar_snapshot(self, snapshot):
+        self._print(f"LOCAL SYNTHETIC CALENDAR: {snapshot.calendar_id} · {snapshot.owner} · revision {snapshot.revision}")
+        for record in snapshot.events:
+            self._print(f"Event {record.event_id} · revision {record.revision}")
+            self._show_event_spec("Current", record.spec)
+        self._print("No real calendar was read.")
+
+    def _show_calendar_change(self, preview):
+        change = preview.change
+        self._print("LOCAL CALENDAR PRACTICE ONLY — no real event or invitation will be created, edited or sent.")
+        self._print(f"Calendar: {change.calendar_id} · {change.owner} · revision {change.calendar_revision}")
+        self._print(f"Operation {change.operation_id}: {change.action} {change.target_id} ({change.scope})")
+        if change.before:
+            self._print(f"Existing revision {change.before.revision} → {change.before.revision + 1}")
+            self._show_event_spec("BEFORE", change.before.spec)
+        self._show_event_spec("AFTER", change.after)
+        self._print(f"Exact change SHA-256: {preview.digest}")
+        self._print(f"Preview expires in {max(0, ceil(preview.expires_at - self._clock()))}s.")
+
+    def _calendar_practice_outcome(self, outcome):
+        if outcome is None:
+            self._print("No active Calendar practice operation.")
+            return
+        labels = {
+            "staged": "Change staged; no simulated effect.",
+            "discarded": "Staged Calendar change discarded.",
+            "expired": "Calendar practice preview expired.",
+            "not_attempted": "Preflight failed or was cancelled before attempting the fixture change.",
+            "uncertain": "Local fixture receipt uncertain; no repeat. Use /comm calendar practice reconcile.",
+            "simulated_applied": "Local fixture change applied. No real calendar event, invitation or notification.",
+        }
+        self._print(f"Calendar practice {outcome.operation_id[:12]}: {labels[outcome.state]}")
+
+    def _calendar_practice(self, action):
+        service = self.calendar_practice
+        if action == "list":
+            self._show_calendar_snapshot(service.snapshot())
+        elif action in {"invite", "edit"}:
+            if service.preview() is not None or (service.status() is not None and service.status().state == "uncertain"):
+                raise CalendarPracticeError("busy")
+            before, scope = None, None
+            self._print("Compose a local synthetic Calendar change. No real invitation or event edit.")
+            if action == "edit":
+                snapshot = service.snapshot()
+                self._show_calendar_snapshot(snapshot)
+                target = self.console.input("Exact fixture event ID: ").strip()
+                before = next((row for row in snapshot.events if row.event_id == target), None)
+                if before is None:
+                    raise CalendarPracticeError("identity")
+                scope = self.console.input("Exact scope (event for single, series for ALL recurring occurrences): ").strip()
+                if scope != ("series" if before.spec.weeks > 1 else "event"):
+                    raise CalendarPracticeError("recurrence")
+                self._print(f"Recurrence count remains {before.spec.weeks}. Supply the complete replacement fields.")
+            self._print("Only these synthetic guest addresses are accepted:")
+            for guest in GUESTS:
+                self._print(guest)
+            guests = tuple(x.strip() for x in self.console.input("Exact guest email(s), separated by commas: ").split(","))
+            title = self.console.input("Event title: ")
+            zone = self.console.input("IANA timezone (e.g. Asia/Kolkata): ").strip()
+            self._print("Use explicit local ISO date/time with seconds and offset, e.g. 2027-01-09T10:00:00+05:30.")
+            start = self.console.input("Start: ").strip()
+            end = self.console.input("End: ").strip()
+            if before is None:
+                answer = self.console.input(f"Number of weekly occurrences (1 for single; 2–{MAX_WEEKS} for weekly): ").strip()
+                if answer not in {str(x) for x in range(1, MAX_WEEKS + 1)}:
+                    raise CalendarPracticeError("recurrence")
+                weeks = int(answer)
+            else:
+                weeks = before.spec.weeks
+            preview = service.stage(make_spec(title, guests, zone, start, end, weeks), before=before, scope=scope)
+            self._show_calendar_change(preview)
+        elif action in {"preview", "apply"}:
+            preview = service.preview()
+            if preview is None:
+                raise CalendarPracticeError("missing")
+            self._show_calendar_change(preview)
+            if action == "apply":
+                answer = self.console.input(f"Type {preview.confirmation} to apply this exact local change once: ")
+                self._calendar_practice_outcome(service.apply(preview, answer))
+        elif action == "status":
+            self._calendar_practice_outcome(service.status())
+        elif action == "discard":
+            self._calendar_practice_outcome(service.discard())
+        elif action == "reconcile":
+            self._calendar_practice_outcome(service.reconcile())
         else:
             self._print(COMM_HELP)
 
@@ -237,6 +347,8 @@ class CommunicationCommands:
                 self._print(COMM_HELP)
             elif len(parts) == 2 and parts[0] == "practice":
                 self._practice(parts[1])
+            elif len(parts) == 3 and parts[:2] == ["calendar", "practice"]:
+                self._calendar_practice(parts[2])
             elif len(parts) == 2 and parts[0] == "calendar":
                 self._calendar(parts[1])
             elif parts == ["media", "status"]:
@@ -307,5 +419,5 @@ class CommunicationCommands:
                 self._print(COMM_HELP)
         except (KeyboardInterrupt, EOFError, ToolExecutionCancelled):
             self._print("Communication operation cancelled. No new delivery will be attempted.")
-        except (ConnectorError, DraftError) as exc:
+        except (ConnectorError, DraftError, CalendarPracticeError) as exc:
             self._print(str(exc))
