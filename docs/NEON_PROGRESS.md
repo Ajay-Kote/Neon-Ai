@@ -10,7 +10,7 @@ claim. Working changes should stay in a feature branch until reviewed.
 | 2 · Voice | Existing implementation | Physical microphone and speaker parity |
 | 3 · Windows desktop | Existing implementation (v0.3.0); full manual gate open | Revalidate Windows and existing permission matrix |
 | 4 · Vision/computer use | **4A–4D development previews implemented; release gate open** | Qualify physical Windows fixture and earlier desktop gates; second-app extension deferred |
-| 5 · Communication/applications | Planned | Authorized read-only connector, then preview/approval for sends |
+| 5 · Communication/applications | **5A Gmail metadata-only connector preview implemented** | Live OAuth eligibility/qualification; 5B isolated draft/send preview |
 | 6 · Browser/internet | Planned | Isolated read-only browser research and provenance |
 | 7 · Personal memory | Planned | Opt-in SQLite preferences with inspect/edit/delete |
 | 8 · Coding/autonomous agents | Planned | Scoped read-only code diagnostics, then previewed patches/tests |
@@ -44,10 +44,21 @@ a specific local worker timeout, and structured privacy-preserving step
 outcomes. Never renew approval or retry delivery, even after cancellation
 or uncertainty. 39 new tests passed; targeted vision suite 193 passed and 1
 skipped; full Linux suite 1,513 passed, same 13 baseline failures, 2 skipped.
-Windows CI for 4D is required; see the feature PR check results. The second
+[Windows 4D CI](https://github.com/Ajay-Kote/Neon-Ai/actions/runs/53241839076) passed: 1,527 tests, 1 skipped. The second
 application remains a design candidate only until physical fixture parity.
 Development can proceed to Phase 5A read-only connector contracts; production
 scope and full physical release gates are not waived.
+
+[Phase 5A](PHASE_5A.md): the first official Gmail API connector accepts
+a separately authorized short-lived metadata-only grant, verifies the exact
+account, and reads up to five inbox header sets after typed approval.
+Account switching, expiry, revocation, denied access and untrusted content
+are fail-closed. No body, attachment, mailbox write, model tools, or
+persistent token storage. 77 new tests passed in the full Linux regression
+(1,590 passed, 13 baseline failures, 2 skipped); targeted communication and
+CLI tests 79 passed. Windows CI is required; see the feature PR. Real account
+authorization and live OAuth eligibility are deferred, not waived. Phase 5B
+can start as an isolated draft/send preview without enabling live writes.
 
 ## Delivery approach
 

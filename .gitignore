@@ -28,6 +28,8 @@ htmlcov/
 *.pem
 *.key
 credentials*.json
+client_secret*.json
+client_secrets*.json
 secrets/
 
 # Private runtime data

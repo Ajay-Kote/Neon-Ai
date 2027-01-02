@@ -1,0 +1,2 @@
+# Optional: official Google desktop OAuth client. No new model tools.
+google-auth-oauthlib==1.6.0
