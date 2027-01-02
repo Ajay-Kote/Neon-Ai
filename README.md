@@ -117,6 +117,12 @@ approval, source timestamps and hashes, bounded local excerpts, and no
 model access, scripts, forms, downloads or authenticated browser profile.
 See [Phase 6A scope and release gates](docs/PHASE_6A.md).
 
+Phase 6B adds `/web form inspect`, `/web form stage`, `/web form preview`,
+and one-time `/web form apply` with exact synthetic destination/values,
+revision binding, duplicate prevention and receipt-only reconciliation.
+No real website submission or sensitive inputs. See [Phase 6B practice and
+release gates](docs/PHASE_6B.md).
+
 ## Documentation
 
 | Document | What it covers |
