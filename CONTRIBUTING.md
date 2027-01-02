@@ -23,7 +23,7 @@ Some optional voice and wake-word features require additional dependencies. Foll
 
 ## 3. Setting Up the Development Environment
 
-Clone your fork and open the project directory.
+Fork this repository on GitHub, clone your fork, and open the project directory. Run the setup commands below from the repository root.
 
 Create a virtual environment using PowerShell:
 
@@ -45,11 +45,11 @@ if (-not (Test-Path -LiteralPath .env)) {
 }
 ```
 
-Configure the required AI provider credentials in your local `.env` file if you want to use live AI features.
+Leave provider API keys unset when running offline development checks. Configure credentials in your local `.env` only if you intend to use live AI features; see the [Windows setup](README.md#windows-setup) and [user manual](docs/USER_MANUAL.md) for provider configuration.
 
 **Never commit `.env` or share API keys and other credentials.**
 
-Start NEON with:
+To start NEON for an intentional manual session (not required for offline tests):
 
 ```powershell
 .\.venv\Scripts\python.exe main.py
@@ -88,11 +88,20 @@ Check installed dependencies:
 .\.venv\Scripts\python.exe -m pip check
 ```
 
-Update the tool inventory when your changes affect registered tools:
+Check the registered tool and workflow inventory (this command does not modify the snapshot):
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.update_tool_inventory
 ```
+
+After an intentional tool or workflow registration change, regenerate the snapshot explicitly:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.update_tool_inventory --write
+git diff -- tests/tool_inventory.json
+```
+
+Review the snapshot diff, then rerun the offline tests and inventory check before committing.
 
 Check your changes for whitespace errors before committing:
 
@@ -143,10 +152,10 @@ git diff
 git diff --check
 ```
 
-Stage and commit only the relevant files:
+Stage and commit only the relevant files (replace `CONTRIBUTING.md` with the actual paths you changed):
 
 ```bash
-git add <files>
+git add CONTRIBUTING.md
 git commit -m "docs: describe your change"
 ```
 
@@ -154,7 +163,6 @@ Push your branch to your fork:
 
 ```bash
 git push -u origin docs/short-description
-
 ```
 
 Then open a pull request against the project's default branch.
