@@ -80,8 +80,9 @@ timeout, ownership, expiry, focus/geometry changes, malformed scope,
 password/read-only controls, late identity changes, cancellation,
 postcondition failure and provider isolation. The Windows-only COM smoke
 test and optional pinned intent model asset test skip on the local Linux run.
-Windows hosted CI is separate; fixture interaction on a physical desktop has
-not been performed. The current code is a development preview.
+[4C Windows hosted CI](https://github.com/Ajay-Kote/Neon-Ai/actions/runs/53240876870)
+passed 1,488 tests and skipped one; fixture interaction on a physical desktop
+has not been performed. The current code is a development preview.
 
 ## Later release qualification
 
@@ -93,9 +94,8 @@ earlier physical observation and grounding gates before enabling actions in
 another application. No user laptop operation is required to continue offline
 development.
 
-## Next milestone (Phase 4D)
+## Follow-on milestone (Phase 4D)
 
-Add bounded recovery outcomes and step-level action reporting. Preserve
-one-shot effects and never automatically repeat a possibly delivered action.
-Plan a second harmless application adapter with exact identity and explicit
-approval, but do not enable external-app effects before fixture qualification.
+See [Phase 4D](PHASE_4D.md) for bounded read recovery and step-level
+outcomes. One-shot effects remain one-shot. No new external-app adapter is
+enabled before fixture qualification.

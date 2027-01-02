@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 
 from neon.tools.execution import ToolActionError, ToolUnsupported
 from neon.vision.observation import ObservationSession
+from neon.vision.recovery import ReadingTimeout
 
 MAX_LABEL = 120
 MAX_CONTROLS = 80
@@ -196,7 +197,7 @@ class ScopedReader:
             )
         except subprocess.TimeoutExpired:
             session.clear()
-            raise ToolActionError("Screen reading timed out; no results retained.", status="unverified") from None
+            raise ReadingTimeout() from None
         except (OSError, ValueError, ValidationError):
             session.clear()
             raise ToolUnsupported("The local screen-reading worker could not start.") from None

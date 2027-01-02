@@ -9,7 +9,7 @@ claim. Working changes should stay in a feature branch until reviewed.
 | 1 · Foundation | Existing implementation | Preserve startup/provider behavior |
 | 2 · Voice | Existing implementation | Physical microphone and speaker parity |
 | 3 · Windows desktop | Existing implementation (v0.3.0); full manual gate open | Revalidate Windows and existing permission matrix |
-| 4 · Vision/computer use | **In progress: 4A/4B read-only and 4C controlled fixture previews implemented** | 4D recovery/reporting development; physical release gates deferred, not waived |
+| 4 · Vision/computer use | **4A–4D development previews implemented; release gate open** | Qualify physical Windows fixture and earlier desktop gates; second-app extension deferred |
 | 5 · Communication/applications | Planned | Authorized read-only connector, then preview/approval for sends |
 | 6 · Browser/internet | Planned | Isolated read-only browser research and provenance |
 | 7 · Personal memory | Planned | Opt-in SQLite preferences with inspect/edit/delete |
@@ -34,10 +34,20 @@ Physical Windows acceptance remains pending.
 button activation and fixed-text edit operations are implemented, reusing the
 4A/4B capture and accessibility boundary. All 55 new tests passed. The full
 Linux suite: 1,474 passed, the same 13 baseline failures, 2 skipped. The exact
-4B baseline was rerun to confirm matching failure identities. Automated
-Windows CI is required for the branch; the maintainer requested deferring
+4B baseline was rerun to confirm matching failure identities. The [4C Windows CI](https://github.com/Ajay-Kote/Neon-Ai/actions/runs/53240876870)
+passed with 1,488 passes and 1 skip; the maintainer requested deferring
 physical Windows qualification so development can continue without their
 laptop. External application actions remain disabled.
+
+[Phase 4D](PHASE_4D.md): one bounded, same-window read-only recovery on
+a specific local worker timeout, and structured privacy-preserving step
+outcomes. Never renew approval or retry delivery, even after cancellation
+or uncertainty. 39 new tests passed; targeted vision suite 193 passed and 1
+skipped; full Linux suite 1,513 passed, same 13 baseline failures, 2 skipped.
+Windows CI for 4D is required; see the feature PR check results. The second
+application remains a design candidate only until physical fixture parity.
+Development can proceed to Phase 5A read-only connector contracts; production
+scope and full physical release gates are not waived.
 
 ## Delivery approach
 
@@ -50,6 +60,6 @@ laptop. External application actions remain disabled.
 - Each subphase records source changes, automated evidence, physical
   Windows checks, blockers, and the next milestone.
 - Estimates are milestone-based rather than a promised calendar date:
-  4D requires a separate development/verification slice; phases 5–10
+  Phase 4 release acceptance needs physical validation; phases 5–10
   depend on provider/platform eligibility and Windows release gates.
   Full release completion cannot be estimated reliably until the physical gates are qualified.

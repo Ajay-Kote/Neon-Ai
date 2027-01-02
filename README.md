@@ -71,10 +71,13 @@ approved display or foreground window without saving or uploading pixels.
 the LLM and do not perform desktop actions. The separate Phase 4C
 `/vision practice click` and `/vision practice type` commands preview one
 approved effect in a disposable NEON-owned window and verify its result.
+Phase 4D adds a single same-window read-only timeout recovery and a local
+step report; no possibly delivered action is retried.
 No general UI automation is enabled. See the
 [Phase 4A observation guide](docs/PHASE_4A.md),
 [Phase 4B grounding and OCR guide](docs/PHASE_4B.md),
-[Phase 4C controlled interaction guide](docs/PHASE_4C.md), and
+[Phase 4C controlled interaction guide](docs/PHASE_4C.md),
+[Phase 4D recovery guide](docs/PHASE_4D.md), and
 [development tracker](docs/NEON_PROGRESS.md).
 
 ## Documentation

@@ -328,3 +328,16 @@ def test_windows_uia_com_adapter_initializes():
         capture_output=True, timeout=60, check=False,
     )
     assert result.returncode == 0, result.stderr.decode("utf-8", errors="replace")
+
+
+def test_4d_real_worker_timeout_has_specific_recoverable_type(session, runner):
+    from neon.vision.recovery import ReadingTimeout
+    observed, _, _ = session
+    observed.observe("window", approved=True)
+    service, run = runner
+    run.side_effect = subprocess.TimeoutExpired("worker", 12, output=b"private output", stderr=b"private")
+    with pytest.raises(ReadingTimeout) as exc:
+        service.inspect(observed, approved=True)
+    assert "private" not in str(exc.value)
+    assert observed.latest() is None
+    run.assert_called_once()
