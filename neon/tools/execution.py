@@ -57,7 +57,7 @@ class ToolAuditContext:
     request_id: str | None
     provider: str | None
     model: str | None
-    origin: Literal["provider", "freshness_check", "application_clarification", "contextual_restore"] = "provider"
+    origin: Literal["provider", "freshness_check", "application_clarification", "contextual_restore", "local_observation"] = "provider"
 
 
 class JsonlToolAudit:

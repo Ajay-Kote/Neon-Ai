@@ -1,0 +1,46 @@
+name: Offline qualification
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, 'development/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: neon-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regression:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install NEON dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Install optional OCR fixture dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-eng
+          python -m pip install Pillow
+      - name: Check dependencies
+        run: python -m pip check
+      - name: Check tool inventory
+        run: python -m scripts.update_tool_inventory
+      - name: Run offline regression suite
+        run: python -m pytest -q -rs

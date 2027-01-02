@@ -394,7 +394,7 @@ def test_native_recycle_requests_recycling_and_checks_abort(host, monkeypatch, a
         "ole32.dll": SimpleNamespace(CoInitializeEx=initialize, CoUninitialize=Mock(), CoCreateInstance=create),
         "shell32.dll": SimpleNamespace(SHCreateItemFromParsingName=shell_item),
     }
-    monkeypatch.setattr(windows_files.ctypes, "WinDLL", lambda name, **_: libraries[name])
+    monkeypatch.setattr(windows_files.ctypes, "WinDLL", lambda name, **_: libraries[name], raising=False)
     monkeypatch.setattr(windows_com, "_method", method)
     monkeypatch.setattr(windows_com, "_release", Mock())
     if aborted:

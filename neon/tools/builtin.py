@@ -21,6 +21,7 @@ from neon.desktop.screenshots import SCREENSHOT_TOOL, ScreenshotArguments, Scree
 from neon.desktop.windows.service import register_window_tools
 from neon.security.permissions import PermissionLevel
 from neon.tools.monitoring import register_monitoring_tools
+from neon.vision.observation import register_observation_tool
 from neon.tools.registry import ToolRegistry
 
 
@@ -123,6 +124,7 @@ def create_tool_registry(
         ScreenshotArguments, category="desktop", capabilities=frozenset({"windows"}),
         permission=PermissionLevel.LOW_RISK, requires_request_evidence=True, request_permission=screenshot_permission,
     )(screenshots.capture)
+    register_observation_tool(registry, screenshots)
     registry.tool(
         "get_desktop_capabilities",
         "Detect which desktop capabilities NEON can use on this host. Report current Windows compatibility, "

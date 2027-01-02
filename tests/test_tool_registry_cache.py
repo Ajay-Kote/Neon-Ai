@@ -140,7 +140,7 @@ def test_workflow_visibility_follows_registered_dependencies(mode, monkeypatch):
     assert unavailable.isdisjoint(offered)
     if mode == "observe":
         record = observer.call_args.args[0]
-        assert record["full_tool_count"] == record["offered_tool_count"] == 63
+        assert record["full_tool_count"] == record["offered_tool_count"] == 64
         assert 0 < record["selected_tool_count"] < record["offered_tool_count"]
 
 

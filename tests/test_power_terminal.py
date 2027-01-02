@@ -119,7 +119,7 @@ def test_shutdown_and_restart_use_fixed_local_no_force_arguments(desktop, monkey
 
 def test_native_power_checks_availability_and_uses_no_force_flags(desktop, monkeypatch):
     library = Mock()
-    monkeypatch.setattr(power.ctypes, "WinDLL", lambda *_, **__: library)
+    monkeypatch.setattr(power.ctypes, "WinDLL", lambda *_, **__: library, raising=False)
     monkeypatch.setattr(power, "_existing_shutdown_privilege", nullcontext)
     library.IsPwrHibernateAllowed.return_value = False
     result = executor(lambda *_: True).execute(
@@ -214,6 +214,7 @@ def test_unallowlisted_executable_and_arguments_never_start(monkeypatch, executa
 
 
 def test_diagnostic_dispatches_fixed_builtin_and_returns_only_version(desktop, monkeypatch):
+    monkeypatch.setattr(terminal.subprocess, "CREATE_NO_WINDOW", 0x08000000, raising=False)
     path = Path(r"C:\Windows\System32\cmd.exe")
     child = Mock(stdout=io.BytesIO(b"\x1b[31mSecret C:\\private\r\nMicrosoft Windows [Version 10.0.26100.123]\r\n"),
                  returncode=0)
@@ -230,6 +231,7 @@ def test_diagnostic_dispatches_fixed_builtin_and_returns_only_version(desktop, m
 
 @pytest.mark.parametrize(("fail", "status"), [("timeout", "failed"), ("cancelled", "cancelled"), ("oversize", "failed")])
 def test_diagnostic_timeout_cancel_and_output_limit(desktop, monkeypatch, fail, status):
+    monkeypatch.setattr(terminal.subprocess, "CREATE_NO_WINDOW", 0x08000000, raising=False)
     raw = b"x" * (terminal.MAX_OUTPUT + 1) if fail == "oversize" else b"unfinished"
     child = Mock(stdout=io.BytesIO(raw), returncode=None)
     child.poll.return_value = None
@@ -316,6 +318,7 @@ def test_existing_application_flow_confirms_only_the_curated_terminal(monkeypatc
     ("PowerShell", r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe", "-NoProfile"),
 ])
 def test_terminal_native_launch_opens_interactive_console_with_only_fixed_args(desktop, monkeypatch, name, target, option):
+    monkeypatch.setattr(windows_apps.subprocess, "CREATE_NEW_CONSOLE", 0x10, raising=False)
     app = Application(name, target, "win32", "Known installation location")
     monkeypatch.setattr(windows_apps, "detect_platform", lambda: desktop)
     monkeypatch.setattr(windows_apps, "_window_backend", lambda: None)

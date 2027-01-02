@@ -108,6 +108,10 @@ def get_desktop_capabilities(
                 "unverified" if window_control.status != "implemented_unavailable" else "implemented_unavailable",
                 "Local screenshot capture requires an interactive desktop. Capture targets are verified per request.",
             )),
+            "screen_observation": asdict(Capability(
+                "unverified" if window_control.status != "implemented_unavailable" else "implemented_unavailable",
+                "Local-only screen observations report physical-pixel bounds; optional English OCR requires Tesseract. General visual understanding is not implemented.",
+            )),
             "power_management": asdict(Capability(
                 "unverified" if platform.windows_compatible else "implemented_unavailable",
                 "Windows support, session access and permissions are checked per power operation.",

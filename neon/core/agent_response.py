@@ -6,6 +6,7 @@ from neon.desktop.input.controls import INPUT_READS, INPUT_TOOLS
 from neon.desktop.intents import _MUTATING
 from neon.desktop.output.feedback import format_output_outcomes
 from neon.desktop.screenshots import SCREENSHOT_TOOL
+from neon.vision.observation import OBSERVE_SCREEN
 from neon.desktop.windows.feedback import format_window_outcomes
 from neon.llm.base import LLMResponse, Message, ToolResult
 from neon.security.permissions import PermissionLevel
@@ -131,6 +132,9 @@ def present_turn(
     history_user = (message if files is None and not file_clarification
                     else Message(role="user", text="[Local file request omitted.]"))
     history_reply = response.user_text if files is None else "[Local file results omitted.]"
+    if any(result.name == OBSERVE_SCREEN for result in results):
+        history_user = Message(role="user", text="[Local screen observation request omitted.]")
+        history_reply = "[Local screen observation result omitted.]"
     if screenshot_result:
         history_reply = "[Local screenshot result omitted.]"
     if input_results or writing_clarification:

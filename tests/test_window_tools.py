@@ -559,7 +559,7 @@ def test_compound_window_plan_observes_after_actions_once(
     assert agent.last_tool_results[-1].ok
     provider.generate.assert_called_once()
     request = provider.generate.call_args.args[0]
-    assert len(request.tools) == 67 and not request.tool_exchanges
+    assert len(request.tools) == 68 and not request.tool_exchanges
     assert observer.call_args_list[0].args[0]["mode"] == "observe"
 
 

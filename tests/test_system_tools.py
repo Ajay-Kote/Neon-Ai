@@ -111,7 +111,7 @@ def test_agent_executes_three_system_tools_from_one_response(monkeypatch, regist
         "create_file", "create_folder", "copy_item", "move_item", "rename_item", "delete_item",
         "get_cursor_position", "get_screen_dimensions", "move_cursor", "click_mouse", "scroll_mouse", "drag_mouse",
         "type_text", "press_key", "keyboard_shortcut", "enter_calculation",
-        "read_clipboard", "set_clipboard", "clear_clipboard", "capture_screenshot",
+        "read_clipboard", "set_clipboard", "clear_clipboard", "capture_screenshot", "observe_screen",
     }
     results = continuation.tool_exchanges[0].results
     assert [(result.id, result.ok, result.value["percent"]) for result in results] == [
